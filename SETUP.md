@@ -13,10 +13,10 @@ No GitHub account is needed.
 ```
 curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash
 ```
-It asks 4 questions (token hidden, Flow account A, Flow account B, your name), then installs everything by itself.
+It asks 4 questions (token hidden, Flow account A, Flow account B, your name), then installs everything by itself. To also turn on the suggestion inbox, add ` -s -- --inbox "<suggestion token the owner gave you>"` after `bash`.
 
 **Option B: Claude runs it.** In Claude, paste (fill in your values):
-> SSH to root@<server-ip> and run: curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash -s -- --token "<useapi token>" --a "<flow account A>" --b "<flow account B>" --name "<your name>"
+> SSH to root@<server-ip> and run: curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash -s -- --token "<useapi token>" --a "<flow account A>" --b "<flow account B>" --name "<your name>" --inbox "<suggestion token the owner gave you>"
 
 Your token then appears in that chat. If that matters to you, use option A.
 
@@ -31,5 +31,5 @@ Ask Claude: *"Set up my review page from review_page/README.md."* It becomes a p
 ## Rules
 - `tools/PLAYBOOK.md` is the only rule file. Don't edit it or anything else in the kit on your server: a local edit blocks `kit update`.
 - Claude warns you (`KIT_OUTDATED`) when the owner has saved newer rules, and updates between steps.
-- A new rule or fix you want: Claude applies it to your job only and writes it up with `kit suggest`; you send that text to the owner.
+- A new rule or fix you want: Claude applies it to your job only and sends it to the owner with `kit suggest`. The owner approves it, and then everyone gets it on their next `kit update`.
 - To change your token or accounts later: run the install command again (it keeps what you don't change).

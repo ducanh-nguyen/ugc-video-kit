@@ -6,18 +6,20 @@
 #        curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash
 #   b) all in one line (also works when Claude runs it for you):
 #        curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash -s -- \
-#          --token "<useapi token>" --a "<flow account A>" --b "<flow account B>" --name "<your name>"
+#          --token "<useapi token>" --a "<flow account A>" --b "<flow account B>" --name "<your name>" \
+#          --inbox "<suggestion token from the kit owner>"
 # It ends with a full check (kit doctor). DOCTOR_OK = ready to make videos.
 set -e
 [ "$(id -u)" = 0 ] || { echo "run as root"; exit 1; }
 CFG="${KIT_CONFIG:-/root/ugc-kit.env}"
-TOKEN="${UGC_TOKEN:-}"; ACC_A="${UGC_ACCOUNT_A:-}"; ACC_B="${UGC_ACCOUNT_B:-}"; NAME="${UGC_NAME:-}"
+TOKEN="${UGC_TOKEN:-}"; ACC_A="${UGC_ACCOUNT_A:-}"; ACC_B="${UGC_ACCOUNT_B:-}"; NAME="${UGC_NAME:-}"; INBOX="${UGC_INBOX:-}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --token) TOKEN="$2"; shift 2;;
     --a|--account-a) ACC_A="$2"; shift 2;;
     --b|--account-b) ACC_B="$2"; shift 2;;
     --name) NAME="$2"; shift 2;;
+    --inbox) INBOX="$2"; shift 2;;
     *) echo "unknown option $1"; exit 1;;
   esac
 done
@@ -28,6 +30,7 @@ if [ -f "$CFG" ]; then
   case "$(old FLOW_ACCOUNT_A)" in your-*) ;; *) [ -z "$ACC_A" ] && ACC_A="$(old FLOW_ACCOUNT_A)";; esac
   case "$(old FLOW_ACCOUNT_B)" in your-*) ;; *) [ -z "$ACC_B" ] && ACC_B="$(old FLOW_ACCOUNT_B)";; esac
   case "$(old KIT_EDITOR_NAME)" in your-name) ;; *) [ -z "$NAME" ] && NAME="$(old KIT_EDITOR_NAME)";; esac
+  [ -z "$INBOX" ] && INBOX="$(old KIT_SUGGEST_TOKEN)"
   ROLE="$(old KIT_ROLE)"
 fi
 # ask for anything missing, up front, so the rest can run unattended (only when a terminal is attached)
@@ -59,8 +62,8 @@ mkdir -p "$KIT/jobs" "$KIT/logs" /root/review
 
 umask 077
 { echo "# /root/ugc-kit.env : this server's own settings (written by install.sh). Never commit, never paste into chat."
-  printf 'USEAPI_TOKEN=%q\nFLOW_ACCOUNT_A=%q\nFLOW_ACCOUNT_B=%q\nUSEAPI_EMAIL=%q\nKIT_EDITOR_NAME=%q\nKIT_ROLE=%q\nKIT_REVIEW_DIR=/root/review\n' \
-    "$TOKEN" "$ACC_A" "$ACC_B" "$ACC_A" "${NAME:-$(hostname)}" "${ROLE:-editor}"; } > "$CFG"
+  printf 'USEAPI_TOKEN=%q\nFLOW_ACCOUNT_A=%q\nFLOW_ACCOUNT_B=%q\nUSEAPI_EMAIL=%q\nKIT_EDITOR_NAME=%q\nKIT_ROLE=%q\nKIT_REVIEW_DIR=/root/review\nKIT_SUGGEST_TOKEN=%q\n' \
+    "$TOKEN" "$ACC_A" "$ACC_B" "$ACC_A" "${NAME:-$(hostname)}" "${ROLE:-editor}" "$INBOX"; } > "$CFG"
 chmod 600 "$CFG"
 echo "INSTALL_DONE. Checking everything:"
 kit doctor
