@@ -8,7 +8,7 @@
 
 ## START HERE: how this kit is shared (read first in every chat; 2026-12-12)
 
-This kit is one private GitHub repo. The owner's server holds the master copy; every editor's server holds a copy that updates from it. **This playbook is the only rule file.** Claude keeps no rules anywhere else: no memory files, no notes on the computer, no job notes. Whatever computer the editor uses, Claude connects to the editor's server and works from this file.
+This kit is one public GitHub repo (github.com/ducanh-nguyen/ugc-video-kit; user, 2026-12-12: "I want it simply as possible" / "Yes, make it public"). Tokens, Flow accounts and server addresses are never in it. The owner's server holds the master copy; every editor's server holds a copy that updates from it. **This playbook is the only rule file.** Claude keeps no rules anywhere else: no memory files, no notes on the computer, no job notes. Whatever computer the editor uses, Claude connects to the editor's server and works from this file.
 
 **Start of every chat (any computer):** the editor pastes
 `Connect to my server root@<server-ip> and follow /root/ugc-video-kit/START_HERE.md`
@@ -24,22 +24,22 @@ Never share a token or a Flow account between people (Google flags two people's 
 | Command | What it does |
 |---|---|
 | `kit update` | gets the newest rules and scripts; prints what changed. Run at the start of every chat. After an update, re-read the changed rules. |
-| `kit doctor` | checks settings, both Flow accounts on useapi, python, ffmpeg, speech models, GitHub. Must print `DOCTOR_OK` before a batch. |
+| `kit doctor` | checks settings, both Flow accounts on useapi, python, ffmpeg, speech models, access to updates. Must print `DOCTOR_OK` before a batch. |
 | `kit batch <name>` | sets the current batch; jobs are `jobs/<batch> - <slug>/` |
 | `kit status` / `kit watchdog` | clip status of every job / one status pass (run every 15 min during a batch) |
-| `kit suggest "<rule + why>"` | editors: sends a proposed rule or fix to the owner as a GitHub issue |
+| `kit suggest "<rule + why>"` | editors: writes up a proposed rule or fix (also saved in `suggestions.log`); the editor sends it to the owner |
 | `kit save "<what changed>"` | owner only: commits and pushes, so every editor gets it on their next `kit update` |
 
 **Helper scripts (`bin/`, every one reads the settings file and the current batch):** `mkphotos <slug> <N,N> [A|B]` (photos + 2x2 sheet in `$KIT_REVIEW_DIR/chk/`), `sheet <slug> <N>`, `pickit <slug> <N> <option> "<hands check>" "<flow check>"` (view + pick; prints `PICK_OK` only when the photo really changed: pick silently refuses short checks), `reclip <slug> <photos>` (background re-make of every clip from those photos; log `logs/reclip_<batch>_<slug>.log` ends `RECLIP_DONE`), `clipqc <slug>` (speech QC + 6-frame sheets per clip), `reqc <script>` (waits, then clipqc for every job of that script), `clipstatus`, `finalize <slug>` (final edit with captions + jump check; prints `FINAL_OK`/`FINAL_BAD`; details in `logs/final_<slug>.log`), `previews [slug…]` (540p review copies), `idle_wait <slug>` (never two runs on one job).
 
 **Who changes the rules:**
 - **Owner's server (`KIT_ROLE=owner`):** every rule or revision the owner asks for goes into this playbook in the same turn (Mistakes log line + Revision history row), then `kit save "<what>"`. Everyone gets it on their next `kit update`.
-- **Editor's server:** never edit shared files (this playbook, `bin/`, `tools/`, `assets/`, `skills/`, `templates/`). A local edit blocks `kit update`. When the editor asks for a new rule or Claude learns one, apply it to the current job only and send it with `kit suggest "<rule + why + example>"`. The owner decides; once saved, it reaches everyone.
-- **Owner, adding an editor:** they send their GitHub username; Claude runs `gh api -X PUT repos/ducanh-nguyen/ugc-video-kit/collaborators/<username> -f permission=pull` (read only: they can update and suggest, never push). The editor accepts the invite in their GitHub email. Removing: `gh api -X DELETE repos/ducanh-nguyen/ugc-video-kit/collaborators/<username>`.
-- **Owner, reading suggestions:** `gh issue list -R ducanh-nguyen/ugc-video-kit --label suggestion`. Accepted: write it into this playbook (Mistakes log + Revision history), `kit save`, close the issue with a note. Rejected: close it with the reason.
+- **Editor's server:** never edit shared files (this playbook, `bin/`, `tools/`, `assets/`, `skills/`, `templates/`). A local edit blocks `kit update`. When the editor asks for a new rule or Claude learns one, apply it to the current job only and write it up with `kit suggest "<rule + why + example>"`, then tell the editor to send that text to the owner. The owner decides; once saved, it reaches everyone.
+- **Owner, a suggestion an editor sent:** accepted: write it into this playbook (Mistakes log + Revision history), then `kit save`. Rejected: tell the editor why.
+- **Public repo:** never commit tokens, Flow account emails, server addresses or anything personal; those live only in each server's `/root/ugc-kit.env`.
 - Job files (`jobs/`, `logs/`, `.batch`) are per server and never go into the repo.
 
-**New editor, once:** Ubuntu server (8 vCores / 24 GB / 200 GB recommended, section 15e), own SSH key, own useapi.net token + 2 Flow accounts, a GitHub account added to the repo by the owner. Then follow `SETUP.md` (one install command, fill in the settings file, `kit doctor`).
+**New editor, once:** Ubuntu server (8 vCores / 24 GB / 200 GB recommended, section 15e), own SSH key, own useapi.net token + 2 Flow accounts. No GitHub account. One install line: `curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash`, then fill in `/root/ugc-kit.env`, then `kit doctor` (`SETUP.md`).
 
 ---
 

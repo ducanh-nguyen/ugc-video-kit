@@ -6,7 +6,7 @@
 #   kit account <slug> A|B  pin a job to Flow account A or B
 #   kit status            clip status of every job in the batch
 #   kit watchdog          one status pass (running, stalled, errors)
-#   kit suggest "<text>"  send a proposed rule or fix to the kit owner (GitHub issue); never edit the shared playbook
+#   kit suggest "<text>"  write up a proposed rule or fix for the editor to send to the kit owner; never edit the shared playbook
 #   kit save "<message>"  OWNER ONLY: commit and push playbook/script changes so every editor gets them
 #   kit version           show which version of the rules this server runs
 KIT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; cd "$KIT"
@@ -32,15 +32,10 @@ status) exec bin/clipstatus ;;
 watchdog) exec bash tools/watchdog.sh ;;
 suggest)
   [ -n "$1" ] || { echo 'usage: kit suggest "<proposed rule or fix, with why>"'; exit 1; }
-  repo=$(git remote get-url origin | sed -E 's#(https://github.com/|git@github.com:)##; s#\.git$##')
-  who="${KIT_EDITOR_NAME:-$(hostname)}"
-  gh issue create -R "$repo" -t "Suggestion from $who: ${1:0:70}" -b "$1
-
-Kit version: $(git log -1 --format='%h %cd' --date=short)
-From: $who" --label suggestion 2>/dev/null || gh issue create -R "$repo" -t "Suggestion from $who: ${1:0:70}" -b "$1
-
-Kit version: $(git log -1 --format='%h %cd' --date=short)
-From: $who" ;;
+  who="${KIT_EDITOR_NAME:-$(hostname)}"; ver=$(git log -1 --format='%h %cd' --date=short)
+  echo "$(date '+%Y-%m-%d %H:%M') | $who | $ver | $1" >> suggestions.log
+  echo "SUGGESTION (send this to the kit owner; also saved in $KIT/suggestions.log):"
+  echo "----"; echo "Kit suggestion from $who (kit $ver):"; echo "$1"; echo "----" ;;
 save)
   [ -n "$1" ] || { echo 'usage: kit save "<what changed>"'; exit 1; }
   [ "${KIT_ROLE:-editor}" = owner ] || { echo "kit save is owner-only (KIT_ROLE=owner in the settings file). Editors: use kit suggest."; exit 1; }
@@ -55,7 +50,7 @@ doctor)
   "$PY" -c "import PIL, numpy, cv2, sherpa_onnx, scenedetect" 2>/dev/null && p python OK || { p python "MISSING libs (bash install.sh)"; ok=0; }
   command -v ffmpeg >/dev/null && p ffmpeg OK || { p ffmpeg MISSING; ok=0; }
   [ -n "$(ls models 2>/dev/null)" ] && p "speech models" OK || { p "speech models" "MISSING ($PY tools/setup_models.py)"; ok=0; }
-  gh auth status >/dev/null 2>&1 && p "GitHub (updates, suggest)" OK || p "GitHub (updates, suggest)" "not signed in: gh auth login"
+  git ls-remote -q origin HEAD >/dev/null 2>&1 && p "kit updates (GitHub)" OK || { p "kit updates (GitHub)" "cannot reach github.com"; ok=0; }
   if [ -n "$USEAPI_TOKEN" ]; then
     r=$(curl -s -m 20 -H "Authorization: Bearer $USEAPI_TOKEN" https://api.useapi.net/v1/google-flow/accounts)
     for a in A B; do v="FLOW_ACCOUNT_$a"; [ -z "${!v}" ] && continue

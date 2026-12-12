@@ -14,3 +14,4 @@ tools/PLAYBOOK.bak*
 tools/PLAYBOOK.md.bak*
 tools/enc_cache.json
 *.zip
+suggestions.log
