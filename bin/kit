@@ -12,6 +12,17 @@
 KIT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; cd "$KIT"
 [ -f "${KIT_CONFIG:-/root/ugc-kit.env}" ] && { set -a; . "${KIT_CONFIG:-/root/ugc-kit.env}"; set +a; }
 cmd="$1"; shift || true
+
+# Out-of-date warning: checks GitHub at most every 10 minutes (10 s timeout), warns on stderr.
+kit_check_update() {
+  local st="$KIT/.git/kit_last_check" now last n
+  now=$(date +%s); last=$(cat "$st" 2>/dev/null || echo 0)
+  if [ $((now - last)) -gt 600 ]; then timeout 10 git -C "$KIT" fetch -q origin 2>/dev/null; echo "$now" > "$st"; fi
+  n=$(git -C "$KIT" rev-list --count HEAD..origin/main 2>/dev/null || echo 0)
+  [ "${n:-0}" -gt 0 ] && echo "KIT_OUTDATED: $n newer kit update(s) on GitHub. Tell the editor, then run 'kit update' between steps (never while a run is going) and re-read the changed rules." >&2
+  return 0
+}
+case "$cmd" in update|save|"") ;; *) kit_check_update ;; esac
 case "$cmd" in
 update)
   ch=$(git status --porcelain --untracked-files=no)

@@ -14,6 +14,8 @@ This kit is one public GitHub repo (github.com/ducanh-nguyen/ugc-video-kit; user
 `Connect to my server root@<server-ip> and follow /root/ugc-video-kit/START_HERE.md`
 Claude then: (1) SSHes in (`ssh -o BatchMode=yes root@<server-ip> '<command>'`; key login only), (2) runs `kit update`, (3) runs `kit doctor`, (4) reads this playbook (at least START HERE, the 2026-12-09 key takeaways, Standing rules, Working rules for Claude, and the newest Mistakes log entries) before any prompt, pick or edit.
 
+**Out-of-date warning:** every `kit` command and helper checks GitHub (at most every 10 min) and prints `KIT_OUTDATED: N newer kit update(s)` when the owner has saved newer rules. When Claude sees it: tell the editor, let any running photo/clip/edit step finish, run `kit update`, re-read the changed rules, then continue. Never update in the middle of a run.
+
 **What differs per server (only this):** the settings file `/root/ugc-kit.env` (root-only, never in the repo, never in chat):
 - `USEAPI_TOKEN`: the editor's own useapi.net token.
 - `FLOW_ACCOUNT_A`, `FLOW_ACCOUNT_B`: the editor's own two Google Flow accounts (added on useapi.net). Jobs are split across A and B; `kit account <slug> A|B` pins a job.

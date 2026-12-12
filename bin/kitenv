@@ -8,6 +8,17 @@ REVIEW="${KIT_REVIEW_DIR:-/root/review}"
 BATCH="${KIT_BATCH:-$(cat "$KIT/.batch" 2>/dev/null)}"
 export USEAPI_TOKEN KIT PY REVIEW BATCH
 cd "$KIT"
+
+# Out-of-date warning: checks GitHub at most every 10 minutes (10 s timeout), warns on stderr.
+kit_check_update() {
+  local st="$KIT/.git/kit_last_check" now last n
+  now=$(date +%s); last=$(cat "$st" 2>/dev/null || echo 0)
+  if [ $((now - last)) -gt 600 ]; then timeout 10 git -C "$KIT" fetch -q origin 2>/dev/null; echo "$now" > "$st"; fi
+  n=$(git -C "$KIT" rev-list --count HEAD..origin/main 2>/dev/null || echo 0)
+  [ "${n:-0}" -gt 0 ] && echo "KIT_OUTDATED: $n newer kit update(s) on GitHub. Tell the editor, then run 'kit update' between steps (never while a run is going) and re-read the changed rules." >&2
+  return 0
+}
+kit_check_update
 needbatch() { [ -n "$BATCH" ] || { echo "No batch set: run  kit batch <YYYY-MM-DD>" >&2; exit 1; }; }
 jobdir() { needbatch; echo "jobs/$BATCH - $1"; }
 acct_email() { case "$1" in B|b) echo "$FLOW_ACCOUNT_B";; *) echo "$FLOW_ACCOUNT_A";; esac; }
