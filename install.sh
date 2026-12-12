@@ -1,21 +1,66 @@
 #!/bin/bash
-# install.sh: set up (or repair) the UGC video kit on an Ubuntu server. Safe to run again.
-# One line on a fresh server (as root):
-#   curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash
+# install.sh: set up (or repair) the UGC video kit on an Ubuntu server, settings included. Safe to run again.
+#
+# ONE COMMAND, on a fresh Ubuntu server as root. Either:
+#   a) in your own terminal (it asks for the token hidden, so it never goes through chat):
+#        curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash
+#   b) all in one line (also works when Claude runs it for you):
+#        curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash -s -- \
+#          --token "<useapi token>" --a "<flow account A>" --b "<flow account B>" --name "<your name>"
+# It ends with a full check (kit doctor). DOCTOR_OK = ready to make videos.
 set -e
 [ "$(id -u)" = 0 ] || { echo "run as root"; exit 1; }
+CFG="${KIT_CONFIG:-/root/ugc-kit.env}"
+TOKEN="${UGC_TOKEN:-}"; ACC_A="${UGC_ACCOUNT_A:-}"; ACC_B="${UGC_ACCOUNT_B:-}"; NAME="${UGC_NAME:-}"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --token) TOKEN="$2"; shift 2;;
+    --a|--account-a) ACC_A="$2"; shift 2;;
+    --b|--account-b) ACC_B="$2"; shift 2;;
+    --name) NAME="$2"; shift 2;;
+    *) echo "unknown option $1"; exit 1;;
+  esac
+done
+# keep values already on this server (re-runs)
+if [ -f "$CFG" ]; then
+  old() { ( set -a; . "$CFG" >/dev/null 2>&1; eval "printf '%s' \"\${$1}\"" ); }
+  case "$(old USEAPI_TOKEN)" in paste-your*) ;; *) [ -z "$TOKEN" ] && TOKEN="$(old USEAPI_TOKEN)";; esac
+  case "$(old FLOW_ACCOUNT_A)" in your-*) ;; *) [ -z "$ACC_A" ] && ACC_A="$(old FLOW_ACCOUNT_A)";; esac
+  case "$(old FLOW_ACCOUNT_B)" in your-*) ;; *) [ -z "$ACC_B" ] && ACC_B="$(old FLOW_ACCOUNT_B)";; esac
+  case "$(old KIT_EDITOR_NAME)" in your-name) ;; *) [ -z "$NAME" ] && NAME="$(old KIT_EDITOR_NAME)";; esac
+  ROLE="$(old KIT_ROLE)"
+fi
+# ask for anything missing, up front, so the rest can run unattended (only when a terminal is attached)
+if { [ -z "$TOKEN" ] || [ -z "$ACC_A" ] || [ -z "$NAME" ]; } && [ -r /dev/tty ] && ( : < /dev/tty ) 2>/dev/null; then
+  echo "UGC video kit setup: 4 questions, then it installs by itself (~10 min)."
+  [ -n "$TOKEN" ] || { read -rs -p "useapi.net token (hidden): " TOKEN < /dev/tty; echo; }
+  [ -n "$ACC_A" ] || read -r -p "Google Flow account A (email): " ACC_A < /dev/tty
+  [ -n "$ACC_B" ] || read -r -p "Google Flow account B (email, Enter if none): " ACC_B < /dev/tty
+  [ -n "$NAME" ] || read -r -p "Your name: " NAME < /dev/tty
+fi
+[ -n "$TOKEN" ] && [ -n "$ACC_A" ] || { echo "MISSING: token and Flow account A. Run again with --token ... --a ... --b ... --name ..."; exit 1; }
+
 export DEBIAN_FRONTEND=noninteractive
+echo "Installing system packages..."
 apt-get update -qq
 apt-get install -y -qq ffmpeg python3-venv python3-pip git curl unzip >/dev/null
 KIT=/root/ugc-video-kit
 [ -d "$KIT/.git" ] || git clone -q https://github.com/ducanh-nguyen/ugc-video-kit.git "$KIT"
 git config --global --add safe.directory "$KIT"
+echo "Installing Python libraries..."
 [ -x /opt/ugc-venv/bin/python ] || python3 -m venv /opt/ugc-venv
 /opt/ugc-venv/bin/pip install -q --upgrade pip
 /opt/ugc-venv/bin/pip install -q -r "$KIT/requirements.txt"
+echo "Downloading speech models (~1 GB, first time only)..."
 [ -n "$(ls "$KIT/models" 2>/dev/null)" ] || /opt/ugc-venv/bin/python "$KIT/tools/setup_models.py"
 chmod +x "$KIT"/bin/* "$KIT"/tools/*.sh 2>/dev/null || true
 for f in "$KIT"/bin/*; do n=$(basename "$f"); [ "$n" = kitenv ] && continue; ln -sf "$f" "/usr/local/bin/$n"; done
 mkdir -p "$KIT/jobs" "$KIT/logs" /root/review
-[ -f /root/ugc-kit.env ] || { cp "$KIT/config/ugc-kit.env.example" /root/ugc-kit.env; chmod 600 /root/ugc-kit.env; echo "NEXT: fill in /root/ugc-kit.env (token + Flow accounts), then run: kit doctor"; }
-echo INSTALL_DONE
+
+umask 077
+{ echo "# /root/ugc-kit.env : this server's own settings (written by install.sh). Never commit, never paste into chat."
+  printf 'USEAPI_TOKEN=%q\nFLOW_ACCOUNT_A=%q\nFLOW_ACCOUNT_B=%q\nUSEAPI_EMAIL=%q\nKIT_EDITOR_NAME=%q\nKIT_ROLE=%q\nKIT_REVIEW_DIR=/root/review\n' \
+    "$TOKEN" "$ACC_A" "$ACC_B" "$ACC_A" "${NAME:-$(hostname)}" "${ROLE:-editor}"; } > "$CFG"
+chmod 600 "$CFG"
+echo "INSTALL_DONE. Checking everything:"
+kit doctor

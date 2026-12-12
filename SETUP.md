@@ -1,29 +1,35 @@
-# New editor setup (once, about 20 minutes)
+# New editor setup: one command
 
 You need:
-- an **Ubuntu 22.04/24.04 server** (8 vCores / 24 GB RAM / 200 GB disk recommended) you can log in to as `root` with your SSH key;
+- an **Ubuntu 22.04/24.04 server** (8 vCores / 24 GB RAM / 200 GB disk recommended) you can log in to as `root`;
 - your own **useapi.net token**, with your own **two Google Flow accounts** added on useapi.net;
-- **Claude** (Max plan recommended) in the Claude desktop app or Claude Code, on any computer.
+- **Claude** (Max plan recommended): the Claude desktop app (Code tab) or Claude Code, on any computer.
 
 No GitHub account is needed.
 
-## 1. Install
-In Claude, say: **SSH to root@<server-ip> and run: curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash**
+## Install (one command, ~10 minutes, ends with a full check)
 
-It installs ffmpeg, Python and its libraries, the speech models (~1 GB) and the kit in `/root/ugc-video-kit`, and puts the `kit` command on the PATH. Running it again is safe.
+**Option A: you run it (token stays private).** Log in to your server (`ssh root@<server-ip>`) and paste:
+```
+curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash
+```
+It asks 4 questions (token hidden, Flow account A, Flow account B, your name), then installs everything by itself.
 
-## 2. Your settings file (fill it in yourself; never paste the token into chat)
-On the server: `nano /root/ugc-kit.env`, then fill in your useapi token, Flow account A and B, and your name.
+**Option B: Claude runs it.** In Claude, paste (fill in your values):
+> SSH to root@<server-ip> and run: curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash -s -- --token "<useapi token>" --a "<flow account A>" --b "<flow account B>" --name "<your name>"
 
-## 3. Check
-Claude runs `kit doctor`. It must end with `DOCTOR_OK`.
+Your token then appears in that chat. If that matters to you, use option A.
 
-## 4. Every chat, any computer
+Either way it ends with `DOCTOR_OK`: you're ready. If it lists a problem, tell Claude.
+
+## Every chat after that, any computer
 Paste: **Connect to my server root@<server-ip> and follow /root/ugc-video-kit/START_HERE.md**
 
-## 5. Review page (once)
+## Review page (once, optional)
 Ask Claude: *"Set up my review page from review_page/README.md."* It becomes a private page in your own Claude account.
 
 ## Rules
 - `tools/PLAYBOOK.md` is the only rule file. Don't edit it or anything else in the kit on your server: a local edit blocks `kit update`.
-- A new rule or fix you want: Claude applies it to your job only and writes it up with `kit suggest`; you send that text to the owner. Once the owner saves it, everyone gets it on their next `kit update`.
+- Claude warns you (`KIT_OUTDATED`) when the owner has saved newer rules, and updates between steps.
+- A new rule or fix you want: Claude applies it to your job only and writes it up with `kit suggest`; you send that text to the owner.
+- To change your token or accounts later: run the install command again (it keeps what you don't change).

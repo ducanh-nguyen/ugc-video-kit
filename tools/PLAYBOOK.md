@@ -41,7 +41,7 @@ Never share a token or a Flow account between people (Google flags two people's 
 - **Public repo:** never commit tokens, Flow account emails, server addresses or anything personal; those live only in each server's `/root/ugc-kit.env`.
 - Job files (`jobs/`, `logs/`, `.batch`) are per server and never go into the repo.
 
-**New editor, once:** Ubuntu server (8 vCores / 24 GB / 200 GB recommended, section 15e), own SSH key, own useapi.net token + 2 Flow accounts. No GitHub account. One install line: `curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash`, then fill in `/root/ugc-kit.env`, then `kit doctor` (`SETUP.md`).
+**New editor, once:** Ubuntu server (8 vCores / 24 GB / 200 GB recommended, section 15e), own useapi.net token + 2 Flow accounts. No GitHub account. ONE command does everything (install, settings file, `kit doctor`): `curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash` (asks for token hidden, accounts, name) or the same with `| bash -s -- --token … --a … --b … --name …` (`SETUP.md`). Re-running it changes the token/accounts and keeps everything else.
 
 ---
 
