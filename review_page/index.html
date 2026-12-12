@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storyboard review</title>
+<meta name="claude:search" content="A lightbox contact sheet for reviewing AI storyboard photos for short recipe videos. Each photo is a large card with OK and Redo buttons and a note box; tapping a photo opens it full screen with next and previous. Verdicts are saved so the producer can read them. Also: photo approval board, storyboard sign-off.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500;100,700;112,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working lightbox: quiet, fast, photos first.
+   IDEA: a photographer's contact sheet with a grease pencil: tick or circle in red.
+   PICTURE: the photos themselves, large, in a grid; full-screen loupe on tap.
+   COLOUR and TYPE: charcoal ground so photos read true, white ink, grease-pencil red for redo; Archivo.
+   LAYOUT: sticky video tabs, a progress line, the grid; one column of cards on a phone. */
+:root{color-scheme:dark;--bg:#141517;--card:#1e2023;--line:#2e3135;--ink:#f2f2f0;--mute:#9a9ea4;--red:#ff4d3d;--ok:#f2f2f0}
+:root[data-theme=light]{color-scheme:light;--bg:#ecebe7;--card:#fff;--line:#d8d6d0;--ink:#141517;--mute:#5d6167;--ok:#141517}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(3vw,12px) 0}
+h1{font:800 clamp(22px,3vw,30px)/1.05 Archivo;font-stretch:112%;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font:500 14px Archivo;cursor:pointer;min-height:40px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab .n{opacity:.7;margin-left:6px;font-variant-numeric:tabular-nums}
+.tab .r{color:var(--red);font-weight:700;margin-left:4px}
+.tab[aria-selected=true] .r{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px max(3vw,12px)}
+.prog{flex:1 1 220px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+.stat{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:10px 14px;font:500 15px Archivo;cursor:pointer;min-height:44px}
+.btn:focus-visible,.tab:focus-visible,.v:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;padding:0 max(3vw,12px) 60px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card.ok{border-color:var(--ok)}.card.redo{border-color:var(--red)}
+.ph{position:relative;aspect-ratio:9/16;background:#000;cursor:zoom-in;border:0;padding:0;display:block;width:100%}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:6px;padding:3px 8px;font:700 14px Archivo}
+.kind{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);color:#ddd;border-radius:6px;padding:3px 8px;font:500 12px Archivo}
+.new{position:absolute;left:8px;bottom:8px;background:var(--red);color:#fff;border-radius:6px;padding:2px 8px;font:700 12px Archivo}
+.what{padding:10px 12px 0;font-size:14px;color:var(--mute);min-height:2.6em}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px}
+.v{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;min-height:46px;font:700 16px Archivo;cursor:pointer}
+.v.ok[aria-pressed=true]{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.v.redo[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+textarea{margin:0 12px 12px;width:calc(100% - 24px);min-height:44px;resize:vertical;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:16px/1.4 Archivo}
+.saved{font-size:12px;color:var(--mute);padding:0 12px 10px;min-height:18px}
+.loupe{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center}
+.loupe.on{display:flex}
+.loupe img{max-width:100vw;max-height:100dvh;object-fit:contain}
+.lb{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:72px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:700 28px Archivo;cursor:pointer}
+.lb.p{left:10px}.lb.n{right:10px}
+.lx{position:absolute;top:12px;right:12px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:700 22px Archivo;cursor:pointer}
+.lc{position:absolute;left:12px;top:16px;color:#fff;font:700 16px Archivo;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:6px}
+.lv{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+.lv .v{min-width:120px;background:rgba(0,0,0,.6);color:#fff;border-color:#666}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px 0}
+.op{position:relative;aspect-ratio:9/16;border:3px solid var(--line);border-radius:8px;padding:0;background:#000;cursor:pointer;overflow:hidden}
+.op img{width:100%;height:100%;object-fit:cover;display:block}
+.op b{position:absolute;left:4px;top:4px;background:rgba(0,0,0,.75);color:#fff;border-radius:4px;padding:1px 6px;font:700 13px Archivo}
+.op[aria-pressed=true]{border-color:var(--ok)}
+.op:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mine{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:6px;padding:2px 8px;font:600 12px Archivo}
+.empty{padding:40px max(3vw,12px);color:var(--mute)}
+[hidden]{display:none!important}
+.spr{display:block;width:100%;height:100%;background-size:200% 200%;background-repeat:no-repeat}
+#lspr{height:min(100dvh,177.7vw);aspect-ratio:9/16;width:auto}
+body.vmode header{position:static}
+.mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:0 0 10px}
+.mode button{border:0;background:var(--card);color:var(--ink);padding:8px 18px;font:700 14px Archivo;cursor:pointer;min-height:40px}
+.mode button[aria-selected=true]{background:var(--red);color:#fff}
+.vwrap{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:20px;padding:16px max(3vw,12px) 60px;align-items:start}
+@media(max-width:760px){.vwrap{grid-template-columns:1fr}}
+.vbox{background:#000;border-radius:12px;overflow:hidden}
+.vcol{position:sticky;top:12px}
+.vbox video{max-height:calc(100dvh - 40px)}
+@media(max-width:760px){.vcol{position:static}}
+.vbox video{display:block;width:100%;aspect-ratio:9/16;background:#000}
+.vctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.flagbtn{flex:1 1 160px;background:var(--red);color:#fff;border:0;border-radius:10px;min-height:52px;font:800 17px Archivo;cursor:pointer}
+.goodbtn[aria-pressed=true]{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.fl{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fl li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:8px 10px}
+.fl li.done{border-left-color:var(--mute);opacity:.65}
+.tc{font:700 15px Archivo;font-variant-numeric:tabular-nums;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 9px;cursor:pointer;min-height:36px}
+.fl .nt{font-size:15px;overflow-wrap:anywhere}
+.fl .x{border:0;background:transparent;color:var(--mute);font:700 18px Archivo;cursor:pointer;min-width:36px;min-height:36px}
+.fnew{display:none;gap:8px;margin-top:12px}
+.fnew.on{display:flex}
+.fnew input{flex:1;min-height:48px;background:var(--bg);color:var(--ink);border:2px solid var(--red);border-radius:8px;padding:8px 10px;font:16px Archivo}
+.vh{font:800 20px Archivo;margin:0 0 4px}
+.vm{color:var(--mute);font-size:14px;margin:0 0 6px}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Storyboard review</h1>
+  <div class="mode" role="tablist" aria-label="What to review"><button role="tab" id="mPh" aria-selected="true">Photos</button><button role="tab" id="mVi" aria-selected="false">Videos</button></div>
+  <p class="sub" id="sub">Tap OK or Redo on each photo. Where a photo has numbered options, tap the one you want. Add a note for anything to change. Tap a photo to see it full size.</p>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="tabs" id="vtabs" role="tablist" hidden></div>
+</header>
+<section id="vids" hidden>
+  <div class="vwrap">
+    <div class="vcol"><div class="vbox"><video id="vp" controls playsinline preload="metadata"></video></div></div>
+    <div class="vcol">
+      <h2 class="vh" id="vh"></h2>
+      <p class="vm" id="vm"></p>
+      <div class="vctl"><button class="flagbtn" id="flag">⚑ Flag here</button><button class="btn goodbtn" id="good" aria-pressed="false">✓ Looks good</button></div>
+      <div class="fnew" id="fnew"><input id="fnote" placeholder="What's wrong at this moment?" aria-label="Flag note"><button class="btn" id="fsave">Save</button></div>
+      <ul class="fl" id="fl"></ul>
+    </div>
+  </div>
+</section>
+<div class="bar" id="pbar">
+  <div class="prog"><i id="pi"></i></div>
+  <span class="stat" id="stat">Loading photos…</span>
+  <button class="btn" id="allok">Mark the rest OK</button>
+</div>
+<main class="grid" id="grid"></main>
+<div class="loupe" id="loupe" role="dialog" aria-label="Full-size photo">
+  <img id="limg" alt=""><span id="lspr" class="spr" hidden></span>
+  <span class="lc" id="lc"></span>
+  <button class="lx" id="lx" aria-label="Close">✕</button>
+  <button class="lb p" id="lp" aria-label="Previous photo">‹</button>
+  <button class="lb n" id="ln" aria-label="Next photo">›</button>
+  <div class="lv"><button class="v ok" id="lok">✓ OK</button><button class="v redo" id="lre">✕ Redo</button></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let M=null, cur=0, R={}, db=null, li=-1, lo=-1;
+const chosen=(v,p)=>{const r=R[key(v,p)]||{};return p.options?(r.pick||p.picked||null):null};
+const shown=(v,p)=>{const k=chosen(v,p);const o=p.options&&p.options.find(o=>o.k===k);return o?o.src:p.src};
+const spr=s=>{const m=/^(.*)#(\d)$/.exec(s||'');return m?{u:m[1],q:+m[2]}:null};
+const sprStyle=o=>`background-image:url('${esc(o.u)}');background-position:${(o.q%2)*100}% ${Math.floor(o.q/2)*100}%`;
+const pic=(s,alt)=>{const o=spr(s);return o?`<span class="spr" role="img" aria-label="${esc(alt||'')}" style="${sprStyle(o)}"></span>`:`<img loading="lazy" src="${esc(s)}" alt="${esc(alt||'')}">`};
+const setL=s=>{const o=spr(s);$('limg').hidden=!!o;$('lspr').hidden=!o;if(o)$('lspr').setAttribute('style',sprStyle(o));else $('limg').src=s};
+const key=(v,p)=>(v.job+'__P'+p.n+'__'+p.ver).replace(/[^A-Za-z0-9_-]/g,'_');
+function counts(v){let ok=0,re=0;for(const p of v.photos){const r=R[key(v,p)];if(r?.verdict==='ok')ok++;else if(r?.verdict==='redo')re++}return{ok,re,n:v.photos.length}}
+function tabs(){
+  $('tabs').innerHTML=M.videos.map((v,i)=>{const c=counts(v);return `<button class="tab" role="tab" aria-selected="${i===cur}" data-i="${i}">${esc(v.title)}<span class="n">${c.ok+c.re}/${c.n}</span>${c.re?`<span class="r">${c.re} redo</span>`:''}</button>`}).join('');
+}
+function stat(){
+  const v=M.videos[cur],c=counts(v);
+  $('pi').style.width=(100*(c.ok+c.re)/c.n)+'%';
+  $('stat').textContent=`${c.ok+c.re} of ${c.n} reviewed · ${c.ok} OK · ${c.re} to redo`+(db?'':' · not saving (sign in to claude.ai)');
+}
+function card(v,p,i){
+  const r=R[key(v,p)]||{};
+  return `<article class="card ${r.verdict||''}" data-i="${i}">
+   <button class="ph" data-z="${i}" aria-label="Open photo ${p.n} full size">${pic(shown(v,p),'Photo '+p.n)}<span class="tag">P${p.n}</span><span class="kind">${esc(p.kind)}</span>${p.isnew?'<span class="new">new</span>':''}${p.options&&chosen(v,p)?`<span class="mine">option ${chosen(v,p)}</span>`:''}</button>
+   ${p.options?`<div class="opts" role="group" aria-label="Options for photo ${p.n}">${p.options.map(o=>`<button class="op" data-k="${o.k}" aria-pressed="${chosen(v,p)===o.k}" aria-label="Use option ${o.k}">${pic(o.src,'')}<b>${o.k}</b></button>`).join('')}</div>`:''}
+   <div class="what">${esc(p.what)}</div>
+   <div class="acts"><button class="v ok" data-v="ok" aria-pressed="${r.verdict==='ok'}">✓ OK</button><button class="v redo" data-v="redo" aria-pressed="${r.verdict==='redo'}">✕ Redo</button></div>
+   <textarea placeholder="Note (optional): what to change" aria-label="Note for photo ${p.n}">${esc(r.note)}</textarea>
+   <div class="saved"></div></article>`;
+}
+function render(){
+  tabs();const v=M.videos[cur];
+  $('grid').innerHTML=v.photos.map((p,i)=>card(v,p,i)).join('');stat();
+}
+async function save(i,patch){
+  const v=M.videos[cur],p=v.photos[i],k=key(v,p);
+  const r=Object.assign({job:v.job,video:v.title,n:p.n,ver:p.ver,round:M.round,verdict:null,note:''},R[k]||{},patch,{at:new Date().toLocaleString()});
+  R[k]=r;
+  const el=document.querySelector(`.card[data-i="${i}"]`);
+  if(el){el.className='card '+(r.verdict||'');el.querySelectorAll('.v').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===r.verdict));}
+  tabs();stat();
+  if(!db){if(el)el.querySelector('.saved').textContent='Not saved: open this page signed in';return}
+  try{await db.collection('reviews').doc(k).set(r);if(el)el.querySelector('.saved').textContent='Saved'}
+  catch(e){if(el)el.querySelector('.saved').textContent='Could not save, try again'}
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cur=+b.dataset.i;render();scrollTo({top:0})});
+$('grid').addEventListener('click',e=>{
+  const z=e.target.closest('[data-z]');if(z){openL(+z.dataset.z);return}
+  const o=e.target.closest('.op');if(o){const i=+o.closest('.card').dataset.i;save(i,{pick:+o.dataset.k,verdict:'ok'}).then(()=>{});render();return}
+  const b=e.target.closest('.v');if(!b)return;
+  const i=+b.closest('.card').dataset.i,v=M.videos[cur],cv=R[key(v,v.photos[i])]?.verdict;
+  save(i,{verdict:cv===b.dataset.v?null:b.dataset.v});
+});
+$('grid').addEventListener('change',e=>{if(e.target.tagName==='TEXTAREA'){const i=+e.target.closest('.card').dataset.i;const t=e.target.value.trim();const v=M.videos[cur];const cv=R[key(v,v.photos[i])]?.verdict;save(i,t&&!cv?{note:t,verdict:'redo'}:{note:t})}});
+$('allok').addEventListener('click',()=>{const v=M.videos[cur];v.photos.forEach((p,i)=>{if(!R[key(v,p)]?.verdict)save(i,{verdict:'ok'})})});
+function openL(i,oi){li=i;const v=M.videos[cur],p=v.photos[i];
+  if(p.options){lo=oi??Math.max(0,p.options.findIndex(o=>o.k===chosen(v,p)));const o=p.options[lo];setL(o.src);$('lc').textContent=`${v.title} · P${p.n} · option ${o.k} of ${p.options.length}`;$('lok').textContent='✓ Use option '+o.k}
+  else{lo=-1;setL(p.src);$('lc').textContent=`${v.title} · P${p.n} (${i+1}/${v.photos.length})`;$('lok').textContent='✓ OK'}const r=R[key(v,p)]||{};$('lok').setAttribute('aria-pressed',r.verdict==='ok');$('lre').setAttribute('aria-pressed',r.verdict==='redo');$('loupe').classList.add('on');$('lx').focus()}
+function closeL(){$('loupe').classList.remove('on');li=-1}
+const step=d=>{const p=M.videos[cur].photos[li];if(p&&p.options&&lo>=0){const n=p.options.length;openL(li,(lo+d+n)%n);return}const n=M.videos[cur].photos.length;openL((li+d+n)%n)};
+const next=()=>{const n=M.videos[cur].photos.length;if(li+1<n)openL(li+1);else closeL()};
+$('lx').onclick=closeL;$('lp').onclick=()=>step(-1);$('ln').onclick=()=>step(1);
+$('lok').onclick=()=>{const p=M.videos[cur].photos[li];if(p.options&&lo>=0){save(li,{verdict:'ok',pick:p.options[lo].k});render();next()}else{save(li,{verdict:'ok'});step(1)}};$('lre').onclick=()=>{save(li,{verdict:'redo'});closeL();const t=document.querySelector(`.card[data-i="${li}"] textarea`);};
+$('loupe').addEventListener('click',e=>{if(e.target.id==='loupe')closeL()});
+addEventListener('keydown',e=>{if(li<0)return;if(e.key==='Escape')closeL();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+/* ---------- Videos: play a final, Flag here = timestamp + note (collection 'flags') ---------- */
+let vc=0,F={},vmode=false,pending=null;
+const PHOTO_SUB='Tap OK or Redo on each photo. Where a photo has numbered options, tap the one you want. Add a note for anything to change. Tap a photo to see it full size.';
+const VIDEO_SUB='Play a video. When you see a problem, tap Flag here: it pauses and stamps the time, then type a short note. Tap a time to jump back to it. Tap Looks good when a video is clean.';
+const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
+const vflags=v=>Object.values(F).filter(f=>f.video===v.id&&f.t!=null&&f.status!=='deleted').sort((a,b)=>a.t-b.t);
+const vgood=v=>!!F[v.id+'__ok']?.ok;
+function vtabs(){$('vtabs').innerHTML=(M.finals||[]).map((v,i)=>{const n=vflags(v).filter(f=>f.status!=='done').length;return `<button class="tab" role="tab" aria-selected="${i===vc}" data-i="${i}">${esc(v.title)}${n?`<span class="r">${n} flag${n>1?'s':''}</span>`:vgood(v)?'<span class="n">✓</span>':''}</button>`}).join('')}
+function vlist(){const v=M.finals[vc];const fl=vflags(v);
+  $('fl').innerHTML=fl.length?fl.map(f=>`<li class="${f.status==='done'?'done':''}"><button class="tc" data-t="${f.t}" aria-label="Jump to ${fmt(f.t)}">${fmt(f.t)}</button><span class="nt">${esc(f.note)}${f.status==='done'?' · fixed':''}</span><button class="x" data-k="${esc(f.id)}" aria-label="Delete flag">✕</button></li>`).join(''):'<li style="border-left-color:var(--line)"><span></span><span class="nt" style="color:var(--mute)">No flags yet.</span><span></span></li>';
+  $('good').setAttribute('aria-pressed',vgood(v));vtabs()}
+function vrender(){const v=M.finals[vc];if(!v)return;const p=$('vp');if(p.dataset.src!==v.src){p.src=v.src;p.dataset.src=v.src}
+  $('vh').textContent=v.title;$('vm').textContent=(v.meta||'')+(db?'':' · not saving (open signed in)');$('fnew').classList.remove('on');vlist()}
+function setMode(vm){vmode=vm;document.body.classList.toggle('vmode',vm);scrollTo({top:0});$('mPh').setAttribute('aria-selected',!vm);$('mVi').setAttribute('aria-selected',vm);
+  $('tabs').hidden=vm;$('pbar').hidden=vm;$('grid').hidden=vm;$('vtabs').hidden=!vm;$('vids').hidden=!vm;$('sub').textContent=vm?VIDEO_SUB:(M.note||PHOTO_SUB);
+  if(vm)vrender();else{$('vp').pause();render()}}
+$('mPh').onclick=()=>setMode(false);$('mVi').onclick=()=>{if(!(M.finals||[]).length){$('sub').textContent='No videos to review yet.';return}setMode(true)};
+$('vtabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;vc=+b.dataset.i;vrender()});
+$('flag').onclick=()=>{const p=$('vp');p.pause();pending=+p.currentTime.toFixed(2);$('fnew').classList.add('on');$('fnote').placeholder=`What's wrong at ${fmt(pending)}?`;$('fnote').value='';$('fnote').focus()};
+async function put(id,doc){F[id]=doc;vlist();if(!db)return;try{await db.collection('flags').doc(id).set(doc)}catch(e){$('vm').textContent='Could not save, try again'}}
+async function fsave(){const note=$('fnote').value.trim();if(pending==null||!note)return;const v=M.finals[vc];const id=(v.id+'__'+Math.round(pending*100)).replace(/[^A-Za-z0-9_-]/g,'_');
+  $('fnew').classList.remove('on');await put(id,{id,video:v.id,title:v.title,t:pending,tc:fmt(pending),note,status:'open',batch:M.finalsBatch||'',at:new Date().toLocaleString()});pending=null}
+$('fsave').onclick=fsave;$('fnote').addEventListener('keydown',e=>{if(e.key==='Enter')fsave();if(e.key==='Escape')$('fnew').classList.remove('on')});
+$('good').onclick=()=>{const v=M.finals[vc];put(v.id+'__ok',{video:v.id,title:v.title,ok:!vgood(v),batch:M.finalsBatch||'',at:new Date().toLocaleString()})};
+$('fl').addEventListener('click',async e=>{const t=e.target.closest('.tc');if(t){const p=$('vp');p.currentTime=Math.max(0,+t.dataset.t-1);p.play();return}
+  const x=e.target.closest('.x');if(x){const k=x.dataset.k;if(F[k])put(k,Object.assign({},F[k],{status:'deleted',at:new Date().toLocaleString()}))}});
+fetch('manifest.json').then(r=>r.json()).then(m=>{M=m;$('sub').textContent=m.note||$('sub').textContent;render();
+  if(location.hash==='#videos'&&(m.finals||[]).length)setMode(true);
+  (async()=>{try{db=await claude.use('db')}catch(e){db=null}
+    if(!db){stat();if(vmode)vrender();return}
+    const t=setTimeout(()=>stat(),10000);
+    try{const s=await db.collection('reviews').get();clearTimeout(t);for(const d of s.docs)R[d.id]=Object.assign({},d.data());render()}catch(e){clearTimeout(t);stat()}
+    try{const s=await db.collection('flags').get();for(const d of s.docs)F[d.id]=Object.assign({},d.data());if(vmode)vrender()}catch(e){}
+    if(vmode)vrender();
+  })();
+}).catch(()=>{$('grid').innerHTML='<p class="empty">The photo list did not load. Reload the page.</p>'});
+}
+</script>
+</body>

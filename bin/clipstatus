@@ -1,0 +1,20 @@
+#!/bin/bash
+# clipstatus: one line per job in the current batch: READY, or which clips are todo / have no photo / are stale (older than their photo)
+. "$(dirname "$0")/kitenv"; needbatch
+"$PY" - "$BATCH" <<'P'
+import json, glob, os, sys
+b = sys.argv[1]
+for j in sorted(glob.glob(f"jobs/{b} - *")):
+    p = json.load(open(j + "/input/pack.json"))
+    try: st = json.load(open(j + "/flow_api.json"))
+    except Exception: st = {}
+    bad = []
+    for c in p["clips"]:
+        if c.get("take") == "cta": continue
+        n, img = c["n"], int(c["image"]); cs = (st.get("clips") or {}).get(str(n)) or {}
+        fr = f"{j}/frames/F{img:02d}.png"; f = os.path.join(j, cs.get("file") or "x")
+        if not os.path.exists(fr): bad.append(f"{n}:nophoto")
+        elif cs.get("state") != "done" or not os.path.exists(f): bad.append(f"{n}:todo")
+        elif os.path.getmtime(f) < os.path.getmtime(fr): bad.append(f"{n}:stale")
+    print(f"{j[len('jobs/'+b+' - '):]:34s} {'READY' if not bad else ' '.join(bad)}")
+P

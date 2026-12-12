@@ -1,0 +1,16 @@
+Upscale and professionally enhance the provided image to the highest possible quality (4K resolution). Preserve the exact original product, including its shape, proportions, colors, packaging, label, logo, and all original product details.
+
+*Required modifications:*
+- Completely remove the price text ("cena") and any price tags, stickers, or promotional price elements from the image.
+- Replace the entire background with a perfectly pure white background (#FFFFFF).
+- Keep the product clearly visible, centered, and fully within the frame.
+- Preserve all original product text, branding, logos, and packaging details. Do not alter or recreate them.
+- Ensure the product looks like a real professional studio product photograph, with natural, subtle shadows beneath it for realistic depth.
+
+*Image quality:*
+- Ultra-sharp 4K resolution.
+- Enhance fine details, edges, textures, and text clarity.
+- Natural, realistic lighting with accurate colors.
+- No artificial-looking enhancements, distortion, blur, or AI-generated artifacts.
+
+*Final result:* A clean, high-resolution e-commerce product image featuring only the original product against a completely white background, with absolutely no visible price text or promotional elements.

@@ -1,0 +1,1447 @@
+# AI-avatar UGC video playbook (Google Flow + Claude)
+
+> **Template.** Fill in every `{{…}}` value in the **Setup** block once, then delete this note.
+> **This playbook is the bible: the single source of truth for Claude and for the editors.** Every rule, setting, cast fact and revision lives here.
+> Claude reads this file at the start of every video. Your own messages always win over this file, and this file wins over any skill. **It is self-contained:** the master prompt (Appendix D) and every prompt-engine and pipeline rule (Appendices A–C, E) are inside it. The files in `skills\` are copies for Claude's Skills menu; if they ever differ, this playbook wins. **One exception inside the file:** in master mode, the master prompt (Appendix D) wins over the other sections on the points listed in section 3a.
+
+---
+
+## START HERE: how this kit is shared (read first in every chat; 2026-12-12)
+
+This kit is one private GitHub repo. The owner's server holds the master copy; every editor's server holds a copy that updates from it. **This playbook is the only rule file.** Claude keeps no rules anywhere else: no memory files, no notes on the computer, no job notes. Whatever computer the editor uses, Claude connects to the editor's server and works from this file.
+
+**Start of every chat (any computer):** the editor pastes
+`Connect to my server root@<server-ip> and follow /root/ugc-video-kit/START_HERE.md`
+Claude then: (1) SSHes in (`ssh -o BatchMode=yes root@<server-ip> '<command>'`; key login only), (2) runs `kit update`, (3) runs `kit doctor`, (4) reads this playbook (at least START HERE, the 2026-12-09 key takeaways, Standing rules, Working rules for Claude, and the newest Mistakes log entries) before any prompt, pick or edit.
+
+**What differs per server (only this):** the settings file `/root/ugc-kit.env` (root-only, never in the repo, never in chat):
+- `USEAPI_TOKEN`: the editor's own useapi.net token.
+- `FLOW_ACCOUNT_A`, `FLOW_ACCOUNT_B`: the editor's own two Google Flow accounts (added on useapi.net). Jobs are split across A and B; `kit account <slug> A|B` pins a job.
+- `KIT_EDITOR_NAME` (shown on suggestions), `KIT_ROLE` (`editor`, or `owner` on the owner's server only), `KIT_REVIEW_DIR` (default `/root/review`).
+Never share a token or a Flow account between people (Google flags two people's batches on one account).
+
+**The `kit` command (in `bin/`, on the PATH after install):**
+| Command | What it does |
+|---|---|
+| `kit update` | gets the newest rules and scripts; prints what changed. Run at the start of every chat. After an update, re-read the changed rules. |
+| `kit doctor` | checks settings, both Flow accounts on useapi, python, ffmpeg, speech models, GitHub. Must print `DOCTOR_OK` before a batch. |
+| `kit batch <name>` | sets the current batch; jobs are `jobs/<batch> - <slug>/` |
+| `kit status` / `kit watchdog` | clip status of every job / one status pass (run every 15 min during a batch) |
+| `kit suggest "<rule + why>"` | editors: sends a proposed rule or fix to the owner as a GitHub issue |
+| `kit save "<what changed>"` | owner only: commits and pushes, so every editor gets it on their next `kit update` |
+
+**Helper scripts (`bin/`, every one reads the settings file and the current batch):** `mkphotos <slug> <N,N> [A|B]` (photos + 2x2 sheet in `$KIT_REVIEW_DIR/chk/`), `sheet <slug> <N>`, `pickit <slug> <N> <option> "<hands check>" "<flow check>"` (view + pick; prints `PICK_OK` only when the photo really changed: pick silently refuses short checks), `reclip <slug> <photos>` (background re-make of every clip from those photos; log `logs/reclip_<batch>_<slug>.log` ends `RECLIP_DONE`), `clipqc <slug>` (speech QC + 6-frame sheets per clip), `reqc <script>` (waits, then clipqc for every job of that script), `clipstatus`, `finalize <slug>` (final edit with captions + jump check; prints `FINAL_OK`/`FINAL_BAD`; details in `logs/final_<slug>.log`), `previews [slug…]` (540p review copies), `idle_wait <slug>` (never two runs on one job).
+
+**Who changes the rules:**
+- **Owner's server (`KIT_ROLE=owner`):** every rule or revision the owner asks for goes into this playbook in the same turn (Mistakes log line + Revision history row), then `kit save "<what>"`. Everyone gets it on their next `kit update`.
+- **Editor's server:** never edit shared files (this playbook, `bin/`, `tools/`, `assets/`, `skills/`, `templates/`). A local edit blocks `kit update`. When the editor asks for a new rule or Claude learns one, apply it to the current job only and send it with `kit suggest "<rule + why + example>"`. The owner decides; once saved, it reaches everyone.
+- **Owner, adding an editor:** they send their GitHub username; Claude runs `gh api -X PUT repos/ducanh-nguyen/ugc-video-kit/collaborators/<username> -f permission=pull` (read only: they can update and suggest, never push). The editor accepts the invite in their GitHub email. Removing: `gh api -X DELETE repos/ducanh-nguyen/ugc-video-kit/collaborators/<username>`.
+- **Owner, reading suggestions:** `gh issue list -R ducanh-nguyen/ugc-video-kit --label suggestion`. Accepted: write it into this playbook (Mistakes log + Revision history), `kit save`, close the issue with a note. Rejected: close it with the reason.
+- Job files (`jobs/`, `logs/`, `.batch`) are per server and never go into the repo.
+
+**New editor, once:** Ubuntu server (8 vCores / 24 GB / 200 GB recommended, section 15e), own SSH key, own useapi.net token + 2 Flow accounts, a GitHub account added to the repo by the owner. Then follow `SETUP.md` (one install command, fill in the settings file, `kit doctor`).
+
+---
+
+## 0. Setup (fill in once)
+
+| Setting | Your value | Example |
+|---|---|---|
+| Work folder on your PC | `{{WORK_DIR}}` | `C:\Users\you\Desktop\AI-VIDEO` |
+| Google Flow account email | `{{FLOW_EMAIL}}` | `you@gmail.com` |
+| Flow URL for that account | `{{FLOW_URL}}` | `https://flow.google.com/u/0/` (the `/u/N/` number of that Google account in your browser) |
+| Browser Claude uses | `{{BROWSER}}` | Claude in Chrome |
+| Chrome download folder | `{{WORK_DIR}}\downloads` | set this in Chrome settings |
+| Main product (brand) | `{{BRAND}}` | e.g. "ACME Toner Pads" |
+| Brand asset folder | `{{WORK_DIR}}\assets\brand\` | holds the product photos below |
+| Product photo, held in hand | `{{PRODUCT_HELD_FILE}}` | `acme_jar_pro.jpg` |
+| Product photo, opened/in use (optional) | `{{PRODUCT_OPEN_FILE}}` | `acme_jar_open_pro.jpg` |
+| Product photo, retail box on shelves (optional) | `{{PRODUCT_BOX_FILE}}` | `acme_box_pro.jpg` |
+| Where people can buy it (CTA) | `{{SALES_CHANNEL}}` | Amazon / your site / TikTok Shop |
+| Image model | `{{IMAGE_MODEL}}` | Nano Banana Pro |
+| Video model | `{{VIDEO_MODEL}}` | Omni 1.2 (what the master prompt is written for) |
+| Video resolution | `{{VIDEO_RES}}` | 720p (1080p only when asked) |
+| Image options per frame | `{{FRAMES_PER_PROMPT}}` | x4 (pick the best) or x1 (faster) |
+| Captions | `{{CAPTIONS}}` | "none" (default), "Cove" (section 11c, burned in by Claude), or "I add them myself" |
+| Default season/look (copy mode only) | `{{SEASON}}` | e.g. winter + Christmas, rotate weather per video |
+| How Claude drives Flow | `{{FLOW_DRIVER}}` | `chrome` (Claude clicks Flow in Chrome; section 6A) or `useapi` (useapi.net API, no browser, faster; section 6B) |
+| Default prompt engine | master | `master` (your master prompt, no copying) or `copy` (copy a reference video) |
+| Main character preset | `{{MAIN_PRESET}}` | e.g. AMERICAN 2 (a preset name from the master prompt) |
+| Final delivery | `{{DELIVERY}}` | one full mp4 in chat + saved to `final\` |
+| Editor hand-off folder | `{{HANDOFF_DIR}}` | a shared Google Drive / Dropbox folder, e.g. `G:\My Drive\Editor` (leave empty to skip) |
+
+**Files to have in `{{WORK_DIR}}\tools\`** (ask whoever shared this with you for them): `flow_helpers.js`, `product_prompt.txt`, `stt_plan.py`, `stt_qc.py`, `cut_check.py`, `edit2.py`, `cards.py`, `textbox.py`, `fx.py`, `enc.py`, `TikTokSans.ttf`. Fonts in `{{WORK_DIR}}\assets\fonts\` (an Apple Color Emoji `.ttc` file for emoji text).
+
+**Skills (optional):** `master-prompt` (your master prompt, the default prompt engine), `reference-video-json-pack` (prompt engine for copying a reference) and `video-pipeline`, which chains the engines. Without them, give Claude a Prompt Studio JSON yourself.
+
+### Cast (one row per character preset in the master prompt)
+Put each character's face photo, and optionally a short voice clip, in `{{WORK_DIR}}\assets\cast\`. The preset name picks the outfit and environment from the master prompt. The files here give the face and the voice.
+
+| Preset | Face photo | Voice: **none by default (Omni 1.2 picks the voice itself; never attach or prompt a voice).** Only if the user asks: an audio file for `chrome`; for `useapi`, a built-in voice name or a useapi voice reference |
+|---|---|---|
+| AMERICAN 1 (= Seifu; the master prompt's "AMERICAN 1", outfit "OUTFIT AMERICA") | `american.jpg` (new face photo 2026-12-09) | none (Omni picks) |
+| AMERICAN 2 | `american-2.jpg` | |
+| GREEK GRANDMA | `greek-grandma.jpg` | none (Omni picks) |
+| *(add a row per preset you use)* | | |
+
+---
+
+## 1. How a job runs (3 engines, one stop)
+
+You send only:
+- **Master mode (default):** the **script with `[ ]` shot markers + the character preset** (e.g. AMERICAN 2). Face, voice and product photos come from `assets\`.
+- **Copy mode:** **script + reference video + character photo** (+ product photos if you have them; otherwise Claude makes them from reference crops).
+
+Claude runs everything; the only stop is the storyboard.
+
+1. **PROMPT ENGINE**: master mode uses Appendix A + the master prompt in Appendix D (script + preset → `input\master_output.md` + `input\pack.json`). Copy mode uses Appendix B (script + reference → `input\pack.json`).
+2. **GEN ENGINE** (Google Flow): product photos → frames → pick/re-roll → **storyboard → wait for your go** → clips → speech + visual QC.
+3. **EDIT ENGINE**: cuts, keying/PIP, on-screen text, pop graphics + sounds, loudness, final transcript check → deliver.
+
+Engines hand off through files in the job folder, never through chat text:
+`input\pack.json` → `frames\` → `clips.json` → `clips\` → `final\`.
+
+**Start every video in a NEW chat** (much cheaper than one long chat):
+- Master mode: *"Read {{WORK_DIR}}\tools\PLAYBOOK.md. Master mode, AMERICAN 2. Here is the script."*
+- Copy + my characters: *"Read {{WORK_DIR}}\tools\PLAYBOOK.md. Copy + my characters, AMERICAN 2. Here is the reference video, my script and the angles."*
+- Copy mode: *"Read {{WORK_DIR}}\tools\PLAYBOOK.md. Copy mode. Here is the script, character photo and reference video."*
+
+Rules for Claude:
+- Do only what was asked; report and wait before going beyond it. Only touch files the user points to.
+- First line of every job: its size (frames, clips, minutes).
+- Don't ask questions except the storyboard go, or something that truly blocks the job.
+
+---
+
+## 2. Job folder
+
+`{{WORK_DIR}}\jobs\YYYY-MM-DD - <projectId>\` with `input\`, `input\products\`, `input\ref\`, `frames\`, `clips\`, `final\`.
+
+---
+
+## 3a. Master mode (default: no copying)
+
+- Prompts come from the master prompt (Appendix D), following Appendix A. Read both in full before writing anything.
+- **The master prompt wins** over this playbook on:
+  - shot structure (`[ ]` = one photo; scenes split at full stops);
+  - durations and word bands (instead of section 5 item 3);
+  - camera, composition and Motion (instead of section 4 and the phone-camera rules);
+  - outfits and environments from the presets (the "never describe clothes" rule and the season default don't apply);
+  - the AMERICAN Signs rule.
+- **This playbook still governs:** sections 2, 6, 7, 8, 9, 10, 11 (except the on-screen text and pop graphics: none unless you ask), 12 and 13.
+- **Several characters:** write the preset inside the bracket, e.g. `[KOREAN CHEF: tasting the broth]`. Each photo and its scenes use that preset's face, voice, outfit and environment.
+- **Script change or a different camera angle:** say what changed. Claude redoes only the photos and scenes it affects (see Appendix A, "Revisions"). It shows you the new prompts and **waits for your OK before regenerating**.
+- **A shot photo you like:** paste it. The master prompt's MODE 2 turns it into a photo prompt for your character, plus a scene prompt if you give the line.
+
+## 3b. Copy + my characters (reference video + your script + your angles + your presets)
+
+- Send: *"Copy + my characters, AMERICAN 2. Here is the reference video, my script and the angles."*
+- Angles can go inside the script's brackets (`[Shot 3: low angle, bottle to the lens] line...`) or in a list (`Shot 3: low angle`). If you don't know the shot numbers, Claude sends the reference's shot list first and waits for your angles.
+- **From the reference:** shots, order, cut rhythm, holds, each shot's role, layout, on-screen text.
+- **From your script:** every word.
+- **From your notes:** the angle; shots without a note keep the reference angle.
+- **From your master prompt:** face, outfit, environment, image quality, product realism, flag rule, and the Voice/Motion/Negative/Background/Realism Lock blocks.
+- Copy mode's winter/Christmas default and "never describe clothes" rule are off.
+- Full rules: Appendix A, section "Copy + my characters".
+
+## 3. Copy mode and the ROLE-SWAP RULE (copy mode's most important rule)
+
+- **Copy mode default = 1/1 copy.** About 90% of the reference stays the same: structure, layout, each shot's ROLE, framing, camera position, cut rhythm, graphics layout and pacing. Only the visuals inside each role change.
+- For every reference shot, first write its ROLE in one line (e.g. "before/after photos of famous people who had the procedure, in a panel above the keyed creator"; "POV: product held to the lens in the store aisle"). Then make the SAME role with new visuals. Never replace a role with a different idea.
+  - *Example mistake:* reference hook = black screen, a top panel of celebrity before/after photos, creator keyed below. The prompts swapped it for clinic close-ups (needles, lasers) = wrong role. Correct: the same panel, filled with before/after collages of other people.
+- People in "famous people" / before-after roles: **fictional, celebrity-style people** (red-carpet flash, gowns, event backdrop), never real identifiable celebrities and never real photos of them. Drop any option that looks like a real star or shows a real event logo.
+- Change a role only when the script forces it, and say so in one line.
+- If the JSON drifts from the reference look (store, weather, bags, lighting, branding), flag it in one line per item. Don't silently fix it.
+
+Other modes (say which when you start): **copy-format** (keep format and pacing, new concept/niche), **master** (no reference, your master prompt; section 3a) and **copy + my characters** (section 3b). The role-swap rule above also applies in copy + my characters.
+
+---
+
+## 4. Reading the reference (exact rhythm)
+
+- Cut times with PySceneDetect, never at 1 frame per second:
+  `pip install "scenedetect[opencv]"` then
+  `scenedetect -i reference.mp4 -o input\ref detect-adaptive list-scenes -f shots.csv save-images -n 1`
+- This gives every cut to the frame, each shot's hold, one still per shot and the shot count. Look only at those stills.
+- Jump cuts between near-identical takes of the same setup are REAL cuts (they set the rhythm).
+- **One clip per reference shot.** Clip length = hold rounded up to 4/6/8/10 s, trimmed to the hold in the edit. Merge consecutive lines only inside one reference shot, never across a cut.
+
+---
+
+## 5. Prompt prep (before generating)
+
+1. **Script is word for word.** Only fix obvious typos and say so. Script wording beats clip-prompt wording.
+2. **Character:** change only references to the on-camera character (he/she, voice line). Never other people. Flag conflicts (age etc.).
+3. **Word budget:** on-camera talking ≤ 3.5–4 words/s; voice-over ≤ 3.3 words/s (13+ words → at least 6 s). Over budget → split the clip. No added pauses or freezes.
+4. **Products:** every product comes from a clean `_pro` photo (section 7), never from text alone and never a raw video screenshot.
+5. **Location line:** the store/location part of the "same in every frame" look line goes only into frames set in that location; other frames get only the season/light part.
+6. **Aspect:** the closing composition line must match the frame's aspect (a 4:3 frame never says "VERTICAL 9:16").
+7. **Main product ({{BRAND}}):** `{{PRODUCT_HELD_FILE}}` in every shot where she holds/shows it; `{{PRODUCT_OPEN_FILE}}` for open/use shots; `{{PRODUCT_BOX_FILE}}` on store shelves only, never in her hand. A shelf shot with her holding it gets both. These photos beat whatever the JSON says.
+
+---
+
+## 6. Google Flow settings
+
+Two ways to drive Flow; pick one in section 0 ("How Claude drives Flow"), or say "use useapi" / "use chrome" in your message. Everything before (prompts, storyboard rules) and after (QC, edit) is the same.
+
+### 6B. useapi.net option (no browser)
+- **Setup once:**
+  - Have a useapi.net subscription with your Flow Google account added there (their setup guide; use a dedicated Google account).
+  - Captcha: every photo, clip, re-roll and upscale uses one. A free allowance comes first; after that, calls fail until a captcha-provider key is added on useapi.net (the user adds it). Check this before every batch (see section 13).
+  - Set the token as an environment variable on the computer: `USEAPI_TOKEN` (and `USEAPI_EMAIL` = that Google account). **Never** write it in this kit or in chat.
+  - useapi.net is unofficial, so Google may restrict the account.
+- **The script:** `tools\flow_api.py`.
+  - `check JOB`: validates pack.json and every file. It sends nothing; run it first.
+  - `photos JOB`: generates every photo (x `framesPerPrompt`) into `frames\F01_1.png...`.
+  - `pick JOB 2 3`: makes option 3 the chosen `frames\F02.png`. Claude picks by eye, using the same rules as section 8.
+  - **Storyboard gate as usual: wait for go.**
+  - `clips JOB`: makes all clips in parallel (default 4 at a time) into `clips\C01.mp4...`. A re-roll (`clips JOB --only 3`) is saved as `C03_r2.mp4` and never overwrites the older take.
+  - `status JOB`: shows progress.
+- **What it sends** (word for word from pack.json):
+  - Photos: `nano-banana-pro`, the frame's aspect, with the frame's `attach` files as references.
+  - Clips: `omni-flash-1.2`, portrait, 720p, the scene's 4/6/8/10 s. **Image-to-video: the picked photo is the FIRST FRAME (`startImage`) and the only image sent. No ingredient images, no voice.** One photo → one continuous shot.
+  - `--ingredients` (photo + attach files as ingredients) and `--voice` exist only for when the user asks for them.
+- **Errors:**
+  - 429 (throttled): it waits and retries by itself. If the wait is long (quota reached), it stops and reports.
+  - 502/504/408: the job may still have run. Check Flow before re-sending, because a re-send is a new paid job.
+  - A failed scene is listed in `status` with Google's reason. Re-roll just that scene.
+- **Batching:** run `photos` for every job in the batch, send all storyboards together, then run `clips` for each approved job one after another. The parallel setting keeps the queue full.
+
+### 6A. Chrome option (Claude clicks Flow)
+- Account: `{{FLOW_EMAIL}}` at `{{FLOW_URL}}`. Check the signed-in email before starting. You sign in yourself; Claude never types passwords.
+- Turn Flow's **agentic mode OFF**.
+- New Flow project per video, named `YYYY-MM-DD - <projectId>`.
+- **Images:** Image, 9:16 (or the frame's aspect), `{{IMAGE_MODEL}}`, `{{FRAMES_PER_PROMPT}}`.
+- **Videos:** Video, Frames to Video (the picked photo as the start frame, no ingredients), 9:16, `{{VIDEO_MODEL}}`, `{{VIDEO_RES}}`, length 4/6/8/10 s only, x1.
+- Settings carry over between generations: re-check count and length before each batch.
+- Downloads: images 1K; videos at `{{VIDEO_RES}}`.
+
+### Ingredients (what gets attached)
+- Only: the character photo + the `_pro` product photos + the brand asset photos.
+- **Never attach reference-video stills**, even if the JSON says to.
+- Frames that don't show her (other people, prop-only shots): no character photo.
+- Hand-only POV shots: attach the character photo so the hand, skin tone and sleeve match her.
+- Every photo: the face photo ONLY (user 2026-12-10: "all image prompts should use that structure. You don't need additional scene references"). No photo 1 / anchor attachment, no `SCENE REFERENCE:` block. Every prompt = IDENTITY, IMAGE QUALITY, OUTFIT, ENVIRONMENT, CAMERA + COMPOSITION; kitchen and outfit consistency comes from the OUTFIT and ENVIRONMENT text. `ref_gate` refuses any photo attachment.
+- Every clip (speaking or silent): the picked photo as the **first frame** (Chrome: Frames to Video / start frame), nothing else. No character photo, no voice reference: ingredients make Omni invent new shots, backgrounds and objects. The face is already locked in the photo.
+- Send frame and clip prompts from the JSON **verbatim**.
+
+### Driving Flow fast (target 15–20 min of generation per video)
+- Don't click through Flow by hand. Inject `flow_helpers.js` and drive it by script; screenshots only to pick frames and for visual QC.
+- Keep the queue in `localStorage` and submit whole stages in batches. Ingredient names must match exactly; pick image assets only.
+- **Start generation needs a real click**; prepare each prompt by script, click, verify it was submitted before preparing the next (otherwise prompts merge).
+- Rename assets only inside the image/video view (never from the grid, which renames the project). After renaming, reload before searching (the search index lags).
+- Never reload the page mid-batch; re-inject helpers after any reload.
+- Uploads: real click "+" → Upload, then upload files via the file input (each call ≤ ~3.8 MB).
+
+---
+
+## 7. Product photos (always, before any frame)
+
+- Crop each product from the reference (2x Lanczos). In Flow: `{{IMAGE_MODEL}}`, 1:1, x1, ingredient = the crop, prompt = `tools\product_prompt.txt` (4K, pure white background, no price tags, exact label kept).
+- Rename the result `<name>_pro`, check the label is readable, and re-roll if a hand or price tag survived.
+
+---
+
+## 8. Frames: pick and auto re-roll
+
+- Pick by eye: looks like the character photo (face, age, hair), product label correct, props realistic, natural, no AI look.
+- **Auto re-roll without asking** if a frame/clip shows: on-screen phone/camera UI, badges or timestamps, a visible watermark, a phone in her hand (unless the script/reference has one), a visible tripod/recording phone/camera, a ring light or lighting gear, extra or missing hands/fingers, a real face where a mannequin/prop should be, gibberish labels or signs, the wrong product.
+- Show a pick board only if every option of a frame is bad.
+
+---
+
+## 9. Storyboard gate
+
+- One board: every frame in script order with its section, script line, clip length and layout (PIP corner / full-screen), plus a mock of any composite layout (hook panel, PIP). No caption mock.
+- **Send it and wait for go. No clips before go.**
+- No B-roll shot plays twice; not enough shots → full-screen talking head. CTA = full-screen talking head. No product-less filler unless the reference has it.
+
+---
+
+## 10. Clip QC (must pass before editing)
+
+- **Speech:** Whisper/Parakeet transcript (`stt_plan.py`, `stt_qc.py`): full script, right keywords, no cut-off tail. Brand names often get misheard; don't fail on that alone.
+- **Visual:** contact sheets. Selfie clips: the filming arm stays in frame (no floating phone). POV/B-roll: no face, correct product, no misspelled signs, prices match the script.
+- **Glitch check (after every edit, before sending):** open `edit\qc_cutaways.jpg` and look at every frame at full size: hands and fingers (count, shape), knife/tools (same shape the whole time), food (sticks stay sticks, nothing smears). Any fault → drop that cutaway (`edit.skip`) or move its `src` earlier, re-run. Also listen wherever the edit prints "CHECK BY EAR".
+- Bad → re-roll x1, QC again, keep the better one. Report what was kept and why.
+- Extra unscripted word at the end: trim only if there is a clear pause before it; if it runs straight on from the last word, **re-roll, never trim**.
+
+### Cut-point safety (never cut a word)
+- Write every planned cut to `cuts.json` (`{"clips/C05.mp4": [in, out], …}`) and run `python tools\cut_check.py cuts.json`. It transcribes what each cut removes; any real word removed = FAIL.
+- No render until it prints **ALL CUTS SAFE**. Fix a FAIL by re-rolling (preferred) or moving the cut into a real pause.
+- Final check: transcribe the final video and diff it against the full script; any missing, partial or extra word = not deliverable.
+
+---
+
+## 11. Editing
+
+- `edit2.py PLAN.json CLIPS_DIR OUT.mp4`: order, B-roll, dead-air trims from word timestamps (cut ~0.2 s after the last real word), 1080x1920 output.
+- **Smooth cuts:** 0.15–0.25 s padding around speech, J-cuts where they help, normalized loudness.
+- **Cut timing** follows the reference's shot holds (±0.3 s).
+- **Keying / PIP:** chroma key (colour key + despill), size and position as in the reference. If the reference shows a stitch person cut out, cut ours out the same way.
+- **Encoding:** every encode goes through `tools\enc.py`. It picks the hardware encoder (Mac VideoToolbox; Windows NVIDIA NVENC > Intel Quick Sync > AMD AMF; CPU fallback) and never runs more than 4 encodes at once.
+
+### 11a. Dead-space cut (from the Jiyu `talking-clip-cut` kit, user-confirmed numbers)
+Tools: `tools\talking-clip-cut\` (full commands in Appendix F). Word timings come from Parakeet; the real edges of the sound come from the waveform.
+- **How "silence" is measured:** RMS in 10–20 ms frames. A frame is speech only above (voice peak − 18 dB). Room tone, reverb tails (about −30 dB) and low breaths below that count as silence.
+- **Word protection:** each Parakeet word claims the most pitched sound blob near it, so weak words ("a") and soft endings ("crumb**s**") are never cut. Never cut inside a word, and never closer than about 0.12 s to detected speech.
+- **Noise removal:** a short sound with no pitch, with ≥ 0.15 s of silence on both sides (breath, lip smack, click, "hm"), is cut.
+- **Numbers:**
+
+| Where | Target |
+|---|---|
+| Video start | first word within 0–0.15 s (lead-in 0.08 s) |
+| Join between two clips | 0.20–0.35 s, about 0.25 s average; the clip before keeps 0.13–0.25 s of tail, the clip after starts talking within 0.10 s |
+| Pause inside a sentence | about 0.24 s |
+| After `. ? !` | about 0.30 s; never under about 0.2 s after a comma or full stop |
+| Change of thought | 0.4–0.5 s allowed, with no noise inside |
+| Longest pause in the final | **never over 0.4 s** |
+| Hook (first ~10 s) | joins ≤ 0.25 s, the fastest part of the video |
+| Video end | 0.1–0.3 s after the last word (0.18 s) |
+| Sentence running across two clips (no full stop) | J-cut: the next clip's voice starts 0.15–0.25 s before the picture changes |
+
+- **Speed:** 1.0x by default. 1.1x (pitch kept) only for a clip slower than about 2.5 words/s. Never above 1.1x outside the hook; if the first 10 s are under about 3.7 words/s, ask before speeding the hook clips to 1.2–1.25x.
+- **Repeated line:** when a line is said twice, keep the FIRST copy and cut the later one.
+- **Kit rule wins over the Jiyu kit here: no jump cuts inside a shot** (standing rule). So in this kit, `refine.py` always runs with `--edges-only`: it trims dead space only at the start, the end and the joins between clips, never a pause inside one clip. A pause inside a clip may be cut only where a cutaway covers the cut, or when the user asks.
+- **Checks after the cut:** `qc_silence.py` on the final audio (no pause over 0.4 s), then re-hear the final in ≤ 16 s pieces (`segasr.py`) and compare word by word with the script. If `refine.py` clipped a soft last word, run `fix_tails.py`.
+- **AI morph check (`glitch_check.py --sheets`):** one contact sheet per clip at 4 fps over every kept part. Look at every tile: objects, hands, fingers, faces or text that change shape, appear or vanish, also mid-sentence. A morph in a pause can be cut around; a morph mid-word means the clip is re-rolled. `--fix` moves a clip start past an AI warm-up morph in its first 0.6 s, but check that it didn't skip the first word.
+
+### 11b. Captions: off unless asked
+Default is **no captions**. When the user asks for captions, use the Cove style (11c). "Just add captions" means: only make and burn the captions, nothing else is cut or changed.
+
+### 11c. Cove captions (captions.ai "Cove" look, measured frame by frame)
+Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tight SemiBold and Instrument Serif Italic (same folder). Commands in Appendix F.
+- **Look:** pure white; only a soft drop shadow (black, blur 7, offset 2,5 px, about 56 %); no outline, no box, no colour karaoke. Sentence case, punctuation exactly as in the script (`sugar.`, `dough,`).
+- **Two fonts in one line:** body in Inter Tight SemiBold with tight tracking (−0.045 em); about one keyword per caption in Instrument Serif Italic (bigger and lighter).
+- **Sizes at 1080×1920:** sans line 1 = 96 px, sans line 2 = 92 px, serif = 120 px. Max line width 780 px (wider lines shrink, never below 72 %).
+- **Layout:** at most 2 lines, about 3–4 words per line. Line 1 holds at most 3 words (4 when ≤ 15 characters) and ≤ 19 characters; line 2 at most 4 words and ≤ 22 characters (a phrase-closing word may stretch a line to 21). Line 1 baseline at y 1320 (about 69 % of the height): below the face, over the hands or food. Line gap 96 px (+22 px when line 2 has a serif word). The block is centred on its final width and fixed from its first word; lines are left-aligned inside it. Line 2 is centred when it closes a phrase or is at least 85 % as wide as line 1.
+- **Motion:** each word appears when it is spoken (0.06 s after the Parakeet token) and stays; it fades in over 80 ms. A new page starts at the end of a sentence, at a comma, or when 2 lines are full. No pop, scale or bounce.
+- **Paging:** pages of about 5–6 words; prefer to end a page at a comma; never a comma mid-line; avoid a page starting with a/an/the, a page break inside a two-word keyword ("peanut | butter"), or a lone non-closing word. A phrase-closing word may stand alone ("applesauce.").
+- **Serif keywords:** the concrete or "money" word of each phrase: ingredients and objects (carrots, parm, fries, book), step verbs (slice, toss, dip, roast), numbers (25, 99), payoff words (crispy, cheesy, health). Never stop-words (the, a, of, with, and, it). Pick them by hand for each video and pass them as a comma list; `auto` uses a learned list that matches Cove about 2/3 of the time.
+- **Timing source:** Parakeet on the FINAL cut audio (re-hear the render), with spelling and punctuation from the script.
+- **Captions never cover the face.** If a shot has the face low in frame, check the stills.
+
+### On-screen text
+- Only text the reference has (title boxes etc.), recreated in the edit, never painted in Flow.
+- `tools\textbox.py` (TikTok-style white per-line boxes, TikTok Sans + Apple Color Emoji). Every text item gets 1–3 fitting Apple emojis.
+- Captions: `{{CAPTIONS}}`. Style and rules: 11b–11c (Cove).
+
+### Pop graphics + sounds (`tools\fx.py`)
+- Design our own graphics; the reference tells WHAT to show, not how it looks.
+- Place only above (y 150–560 px) or below (y 1330–1600) the product, never mid-frame; stay clear of the app's top bar and bottom UI.
+- No product-name labels when the product is on screen; show only what the picture can't (price, comparison, savings, counts).
+- Every card stays fully inside the frame at its biggest bounce. Check stills at +0.1/+0.25/+1 s.
+- Time each graphic to the spoken word; sounds (whoosh, pop, tick, ding, cash…) stay under the voice (vol 0.2–0.5).
+
+---
+
+## 12. Delivery
+
+- `{{DELIVERY}}`. Never crush bitrate to fit an upload limit.
+- **Final file:** 1080×1920, **60 fps**, ~18 Mbps (`enc.final_args()`), AAC 192k 48 kHz, −14 LUFS. The edit uses the **720p Flow clips** (no Flow AI upscale), resized once at the end with lanczos and given light film grain (`noise=alls=3:allf=t`). 60 fps is made by repeating frames (each 24 fps frame shown 2–3 times), never by AI in-between frames, which smear hands and faces.
+- Flow's AI upscale (1080p/4K) only when the user asks, after a side-by-side face crop against the plain resize.
+- Also save frames and clips to the job folder.
+- **Hand-off:** if `{{HANDOFF_DIR}}` is set, copy the final mp4 + `clips\` + `frames\` + `input\master_output.md` (the prompts) to `{{HANDOFF_DIR}}\<job name>\`, and say when it's there.
+- Report: what changed vs the JSON, re-rolls, known remaining issues, time taken.
+
+---
+
+## 13. Learning from mistakes
+
+- When you say something is bad or wrong, **or ask for any revision**: Claude fixes it, then adds **the mistake + root cause + the new rule** to the log below in the same session, and a row to the Revision history below. **This playbook is the single source of truth** (it goes to the editor too): no rule or revision lives anywhere else. If it came from the prompt engine, Claude also proposes the matching skill edit.
+- Claude reads this log before writing prompts and before picking photos, and applies every rule in it.
+
+### Mistakes log
+*(one line per lesson: date, what went wrong, why, new rule)*
+- **2026-12-11 · Hand and glass out of proportion (Seifu tree-drink P3, 2nd redo: "the hand and cup are unproportionate and unrealistic").** Why: "10-12 cm, fills the frame" plus a hand pinching the sprig makes the wide lens blow up whatever is nearest. Rule: close-ups of a small object with a hand: about 20 cm, the object fills about two thirds of the width, one hand only when the action needs one, and a REAL-WORLD SCALE LOCK (true sizes, e.g. rocks glass about 8 cm = about a palm wide; hand at the same distance as the object, never nearer the lens).
+- **2026-12-11 · Too much space above the head on a hold-to-lens hero (Mexican oats P1, after the redo).** Why: the environment put the papel picado "across the top of the frame", which pulls background into the headroom and beats the "no dead space" line. Rule: in hero/talking photos, no environment item is placed "at the top of the frame" or above the head; use a HEADROOM LOCK (top edge cuts through the top of the hair, nothing visible above the head, camera at eye level).
+- **2026-12-11 · Photo picking method (user approved "yes use it").** Rule: for a multi-character batch the user reviews ONE character first; after the prompt fixes, a Sonnet helper picks the options for the other characters, shown preselected on the review page; the user only overrides or writes a redo note, and checks the finished videos.
+- **2026-12-12 · Watchdog every 15 min (user: so many faults; check if anything is wrong/stopped/errored and send results every 15 min).** Rule: tools/watchdog.sh prints what is running, new errors in the logs, and STALLED when jobs run but the newest log is quiet over 10 min. Claude runs it every 15 min while a batch is in progress, fixes re-runs at once, and pushes a one-line status each time (also when all is OK).
+- **2026-12-12 · The review page shows only the current batch (user: "the story board should only show todays video").** Rule: the Videos tab `finals` in manifest.json lists only the current batch; replace the list each batch (old files may stay unlisted).
+- **2026-12-11 · A glitch that comes back after 2 re-rolls is in the START PHOTO (egg counts, water pour).** Why: the Greek oats egg photo already had 5 yolks, the Seifu cinnamon photo had 5 whole yolks, and the Mexican tea "water pour" photo showed a pitcher full of apple. Image-to-video keeps what the photo shows, so lock lines in the clip prompt could not fix it (4 rounds lost). Rule: after a 2nd failed re-roll, open the clip's start photo and check the count/content; if the photo is wrong, redo the PHOTO with a lock line (EGG LOCK "the bowl holds EXACTLY FOUR yolks, none on the oats yet", WATER LOCK "the pitcher holds only clear water"), pick it (Claude, full-size view, written --hands/--flow checks), then remake the clip.
+- **2026-12-11 · I re-rolled the wrong clip twice (oats C10 instead of the egg clip C11 for Mexican and Seifu).** Why: I took the clip number from the Greek job and assumed the others matched. Rule: before a re-roll, find the clip from the QC timestamp in edit/auto_report.json `cutaways` (or the prompt text), per job, never by analogy.
+- **2026-12-11 · Repeated word in a talking clip (user flag: Seifu tree "toothpick" twice).** Rule: cut the first copy out of the clip's source (ffmpeg select/aselect between its word times from edit/plan.json, minus the clip's offset in plan.json.orig; keep the original as Cnn.mp4.dup), place the cut under a cutaway, re-edit, and confirm the `heard` text in auto_report.json has the word once. The speech QC should flag a word said twice in a row.
+- **2026-12-11 · A close-up crop that fills the frame with the title needs its own caption zone.** Rule: in caption zones the FIRST match wins, so put a close-up zone (y about 1500, on the food photo below the title) before the general CTA zone.
+- **2026-12-11 · Scripts that pick photos must stop if a pick is refused.** Why: the pick gate refused (no full-size view, no written checks) and the script went on to move clips and re-edit with the old photos. Rule: `pick ... --hands "..." --flow "..."` after `view`, and `|| exit 1` on every pick line.
+- **2026-12-11 · Speed-ups approved (user: "Yes, build them"), to build 2026-12-12 before the next batch.** Why: 12 videos took 10.5 h, ~4 h of it rework. Build: (1) check each clip with Opus as soon as it lands and re-roll it at once, so each video is edited once; (2) the pack builder adds the locks automatically (EGG LOCK with the count, WATER/LIQUID LOCK on pours, cover-never-changes on held books, REAL-WORLD SCALE LOCK on hand+glass; book close-ups always cropped, never generated); (3) a watchdog: a job log still for 10 min = restart + push alert.
+- **2026-12-11 · Redo photos no longer wait for the user (user: "Yes, you pick").** Why: waiting for the OK on the redo photos cost 1 h 13 of a 10.5 h day. Rule: after a redo round the Sonnet helper picks, and Claude goes straight on to the clips. The picks still go on the review page (preselected, round named) and the user gets a push, so they can override afterwards; an override re-rolls only that photo and its clip. The FIRST storyboard round (one character first) is still reviewed by the user.
+- **2026-12-11 · The same prompt mistake showed up in all four characters' photos (13 of 15 redos).** Rule (user): for a multi-character batch, make and review ONE character first, fix the prompts from the notes, then make the others. Every ingredient the script names is listed by name in every photo of that step (the tea P7 pot lost the cranberries because the prompt said "the fruit"). Pour shots: the pouring hand holds the bottle/jug BODY and comes from the side edge; the other hand steadies the glass; keep the same glass in every shot (GLASS LOCK). Hero holds-to-lens: 12-15 cm and fill the frame, no empty wall. A camera-inside-the-freezer/fridge shot shows only the inside (no door, no room) unless the user asks.
+- **2026-12-08 · Hands glitched in cutaways** (extra or broken hands in P6/P9). Why: hands-only prompts didn't fix the hand count. Rule: every hands-only prompt says "Exactly two hands in the whole picture, both hers, each with five normal fingers; no extra hands, arms or fingers, no other person". Count hands and fingers before picking.
+- **2026-12-08 · Fake phone/camera screens painted into photos** (status bar, "00:04", record button, "AI" badge). Why: "iPhone video" wording makes the model draw the UI. Rule: reject any option with on-screen UI, badges or timestamps; never pick it.
+- **2026-12-08 · Visible Google sparkle watermark** on every photo from the first Flow account. Why: that account adds it; the second account (an earlier Flow account) doesn't. Rule: check the bottom-right corner of every photo before the storyboard; if the sparkle is there, switch accounts and re-make the photos.
+- **2026-12-08 · Hero food shot too far away, dead space above her head** (P1). Why: the composition line let the platter sit at waist height. Rule: in food hero shots she holds a big, loaded platter up close to the lens so the food fills the bottom half of the frame, and her head is near the top edge with zero dead space above it. Check headroom before picking.
+- **2026-12-08 · Book too far from the camera** (P4). Rule: in the photo, she holds the book up close to the camera at upper-chest height with both hands, cover filling about a third of the frame and the title readable. In the clip it stays still: never swung or raised toward the lens.
+- **2026-12-08 · Wrong book title.** Why: the title was invented from the bracket text. Rule: use the exact product title the user gives (this book: "99 Greek Recipes"); if none is given, ask before generating.
+- **2026-12-08 · Batch stopped halfway: useapi.net's free captchas ran out.** Clips 9–13 and every upscale failed with "No captcha provider API keys configured". Why: each photo, clip, re-roll and upscale uses one captcha, and the free allowance was used up during photo re-makes. Rule: before a batch, count what it needs (photos + clips + expected re-rolls + upscales). If the free allowance might not cover it, add a captcha-provider key on useapi.net first (the user adds it; Claude never types keys). Failed items cost nothing; re-run them with `--only` once the key is added.
+- **2026-12-08 · Upscale refused the account email** ("Parameter email not supported"). Rule: `/videos/upscale` takes only the clip's id, resolution and async; the id already names the account. Fixed in `flow_api.py`.
+- **2026-12-08 · Clip 3 cut off twice at 4 s** (12 words; she stopped at "…freshly grated parm"). Why: the GREEK GRANDMA voice (Gacrux, slow grandma pace) says about 2–2.3 words/s, slower than the master prompt's word bands assume. Rule: for a slow-voiced character, when a line sits at the top of its band (12–13 words → 4 s, 19–20 → 6 s, 25–26 → 8 s), use the next length up; and after one cut-off re-roll, ask to move to the next length instead of re-rolling the same length again. Fixed with a 6 s clip (motion timings stretched to 0–3 s / 3.5–6 s).
+- **2026-12-08 · Two `flow_api.py` runs on one job at once lost records** (the upscale record of clips 12–13; the files were fine). Why: both write `flow_api.json`. Rule: never run two `flow_api.py` commands on the same job at the same time; wait for one to finish.
+- **2026-12-08 · Peak too hot after loudness** (+1.3 dB in the first render). Why: a limiter inside the big edit graph let peaks through. Rule: master the audio in a separate last pass on the finished file (video copied, audio `aresample=48000,alimiter=limit=0.79:level=disabled`), then measure: about −14 LUFS, true peak ≤ −1.5 dB.
+- **2026-12-08 · Long pauses inside a talking clip** (0.44 s and 0.68 s). Rule: shorten such a pause to 0.30 s only where a cutaway starts exactly at the cut, so the picture changes there and there is no jump cut; a pause up to 0.5 s with no cutaway stays (change of thought).
+- **2026-12-08 · Glitchy clips: new shots, objects popping up, background changing.** Why: each photo was sent to Omni as an *ingredient* (plus the face photo as a second ingredient), so Omni re-imagined the scene instead of animating the photo. Rule: **one photo → one video**. The picked photo is the clip's FIRST FRAME and the only image sent. `flow_api.py clips` does this by default. Before QC passes, look at a 4 fps sheet of every clip: the room, the objects and the framing must stay those of the photo the whole time, with no new shot inside the clip.
+- **2026-12-08 · Wrong voice.** Why: the built-in voice Gacrux was attached to every talking clip. Rule: never attach or prompt a voice; use whatever voice Omni 1.2 gives.
+- **2026-12-08 · Sent a small 'mobile' copy of the final.** Rule: deliver only the full-quality final. Never make or send compressed/mobile copies.
+- **2026-12-08 · Plastic-looking skin.** Why: the face photo itself was smooth, and everything made from it inherits that. Rule: a cast face photo must show real skin texture (pores, wrinkles, sun spots, uneven tone) in natural light; reject smooth or airbrushed face photos before making anything with them.
+- **2026-12-08 · Clips started from a degraded copy of the photo.** Why: `flow_api.py` downloaded each photo's preview (a recompressed 768×1376 JPEG) and uploaded that again as the first frame. Rule: a photo made in Flow is used by its own Flow id, never downloaded and re-uploaded; only a photo dropped in by hand is uploaded. Fixed in `flow_api.py` (`photo_id`).
+- **2026-12-08 · Flow's 1080p AI upscale makes skin look plastic.** Why: it etches wrinkles harder over smooth skin and adds a bright halo on edges (headscarf). Rule: compare a face crop of the AI upscale with a plain resize of the 720p clip before choosing; tell the user which looks more natural.
+- **2026-12-08 · One stray frame at joins (before "Slice up", at 9 s).** Why: cut times weren't on whole frames, so the picture drifted a frame and showed the clip under a cutaway. Rule: snap every cut and every cutaway start to whole frames; a cutaway that covers a join starts exactly at the join.
+- **2026-12-08 · Objects changing or vanishing in clip 4** (the fry in her hand changed; the fry in the dip bowl vanished). Rule: on the 4 fps sheet, follow each object in the photo from start to end; any that changes or vanishes = re-roll.
+- **2026-12-08 · Showed a storyboard with dead space above her head (P4) and two bad cutaways** (P5: her hand under the plate looked like a leg; P6: knife/hand glitch). Why: photos were checked for the new rules only, not against the whole log. Rule: before any storyboard, check EVERY photo against the full checklist: headroom (top of headscarf at the top edge), hand count and shape, anything that reads as a body part where it shouldn't be, watermark, on-screen UI. Re-roll failures before showing; never show a storyboard that breaks a logged rule.
+- **2026-12-08 · Short jump cut (about 5 frames) before a cutaway where a pause was shortened.** Why: the computed join was about a frame off, and the overlay starts a frame late. Rule: a cutaway that hides a shortened pause starts 3 frames (0.125 s) before the join, inside the silence. After every render, look at every frame (60 fps) around each shortened pause, not 2 frames per cut.
+- **2026-12-08 · True peak −0.2 dB after the mastering pass** (limit 0.79). Rule: limiter ceiling 0.66; measure after every render (target about −14 LUFS, true peak ≤ −1.5 dB).
+- **2026-12-08 · Captions rendered in Arial and ran off the frame.** Why: with a relative `fontsdir`, libass on Windows did not load the Cove fonts and silently fell back to Arial (wider than Inter Tight / Instrument Serif). Rule: always give `fontsdir` as an absolute path, written `C\:/...` inside the filter, and check the log line `fontselect: (Inter Tight SemiBold ...) -> InterTight-SemiBold` before burning. `cove_subs.py` now also checks each line's pixel width (max 780 px).
+- **2026-12-08 · Captions covered the product title** (the book). Rule: look at a caption sheet of the product section before delivering. Move those captions with `COVE_BASE="t0-t1:y,..."` (baseline y in px for captions starting between t0 and t1). Here: over the cover photo (1540) normally, on her chest (985) while the camera pushes in on "99".
+- **2026-12-08 · Captions spelled out numbers** ("twenty five", "ninety nine"). Rule: write numbers as the script does (25, 99): merge the spoken-number tokens in the ASR json before `cove_subs.py`.
+- **2026-12-08 · Skin still not natural after the new face photo.** Why: three things smoothed it: the Realism Lock told Omni to avoid "hyper-detailed skin" (it read that as "smooth the skin"), Flow's AI upscale, and clip actions that made Omni redraw the face. Rule: the Realism Lock no longer lists "hyper-detailed skin" and says "Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing." (changed in Appendix D and the master prompt). No Flow AI upscale by default (see Delivery).
+- **2026-12-08 · Kitchen, props and outfit drifting from photo to photo.** Why: every photo was made from the face photo alone, so each one re-imagined the room. Rule: pick one **anchor photo** first (normally the book/CTA shot). Every other photo attaches the face photo AND the anchor (`"attach": ["<face>", "photo N"]`, sent by its Flow id), with a `SCENE REFERENCE:` line after IDENTITY: copy the anchor's kitchen, props, outfit and light, never its pose, framing or camera angle. No chaining photo to photo (errors add up).
+- **2026-12-08 · Hands and objects glitching in talking shots** (fries changing, carrots vanishing, a stray carrot). Why: talking clips asked her to cut, dip or lift food while speaking, and Omni redraws objects in moving hands. Rule: in talking shots her hands rest still or hold the prop still (platter, plate, book); no cutting, dipping, lifting or eating. The camera moves instead (push-in, tilt down to the food and back). Every action goes into a hands-only cutaway.
+
+
+- **2026-12-08 · Captions failed in the batch folder ("fopen failed").** Why: libass opens files with plain fopen, and the batch job's path is over 260 characters. Rule: `auto_edit.py` burns captions from a short temp folder (fonts + .ass copied there). Also: the font check renders up to the first caption (not 0.1 s), the caption ASR cuts at the quietest point when tight pacing leaves no 0.12 s silence, and the loudness gets a measured gain fix before the limiter (one-pass loudnorm landed at −15.3).
+- **2026-12-08 · Captions over the book title (Korean).** Why: the book size and height differ per character, so the template's caption zones don't fit everyone. Rule: after every batch edit, look at the CTA at 1 fps; move that character's `captions.zones` (over the cover photo, or above the book while the camera pushes in) and re-run `auto_edit.py`.
+- **2026-12-08 · Glitches got through to the user (Korean knife at 0:07, malformed tossing hand at 0:13).** Why: (1) the P8 photo already had a malformed hand reaching in from the top, and the photo check looked at faces and framing, not hands at full size; (2) Omni drifts on action shots after ~2 s (the knife changes shape, the toss smears, coins appear), and clip QC used 180 px thumbnails at 1.5 fps that were too small to see hands or tools, and didn't look at the exact frames the edit uses; (3) fillers took late source times (2.2 s), where drift is worst. The Mexican knife and toss had the same faults. Rules (safeguards): `auto_edit.py` writes `edit\qc_cutaways.jpg` (every frame the edit uses from every cutaway, 6 fps, 270×480) and it is checked frame by frame before anything is sent; storyboard gate checks every cutaway photo at full size for hands, fingers, tools and food shape; fillers use the first ~1.6 s of a clip (src 0.3/1.0/0.6); knife/cutting and tossing are risky cutaways: use them only if the QC sheet is clean, else drop them (`edit.skip`) and reuse a clean cutaway.
+- **2026-12-08 · The dead-air cut clipped quiet sounds (Korean "carrot sticks instead" → "carrots since", "spices" → "spice").** Why: breaths were removed as "short, weak, unpitched" sounds, but "st" and "s" are unpitched too; and clip edges were found by voice energy, which misses a soft final "s". Rules: a sound where the transcript starts a word is never removed; clip edges move out over an "s/sh/f/z" hiss when the line starts/ends with one (`hiss_edges`); any script word the final transcript doesn't hear prints "CHECK BY EAR" and is checked before sending.
+- **2026-12-08 · Too many overlays in the CTA (Korean).** Rule: from the CTA clip on (`edit.cta_clip`), only pauses over 0.6 s are cut, so the speaker stays on screen.
+
+- **2026-12-08 · The Mexican grandma "jumped" with the overlays.** Why: (1) when an overlay clip ran out of footage, the render showed the speaker underneath for the rest of the overlay (her hook: 1 s of fries, then 3 s of her); (2) the edit cut back to her for only 0.08–0.17 s between two overlays; (3) back-to-back shots of the same clip from different start points. Rules: an overlay never runs past its clip (start earlier; if the clip is still too short, play it up to ~1.6x slower); a gap under 1.2 s between overlays is bridged; the same clip twice in a row becomes one continuous shot.
+- **2026-12-08 · A glitched scene was swapped for a shot that didn't match the words (oil pour over "lots of spices").** Rule (user): a glitched scene is **remade**, never covered with another shot. Check its photo at full size first; if the photo has the fault (Korean knife photo cut across, making coins; toss photo had an extra hand), re-roll the photo, then the clip; use only the clean seconds (`src`). Fillers after the recipe steps use only the finished-dish shot (pool [9]), never oven/dipping over unrelated lines.
+
+- **2026-12-08 · The hook overlay was stretched over the whole first sentence (5.5–6.3 s, slowed) without being asked.** Why: the "never run out" fix extended and slowed it. Rule: never change an overlay's length or speed the user didn't ask about; the hook overlay plays at normal speed for as long as its clip lasts (~4 s), then the speaker; pauses after that in clip 1 stay natural (no overlay can hide their cut). Slow-down is only for overlays that must cover a cut.
+
+- **2026-12-09 · Wrong book in the hand.** Why: each video invented a cover from its title ("Traditional Recipes"). Rule: whenever a character holds a book, it is ALWAYS the user's "99 Healthy Swaps" book (`assets/brand/book-99-healthy-swaps.jpg`: black cover, "RICHNESS IN LIFE", gold R logo, gold "99 RECIPES" circle, chicken-tenders photo, VOL. 1). Attach that image to the book photo (`"attach": [face, "photo N" (tight talking photo as scene reference), "99 Healthy Swaps book cover"]`) and describe the cover word for word; never invent a cover or title. The book is large and close to the camera: about half the frame, just below his chin, still in the clip.
+- **2026-12-09 · Book shots with dead space above the head** (all 3 anchors). Rule (as Greek rev. 16): the book shot attaches a tight talking photo of the same video as its scene reference, not the other way round; check headroom on the options before picking.
+- **2026-12-09 · Generic product where the user wanted the real one** (banana photo 1). Rule: for the store "throw it down" hook, use the real brand the user names (here a real Häagen-Dazs pint; Ben & Jerry's also OK) with its real logo spelled correctly; one product in the hand only.
+- **2026-12-09 · Inspo shot not copied** (banana photo 2: a tray in front of the freezer instead of the inspo's camera-inside-the-freezer). Rule: when the user says "follow video", copy the inspo shot's camera POSITION too (inside the freezer looking out, him opening the door and picking the food out), not just the props.
+- **2026-12-09 · Small food in a cutaway** (bolognese photo 7: the pan far away). Rule: the food/pan in a cutaway must be big in frame; if the photo shows it small, the clip motion zooms deep into it until the pan fills the frame (or re-make the photo closer).
+- **2026-12-09 · Store hook too wide** (Costco photo 1: him small, space above the head, pie off to the side). Rule: in store hooks he stands close to the camera, the product held in the CENTRE of the frame in front of his chest, his face right above it, zero dead space above the head.
+
+- **2026-12-09 · Same filler cutaway 6 times, slowed down** (bolognese: the parmesan shot at every pause, one 5.5 s stretch at 1.42x, past its 2.5 s glitch point). Why: `edit.pool` had one clip. Rule: 3–4 clean cutaways in the pool.
+- **2026-12-09 · Upscale and re-roll at the same time lost a take** (banana C01's new take not recorded; bolognese C09 upscaled from the old take). Why: both processes save `flow_api.json`. Rule: never run two flow_api.py commands on the same job at once; check an upscale against its take (frame difference) when in doubt.
+
+- **2026-12-09 · Photos referenced the OLD book shot** (user caught it in Flow: photo 2's second reference was the "Traditional Recipes" book photo). Why: every non-book photo attaches the anchor (photo 4) for outfit/kitchen; when the book changed, the re-made photos (banana P1, P2, Costco P1) were run BEFORE the new book shots to save time, so they attached the old anchor. The old book never appears in them (the reference only carries outfit/kitchen), but it is wrong. Rule: when the anchor changes, re-make and pick the anchor FIRST, then every photo that attaches it; never attach an anchor that is being replaced.
+
+- **2026-12-10 · A new chat didn't know how to reach the VPS** and lost time searching old chats. Why: the SSH command, address and key lived only in the earlier chat, not in this playbook. Rule: VPS access is written in section 15e ("How Claude reaches the VPS"); every new chat reads it there.
+
+- **2026-12-10 · Cutaway photos too far away** (queso 5-8, all sandwich cutaways): the counter, his torso and the room showed, and the food did not fill the screen. Why: "big in the frame" was too soft, and the model drifts to a medium shot. Rule: every cutaway photo carries the FRAMING LOCK: phone 20-30 cm from the food; the container and the food fill at least two-thirds of the frame and bleed off the bottom and both sides; only hands and wrists at the edges; the kitchen is a thin blur at the top; never a wide or medium shot, the whole counter or his torso. Reject any option where the food is not the biggest thing in the picture.
+- **2026-12-10 · Bird's-eye hook came out at eye level** (queso photo 1, all 4 options). Why: one "bird's-eye" phrase was outweighed by the hero/face framing block. Rule: when the user asks for top-down or bird's-eye, the prompt opens with "TRUE TOP-DOWN BIRD'S-EYE SHOT", gives the angle (about 80 degrees) and the distance, drops the eye-level hero block, and the pick is rejected unless the camera really looks down.
+- **2026-12-10 · Three hands and an impossible hand position got through the pick** (queso photo 6, sandwich photo 12). Rule: count hands on every option at full size and check each hand comes from a real arm in a possible position (a man standing at the counter reaching down); describe where each hand is and what it holds in the prompt.
+
+- **2026-12-10 · The old book photo was attached to every photo AGAIN** (user caught it in Flow: the second reference was the library book shot of Seifu holding the book). Why: to start all photos at once I used the CTA library's `book.png` as the outfit/kitchen anchor instead of following the 2026-12-09 remake rule. Rule (hard): photo 1 of a video attaches ONLY the face photo. Every other photo attaches the face + THIS video's photo 1 (`"attach": ["<face>", "photo 1"]`), nothing else. Never attach a book photo, a library photo, a photo from another video or the last photo made. The book cover image is attached only to a photo that shows the book. Speed never overrides this: make and pick photo 1 first, then the rest.
+
+- **2026-12-10 · Impossible hands, a shape jump and a glitch got through the picks** (sandwich photo 6 hand gripping the blender through the glass; sandwich photo 12 bread round after going into the oven as a tray-shaped sheet; polenta photos 3, 4, 5 arms on the wrong side; polenta photo 10 glitch band). Why: I picked from 384px sheets of four, counting hands instead of tracing arms, and judged each photo alone instead of against the photo before and after. Rule: every pick is checked at full size on its own and goes through the pick gate (see Standing rules).
+
+- **2026-12-10 · Polenta photo 10 and sandwich photo 6 still impossible after the pick gate** (fries: one mitt hand holding a full tray by its far corner while the other arm reaches in from the side; sandwich 6: the old pick was left on the board while I asked about the prompt). Why: the gate checked which side each arm is on, not whether a real person could hold it (weight, reach, grip). Rule: also ask "could I hold this pose with real weight for 4 seconds?" If 2 same-prompt rounds give no possible hands, ask to switch that photo to the one-hand layout (worked first time on sandwich photo 6). Prefer shots where the container rests on the counter and ONE hand does the action from the bottom edge; the other hand rests flat on the counter or is out of frame. Never leave a rejected photo on a board sent to the user: mark it REJECTED.
+
+- **2026-12-10 · Picks reverted by a photo run that was still going** (clips refused: "picked Flow id does not match frames/Fnn.png"). Why: I ran `pick` on a job while a `photos --only N` re-roll was running on the same job; when the re-roll finished it saved the state it had loaded at the start, putting back this morning's picks. The frames/Fnn.png files stayed right, so the never-re-upload guard caught it and no clip used a wrong photo. Fix: `fix_picks.py` restores every pick to the Flow option whose bytes equal Fnn.png. Rule (already in the playbook, broken here): never run two flow_api commands on the same job at once, and `pick` counts. Wait for the run to finish, then pick.
+
+- **2026-12-10 · Bread changed between steps (sandwich photo 13)**: the cutaway that adds cucumber shows sliced seeded loaf bread, while photos 12 and 14 show the baked cottage-cheese flatbread. All 4 options were loaf or naan, because the prompt only said "flatbread half" and photo 13 attaches face + photo 1, so the model never saw the bread. It was caught at clip QC, not at the pick. Rule: every photo that shows a food made earlier in the video names how it looks in words (shape, colour, crust, toppings), the same words in every photo that shows it, and the pick gate compares it with the photo before and after.
+
+- **2026-12-10 · The speech check printed 0% for every clip**: my one-off script `stt12.py` read the qc/Cnn.txt line through `script_lines()` (which needs the prompt's quoted (SAYS) format), so it compared against nothing. Fixed by reading the line text directly; all 17 talking clips then passed. Rule: use `qc_run.py` / `stt_qc.wanted()` for the words a clip must say, never a hand-made parser; a check that fails every clip is checked first, before anything is re-rolled.
+
+- **2026-12-10 · Watch on the wrong wrist in 9 hand photos**: sandwich 8/10, polenta 6/7/8 and queso 7/9/10 had the arms come in from the TOP of the frame with the gold watch on camera-left, which puts it on his RIGHT wrist (and some poses could not be held). Cause: the prompts named the hands but not where the arms enter the frame. Fix: `HP(right, left)` in mkpacks.py writes a first-person HAND LAYOUT block (right forearm from bottom-right, left forearm with the watch from bottom-left, nothing from the top or far side) into every hands photo. All 9 were remade and picked with `--hands`, and their clips re-rolled (new takes `_r2`/`_r3`; auto_edit uses the newest take). Rule: every hands photo uses HP(); at the pick, check which edge each arm comes from and which wrist has the watch, then ask whether a real person could hold that pose with the real weight for 4 s.
+
+- **2026-12-10 · Cue word "blend" matched "blender" (queso 0.2 s flash)**: `auto_edit.py` matched cue words by prefix, so the blend-shot cue started on "In a **blender**" at the start of the line. That covered the cottage-cheese shot after 0.25 s and squeezed the cheddar shot. jumpcheck caught it as a flash. Fix: `at()` and `_wt()` now take the exact word first and fall back to the prefix only when there is none (backup `auto_edit.bak-cueword`). Rule: after every edit, read the `cutaways` list in auto_report.json; two cutaways that overlap, or a shot under 0.5 s that is not on purpose, means a cue is wrong. Fix the cue, not the clip.
+
+- **2026-12-10 · The pack's `hook_text` is not read by any tool**: the sandwich hook text ("I've lost 150lbs+ and still eat sandwiches") sat in pack.json, but auto_edit never draws it. It was added after the edit with `textbox.py` (y_frac 0.785, size 64, top-left 1507 px, under the captions and clear of the face) and overlaid for the hook shot only (0 s to the first cutaway). The version without the hook text is kept as `final/*_nohook.mp4`. The Apple Color Emoji font is NOT on the VPS (only Noto), so textbox.py needs `EMOJI_FONT=tools/TikTokSans.ttf` when the text has no emoji. The user's exact words went on screen with no emoji. Rule: after auto_edit, if the pack has `hook_text`, burn it in the same way and check stills at 0.5/2.5/4.5 s for any clash with captions or the face.
+
+- **2026-12-10 · Many upscales refused by captchas at once**: three jobs upscaling in parallel (4 each) got 403 UNUSUAL_ACTIVITY on about 20 clips (no credits used). Re-running with `--parallel 1` per job finished them all; one clip needed a lone retry after a timeout. Rule: upscale with `--parallel 1` when more than one job runs at the same time.
+
+- **2026-12-10 · One-frame flashes at cutaway -> talking joins (user: sandwich 0:29, queso 0:22)**: a cutaway ending at {"clip": N, "at": "start"} stopped one frame early, so the last frame of the previous talking clip (tilted down to the counter) flashed between the cutaway and the next talking clip. jumpcheck (shots < 0.4 s) and my 10 fps sheets missed it, and I called the queso spot clean. Fix: those cue ends now get "offset": 0.12 (mkpacks `cue()` adds it; live packs patched, 11 cues). Rule: before delivery, scan EVERY frame of each final (ffmpeg select=gt(scene,0.18), full 60 fps) and look at any two shot changes under 0.12 s apart frame by frame. A run of them is camera motion; a single pair is a flash.
+
+- **2026-12-10 · Dead space after a clip's last word (user: queso 0:30, 0.8 s)**: the ASR stretches the last word ("weight.") into the silence after it, and plain mode trusts that end. Fix: `auto_edit.py` now measures real silence (silencedetect -32 dB, above the clips' background-sound bed of about -35 dB) at each talking clip's start and end AFTER the plain pass, and trims it to JOIN_END/JOIN_IN. My first version sat before the plain pass and used -38 dB, so it never fired: check the log for "edge silence trimmed" lines.
+
+- **2026-12-10 · The good take's Flow id was overwritten by a later re-roll**: flow_api.json kept only the newest take per scene, so sandwich C01_r3 (the clean one) had to be found in flow_list_assets to upscale it. Fix: flow_api now keeps every take's id under clips[n]["takes"]. Pin the chosen take with "take": "rK" in pack.json, and point the state at that take before `upscale`.
+
+- **2026-12-10 · Sandwich hook: one sandwich in each hand (user)**: the hook photo had both sandwiches pressed together in the middle. The photo prompt now says ONE SANDWICH IN EACH HAND with a ~15 cm gap and his shirt visible between them, and the clip prompt says they never touch. Take r2 merged them during the tilt; r3 is clean. The hook text sits mid-page (textbox y_frac 0.50: under his chin, above the captions) for the hook shot only (user).
+
+- **2026-12-10 · Character batch storyboards: the same glitches again (user: Korean/Mexican/Greek sandwich P1 bread not close, P4 free arms, P12 round bread; fries Mexican P8 floating board, Korean P10 free arms; queso photo 1 not like the Greek one)**: root cause 1: I picked options from 240 px option-sheet thumbnails, where extra arms, floating boards and bread shape can't be seen. Root cause 2: the prompts had gaps: no bread-shape lock (except P13), no distance lock on the hook photo, and the POV wording ("his hands") let Nano Banana draw a torso plus extra arms. Fixes: (a) `flow_api.py view JOB N` writes each option at 1080x1920 to `qc/pickview/`, and `pick` now REFUSES unless that view exists and is newer than the option. (b) BREAD lock on sandwich photos 12-15: one rectangular slab about 2 cm thick cut into two SQUARE halves with rounded corners, golden top with parsley and seeds, pale-yellow crumb; NOT round, bagel, bun, pita, naan or sliced loaf. (c) Hook DISTANCE lock: each sandwich 20-25 cm from the lens, as big as the face, filling the lower half; extreme close-up. (d) POV hands: TRUE FIRST-PERSON VIEW, camera at the eyes, face/chest/torso/apron NOT in the picture, both forearms from the BOTTOM edge, exactly two arms and two hands, nothing floats. (e) Queso photo 1 for every character = the Greek design (only the eyes above the bowl, chip lifted). (f) After the picks, an independent full-size check by one subagent per character; 31 more fails were found and re-rolled before the storyboards went back. Rule: never pick from a thumbnail; every pick goes through `view` and an independent full-size check before the user sees it.
+
+- **2026-12-11 · Lost ~1.5 h: the failed-clip re-run script never loaded the API token** (`USEAPI_TOKEN is not set`), and nobody looked until the user asked. Rule: every helper shell script starts with `set -a; source /root/.useapi.env; set +a` and runs Python from `/opt/ugc-venv/bin/python` (system python3 has no numpy); after launching any background script, read its log within 2 minutes to confirm it is really working.
+- **2026-12-11 · Xmas book close-ups were generated again instead of cropped** (Opus QC: the Greek tree close-up showed moussaka in a clay dish, the held book shows lasagna). Fixed for all 9 non-Seifu jobs with `/root/book_crops.py`: the close-up photo is a crop of that job's picked book photo, its TOP edge at or below the chin (a visible mouth would move during a voice-over cutaway), upscaled to 720x1280 and dropped in by hand (old Flow options kept under `photos_replaced`). The pack builder must make this crop itself next time instead of a generated close-up prompt.
+- **2026-12-11 · Floating measuring cup** (Greek tree C10: the hand sits beside the cup, not gripping it) found by the Opus frame check; re-rolled.
+- **2026-12-11 · Book close-ups clipped their title** (Opus QC, 5 videos): the close-up clip prompt said "very slow handheld push-in toward the title", so Omni zoomed until letters fell off the edge. Rule: a book close-up clip holds still (tiny handheld micro-shake only, NO push-in, NO zoom, "the whole title stays inside the frame"). All 12 xmas packs changed.
+- **2026-12-11 · Seifu's book close-up read "90 RECIPES" with garbled small text** (Opus QC): the close-up was the whole book photo (`assets/cta/AMERICAN 1/book.png`, face included) animated with a push-in, and Omni re-drew the small badge. The photo itself reads 99. Fix: `assets/cta/AMERICAN 1/book_closeup_crop.png` = crop of book.png below the chin, used as the close-up photo, with the no-push-in motion. Rule: never animate small cover text from far away; crop to the cover first.
+- **2026-12-11 · Same-recipe glitches the QC caught** (re-rolled, same prompt): egg yolks duplicating or vanishing in the egg pours (Greek, Mexican, Seifu oats), raw yolks reappearing in a later shot (Seifu oats), a sleeve turning into a bare arm (Korean tree), the toothpick vanishing mid-pour (Mexican tree), a sprig standing on its own before the toothpick (Seifu tree), the held book's cover photo changing between CTA clips (Mexican tea), a pitcher pouring no water (Mexican tea). Rule for next packs: say the egg count in the prompt ("exactly four yolks, none appear or vanish"), and in a hand-held book CTA "the cover photo never changes".
+- **2026-12-11 · Edit skipped on 4 videos** because a job that was never edited has no `edit/` folder, so `> edit/auto_edit.log` failed before auto_edit ran. Rule: `mkdir -p JOB/edit` before redirecting into it (`tools/reedit.sh` does).
+- **2026-12-11 · QC frame download was slow** (40 MB of 4-fps sheets took 5+ min to reach the laptop). Rule: re-save the sheets at JPEG quality ~72 before downloading (`tools/mkqcgrid.py` sheets are 1350x1506; 270 px per frame stays readable).
+- **2026-12-10 · Book close-up showed a different cover from the book photo**: the close-up was a separate generation with no link to the book photo, so the title, cover and spine changed between the two shots. Fix: the close-up frame is now a crop + upscale of the picked book photo's cover (sandwich P17 from P16, polenta P12 from P11, queso P13 from P12), so it is the same book. Rule: a close-up of an object already in a picked photo is cropped from that photo, never generated anew.
+
+- **2026-12-10 · Nano Banana 3 daily quota on the Flow account**: PUBLIC_ERROR_PER_MODEL_DAILY_QUOTA_REACHED midway through the character batch. All 9 packs moved to "imodel": "Nano Banana Pro" (Ultra; retires 2026-12-22). Rule: when NB3 hits the quota, switch the pack to NB Pro and keep going; switch back the next day.
+
+- **2026-12-10 · Round-2 re-rolls copied the OLD photo 1 (34 of 40 failed)**: the re-roll queue started before the new photo 1s were picked, and every photo uses the current photo 1 as its scene reference, so the sandwich re-rolls copied the old round bread (all 16 Korean bread options were bagels). Rule: when photo 1 is re-rolled, pick it BEFORE re-rolling anything else in that video.
+
+- **2026-12-10 · First-person hand shots come out as front views (chin, chest, apron, a third hand)**: even with the TRUE FIRST-PERSON wording, the face photo attached to every shot pulls the model into drawing the person. With the user's OK: a hand shot that still fails is re-made with ONLY photo 1 attached (sleeves, skin tone, kitchen, light) and no IDENTITY block (`/root/pov_noface.py "jobs/<job>" 4,7`; the pack frame gets "pov": true, and `ref_gate` allows photo 1 alone only on a pov frame).
+
+- **2026-12-12 · Fridge shot with the door open AGAIN** (Seifu mousse P11; user: "The fridge door needs to be closed. You made this mistake yesterday."). Why: the 2026-12-11 freezer fix was patched into that day's packs but never into the pack builder, so today's new fridge shot was written from the old "hand reaches in through the open door" template. Rule: a fix the user asks for goes into the BUILDER (`mkpacks_*.py`) the same day, not only into the live packs. Inside-the-fridge/freezer cutaways: the door is SHUT, no doorway, kitchen, room or hand; the container already sits on the shelf, close to the lens.
+- **2026-12-12 · Hero objects too far away again** (mousse P1-P3 tofu/mousse bowl, pea P3/P4 jar, pepper P2/P5 tray; user: "closer", "larger", "no deadspace above head"). Rule (builder): any object held or standing in front of a talking character is 15-20 cm (held) or 20-25 cm (on the counter) from the lens, fills the lower half and bleeds off the bottom and side edges (CLOSE-UP / FOREGROUND LOCK), plus a HEADROOM LOCK on every talking photo. Jar cutaways: the phone 10-12 cm above the jar so its opening fills the frame.
+- **2026-12-12 · Tray count changed between shots** (pepper P8 showed 16 halves, P9/P13 other counts; the script says eight). Rule: every tray shot is top-down with the WHOLE tray in frame and a COUNT LOCK copied word for word (exactly eight halves, two rows of four, red/yellow/orange, no green).
+- **2026-12-12 · Hook angle not copied from the reference** (pepper P1; user: "Look at the inspo opening hook angle"). Rule: when a reference video is given, photo 1 copies its opening angle (here: phone low at the tray edge, he leans in over the tray pressing the beef), unless the script's bracket says otherwise.
+
+- **2026-12-12 · Mexican headroom from the banners AGAIN + green/shredded peppers** (helper QC: 12-20% empty space above her head on mousse P1, pea P1/P3/P4, pepper P4; oven shots with green halves and shredded cheese). Why: the 2026-12-11 papel-picado fix ("behind her at shoulder height, never above her head") was again only in that day's packs, not in `CHARS` in the builder. Fixed in the builder; pepper BAKED and the oven put-in shot now carry a COLOUR LOCK (red/yellow/orange, never green) and "one square cheddar slice, never shredded". Rule restated: every fix lands in the builder the same day.
+
+- **2026-12-12 · "Closer" in text is ignored by the image model** (Seifu round 3, Opus QC: 8 of 11 failed; bowls/jars still 17-44% of the frame, 6-16% wall above the head, the pepper hook at eye level). Rule: after ONE failed text fix, stop rewording; attach a picture: the user-approved shot with the wanted framing (same character: any approved photo; other characters: talking shots only) or a still from the inspo video with the creator's face blurred (`batches/<date>-refs/inspo_*.png`). `compref_1212.py` `SEIFU_COMP` map; the gate allows only those two sources.
+
+- **2026-12-12 · Clip QC findings (Opus, after the photos were picked):** (1) mousse: the two tofu blocks became cubes/crumbs in steps 6-8 in all 4 videos -> TOFU LOCK + face/master/previous chaining; (2) pepper: the pickles step (P11) was not chained, so the layout changed after the oven in 3 of 4 videos -> CHAIN now 8..13 without gaps (11 continues 10). Rule: EVERY step of a sequence is chained, including the step after a cooking change (bake, chill, blend); the state may change, the layout and count may not.
+
+- **2026-12-12 · Drift in chained steps (Greek mousse P6-P8):** even with face + master + previous attached, the image model slid back to a generic grey counter and young hands. What fixed it in one round: end the prompt with "Copy the third attached image almost exactly (same camera position, same surface, same clothes, same hands); only change the action: ...". Use this sentence on every chained step.
+
+- **2026-12-12 · A background starter that never started (lost ~15 min):** `ssh '... cat > script && chmod +x script && setsid nohup script &' < local.sh` puts the WHOLE && chain in the background, so `cat` reads /dev/null and writes an EMPTY script, which then exits at once; the waiting loop only watched for the "done" line. Rule: write the file in one ssh call, start it in a second call, and in that same call check `pgrep -af <name>` shows it running. Every wait loop also checks that the process it waits on is still alive.
+- **2026-12-12 · Hyphenated cue words never matched (mousse cutaway dropped):** cue "high-protein" vs STT "high protein". auto_edit.at()/_wt() now strip the hyphen and fall back to the first part (backup auto_edit.py.bak-hyphen).
+- **2026-12-12 · Persistent camera pull-back (Seifu pea C20, 4 re-rolls):** after 2 failed re-rolls, trim the clip to its clean first part (ffmpeg -t) as the newest take instead of re-rolling again.
+
+- **2026-12-12 · Edit ASR missed a whole opening sentence (Korean pea C06 'It's definitely a spoon salad'):** the per-clip STT check heard it, but the joined-audio ASR inside auto_edit did not, so the head trim (line ~275, tighten to first word) cut it off. Check by ear catches it as script_words_not_heard. Fix: add the missing words (clip, t = seg0 + local time) to edit/cache/plan_<newest>.json and re-run; the cache then hits. Rule: any script_words_not_heard that is not a hyphen/number spelling = a dropped line, fix before delivery.
+
+### 2026-12-09 key takeaways (read first)
+1. **Plan every line before generating** (shot plan, tools/OMNI_MULTISHOT.md Part A): every spoken line gets its own matching action shot; clip length = the time its words take. Missing shots (salt, vanilla, dates, milk pour) caused most of today's redos.
+2. **Never cut while he is on camera.** Silences are cut only under an overlay (Filmora rule: >0.5 s, keep 0.1 s each side). Two takes of the same photo never meet on camera: cover the join (CTA joins = the character's book close-up from the library).
+3. **Shot to shot, like the user's manual edit:** no talking-shot slivers under 0.6 s, frame-exact joins, no freezes (never hold a last frame), no fillers or random overlays, no dissolves, no zoom steps.
+4. **Overlays sit on their own words** and in recipe order; cutaway footage starts at 0.3 s (skip the still first frames).
+5. **Automatic gate before delivery:** tools/jumpcheck.py at 60 fps must report 0 FLASHES and 0 FREEZES; auto_edit must print no UNCOVERED SAME-PHOTO JOIN. 4 fps sheets and reviewer agents alone are not enough.
+6. **Photo remakes:** attach face + this video's book image + this video's first photo; never the last photo; keep the hero framing block; when the anchor/book shot changes, make it FIRST.
+7. **Reusable per character:** CTA clips and the book close-up (assets/cta/<PRESET>/); always the 99 Healthy Swaps book.
+8. **Ask the user before any editing-style decision.**
+9. **Speed:** more Flow accounts run videos in parallel (~50-60 min generation per video per account; 18 videos ~5-6 h on 4 accounts). Never run two flow_api commands on the same job at once.
+10. **2026-12-10:** test multi-shot Omni clips (OMNI_MULTISHOT.md Part B) on 2-3 cuts of one video vs the current method; keep the winner and record it here.
+
+### Standing rules (always apply)
+- **Pick gate (enforced in code, user 2026-12-10):** `flow_api.py pick JOB N OPT --hands "..." --flow "..."` refuses without both written checks and stores them in state. HANDS: trace each arm from the frame edge to the hand. POV shot = arms from the bottom, watch hand (his LEFT) on the left. Facing the camera = arms from the top, watch hand on camera-right. Reject crossed arms, an arm entering from the far side in a POV shot, a hand through glass, 3+ hands, bent fingers. FLOW: compare with the photos before and after: same food shape (a tray bake stays tray-shaped), same pan/bowl/board, same cooking stage; no glitch, seam, hard edge or pasted area. Check at full size (opts.py width 700+), never from the 384px sheet alone.
+- **Reference gate (enforced in code, user 2026-12-10: "I already told you this yesterday, how do we safeguard this?"):** `flow_api.py photos` runs `ref_gate()` before sending anything and stops with REFERENCE GATE FAILED if any photo breaks the rule: photo 1 = face only; every other photo = face + this video's `photo 1`; the book cover only on a photo that shows the book; nothing from `assets/cta/` or another job; no other photo of the job (no chaining). Never bypass or edit the gate to make a pack pass: fix the pack. Also enforced: a photo made in Flow is always sent by its own Flow id; if the id does not match, `flow_api.py` stops ("never re-upload a Flow photo") instead of downloading and re-uploading it.
+- **Shot plan first (user 2026-12-09, from the Veo Omni Master Prompt):** before any photo or clip, every script line gets a row in pack `shotplan[]` (trigger word, action, object state, container, hand, camera, before/after, clip length, hard locks) - see tools/OMNI_MULTISHOT.md Part A. Hard locks go word for word into the clip prompts. Multi-shot Omni clips (Part B) are ON TEST from 2026-12-10: compare against the current method before switching.
+- **Never freeze a shot (user 2026-12-09):** a cutaway is slowed at most ~1.3x; if its footage runs out with 0.6 s+ of the line left, the edit goes back to the talking shot (a clean cut) instead of holding the last frame. jumpcheck.py also reports FREEZES (picture still >= 0.3 s) - must be empty. Root fix for next batches: make each cutaway as long as the words it covers (4 s clip for ~3 s of words; 6-8 s clip for longer lines), planned from the script timing before generating.
+- **Shot to shot, no slivers (user rule 2026-12-09, from the user's manual edit):** cuts go straight from one shot to the next. A talking shot may never show for under 0.6 s between or around overlays (the overlay before holds or the next starts on the cut). Overlay windows are frame-exact (footage starts 3 frames early, window opens 1 frame early). jumpcheck.py now samples at 60 fps and reports FLASHES; any flash = must fix before delivery.
+- **No jumps, ever (user rule 2026-12-09, final):** never cut while he is on camera. (1) Every script line has its own matching action shot, planned in the pack BEFORE any clip is made (read the script line by line: "pinch of salt" = a salt shot, "vanilla" = a vanilla shot). (2) Silences are cut only under an overlay (Filmora-style rule: >0.5 s, 0.1 s kept each side), never on camera. (3) Two takes of the same photo never meet on camera: an overlay sits on one side of every such join (auto_edit prints `UNCOVERED SAME-PHOTO JOIN`; fix every one before rendering). (4) The CTA joins are covered by the character's book close-up (library: assets/cta/<PRESET>/book_closeup_1080p.mp4; AMERICAN 1 made 2026-12-09). (5) Cutaway overlays start at 0.3 s (the first frames are the still photo). (6) No dissolves, no zoom steps, no filler/random overlays unless the user asks. (7) Before delivery run tools/jumpcheck.py on the final (frame-by-frame spike detector): unplanned = must fix. (8) Ask the user before changing an editing style decision.
+- **Edit = plain (user rule 2026-12-09, overrides the 2026-12-08 pause-cutting pacing):** pack `edit.plain: true`. Every clip plays whole: NO cuts inside a clip, NO filler/pool overlays, ever. Overlays go ONLY on the words they show (pack `edit.cuts` cue words). Tight pacing comes only from trimming dead space at each clip's start and end. Captions centred everywhere, EXCEPT the call to action (user, 2026-12-11: "move them off the title just a bit"): from 2.5 s before the first CTA clip to the end, the captions move to the nearest height above or below the held book's title, measured per video from the CTA clips (pack `captions.zones`: one zone, `start` = first CTA clip with offset -2.5, `end` = "end", `y` = line-1 baseline; default 1320 of 1920; the caption block runs from y-75 to y+118, so keep ~40 px clear of the title).
+- **Remaking a photo (user rule 2026-12-09):** attach the face (master image) + the CURRENT video's book image + the current video's FIRST photo. Never attach the last photo made in the video (chaining photo to photo is where quality deteriorates). Keep the kit's hero framing block when rewriting a composition (the 2026-12-09 remakes of banana P1/P2 and Costco P1 lost it and came out softer and wider; shipped as is by the user's choice).
+- **Reusable CTA clips per character (user rule 2026-12-09):** the 3 CTA lines are the same in every script, so each preset's 3 book clips are made and glitch-checked ONCE and reused. New video with a preset that has a library: `python tools/cta_lib.py use "<PRESET>" "jobs/<job>" <cta clip numbers>` (refuses any line that differs by a word), then make only the other clips with the `--only` list it prints. First video with a new preset: make its CTA clips as usual, QC them, then `python tools/cta_lib.py save "<PRESET>" "jobs/<job>" <numbers>`. Library: `assets/cta/<PRESET>/`. `list` shows which presets have one.
+- **Speed (user, 2026-12-09):** more Flow accounts on useapi.net (Google's captcha throttles one account under load). Decide 1080p before the clips and upscale only after every re-roll is done, never at the same time as a re-roll (both write `flow_api.json`; one overwrote the other). `auto_edit.py --hd` uses the 1080p takes and falls back to the 720p take for any clip Flow refuses to upscale.
+- **Filler pool:** give the edit 3–4 cutaways that pass QC for their whole length (`edit.pool`), never one: a one-clip pool is reused at every pause and stretched into slow motion past its glitch point.
+- **The book (user rule 2026-12-09):** any time a character holds a book it is the "99 Healthy Swaps" book (`assets/brand/book-99-healthy-swaps.jpg`, attached to the photo), large and close to the camera, about half the frame. Never an invented cover or title.
+- **Tight pacing (all characters):** match the user's reference `3.mp4` (no pause over ~0.3 s, median 0.16 s). Pauses at clip joins are trimmed to 0.16 s (0.20 s after . ? !); any pause over 0.25 s inside a talking clip is cut to 0.18 s under a cutaway that starts 3 frames early (never a visible jump cut). `auto_edit.py` does this by itself and reports any pause over 0.3 s left.
+- **Speed (user rule 2026-12-08):** one job should take about an hour, not three.
+  - Photos and clips run 4 at a time (`--parallel 4`, the default).
+  - Make 4 options per photo, so one round is enough.
+  - A captcha refusal ("unusual activity", nothing charged) is retried once automatically.
+  - Check every photo against the whole checklist before the storyboard, so the user sees it once.
+  - After the storyboard OK, go straight through clips, 4 fps check, re-rolls, edit and QC without stopping; only stop for a real decision.
+  - Lines over ~16 words for a slow voice: use the next length up from the start, not after a cut-off.
+- **Voice:** Omni 1.2 picks the voice itself. Never attach a voice reference and never prompt a specific voice (user rule 2026-12-08).
+- **Smooth edits:** cut only at real shot changes. No jump cuts inside one continuous shot.
+- **Book / product reveals:** the character already holds it naturally (photo: up close at upper chest, cover readable). Never animate it swinging or rising up into the lens, and never stand it on the counter with a face peeking behind it; that looks fake.
+- **No re-generating without OK:** never re-generate a reworded prompt without the user's OK. Show the changed prompt first.
+- **Short clips:** a talking line with two sentences becomes two clips, split at the full stop (same photo for both), so each clip is short and the join sits under a cutaway. Don't split when one half would be under the master prompt's shortest band.
+- **Anchor photo:** one anchor photo per job; every other photo attaches the face photo + the anchor (see Mistakes log).
+- **Still hands in talking shots:** actions only in cutaways.
+- **Every revision gets logged here:** every revision the user asks for goes into the Mistakes log above (as a rule) and into the Revision history below, in the same session. Nothing is kept anywhere else.
+
+- **Two Flow accounts (user added Flow account B 2026-12-11; default in /root/.useapi.env stays Flow account A):** split the work by running jobs with USEAPI_EMAIL=<account> per process. A Flow media id names its account (email:<hex>), so a photo can only be used on the account that made it: run_clip now sends the email decoded from the picked photo id (id_email), so each clip runs on its own photo's account automatically (backup tools/flow_api.py.bak-2acct). Spread new photo jobs across both accounts; each has its own daily model limits and captcha state. User 2026-12-11: never re-upload Flow photos to move clip work to the other account (softer 768x1376 copy); instead, from the start of each batch, give each job (character) one account for its photos (e.g. alternate characters between the two accounts) so its clips then run there too.
+- **Daily limit = one model down (user, 2026-12-10)**: if a model hits its limit, always switch to the model below and keep going. `flow_api.py` does it by itself: images nano-banana-3 → nano-banana-pro → nano-banana-2, and NEVER below Nano Banana 2 (user 2026-12-10: if Nano Banana 2 is out too, stop and wait for the next day or another account); video omni-flash-1.2 → veo-3.1-lite. The log shows "!! MODEL SWITCH" and `flow_api.json` keeps `model_switches`. Tell the user which photos or clips came from a lower model.
+- **Storyboards are reviewed on the review page (user, 2026-12-10)**: each round's photos go on the private "Storyboard review" artifact (OK / Redo / note per photo; verdicts saved in its db collection `reviews`), and the user gets a phone notification when it is ready. Claude reads only the verdicts.
+
+- **Prompt structure for EVERY photo (user, 2026-12-10)**: IDENTITY, IMAGE QUALITY, OUTFIT, ENVIRONMENT, CAMERA + COMPOSITION, face photo only (this replaces the 2026-12-08 photo-1 anchor rule). Hand shots in particular have ONLY these blocks: IDENTITY, IMAGE QUALITY, OUTFIT, ENVIRONMENT, CAMERA + COMPOSITION. No SCENE REFERENCE block; attach the face photo only. OUTFIT names only what shows (the sleeves); ENVIRONMENT never says "behind his/her head" (it puts the head in the frame). Script: `/root/pov_v3.py "jobs/<job>" 4,7` (backup `pack.json.bak-pre-pov3`).
+
+
+**Hand / food close-ups (user 2026-12-10, standing rule):** every hands-and-food shot uses the MACRO POV CLOSE-UP camera block: "the phone is held low, only 15-20 cm above the [container], pointing straight down into it. The [container] and its contents fill the frame edge to edge. [action]. Only [her/his] two hands and sleeve cuffs show, entering from the bottom edge; exactly two hands, five normal fingers each. No window, wall, shelves or stove in frame: only a thin blurred sliver of counter around the [container]." Its ENVIRONMENT block is only the counter surface. Never write "camera at her own eyes", "phone at her chest" or "Background: the kitchen described above" in a hand shot: they make the shot wide. A food shown after cooking keeps the exact shape, size, count and layout it had before (write it out from the earlier photo).
+
+
+**Video model (user 2026-12-10, standing rule):** clips are always made with Omni 1.2 (`omni-flash-1.2`). Never switch to another video model on a limit: stop, report the missing clips, and re-run them on Omni when the limit resets or on another account.
+
+**Helper agents (user 2026-12-10, standing rule, saves Claude usage):** every helper agent gets an explicit cheaper model: Sonnet for work that needs judgement (frame-by-frame clip QC, edit checks), Haiku for mechanical work (logs, file counts, running scripts). Never let a helper inherit the main session's model unless the user asks.
+
+**Photo picking (user 2026-12-10, standing rule, saves Claude usage):** Claude does not view or judge generated photo options. After generating, run `tools/review_opts.py job:n ...` for every new photo, publish the review page, and notify the user. The user taps an option (or Redo + note) on the page. Claude reads the `reviews` db and applies each pick with `flow_api.py view` then `pick` (option = the doc's `pick` field), without opening the images. Only open an image when the user asks a question about it.
+
+- **Everything runs on the VPS (user, 2026-12-12: "everything needs to be done on the VPS, thats what we have set it up for")**: reference videos, frame sheets, ffmpeg, photos, clips, QC and edits. The laptop has no ffmpeg; it only relays files (attachments go straight from Downloads to the VPS; only small JPG sheets come back to be looked at).
+- **Speed first (user, 2026-12-12: "increasing the timings means hurrying up... don't take 12 hours for 12 videos")**: (1) a QC-passed CTA/book clip whose line matches word for word is REUSED from an earlier job of the same character, never generated again (2026-12-12: the 2026-12-11 tree-drink CTA clips 6-8 + book close-up, its book photo F10/F11 and its measured CTA caption zone, copied by `/root/setup1212.py`, take "cta"); (2) all characters' photos start at once on both Flow accounts; the user reviews one character (Seifu) and the fixes are carried to the others as re-rolls; (3) clip length = words / pace + 1.2 s headroom so long lines are not cut off; (4) the watchdog (`tools/watchdog.sh`) runs every 15 minutes for the whole batch and every stall or error is acted on at once; (5) whenever the user's answer is needed, Claude keeps pinging (push notification) until they answer.
+- **Pack builder locks (built 2026-12-12, `/root/mkpacks_1212.py`)**: every pour gets a LIQUID LOCK (one visible stream, the vessel holds only that liquid); counted food gets a COUNT LOCK (e.g. exactly eight pepper halves, two rows of four); anything held near the lens gets a REAL-WORLD SCALE LOCK; every cutaway ends with the hand/float/count line; hands-only cutaways never push in or zoom.
+
+- **Step chaining (user 2026-12-12, replaces the 2026-12-10 "no chaining" rule for ingredient steps):** when a recipe adds ingredients one after another (cheese, then lettuce, then sauce), each step's photo attaches the face photo AND the previous step's picked photo, and the prompt says "copy it exactly; the only change is the new step". So photo 3 (pepper) = its prompt + photo 2 (lettuce already on); photo 2 = its prompt + photo 1. Builder: `CHAIN` map in `setup1212.py`; gate: `ref_gate` allows only the frame's own `chain` photo, which must come earlier. A chained photo waits for its anchor's pick. Photo 1 and talking shots still attach the face only.
+- **"Falling out of the screen" (user 2026-12-12 round 2):** "15-20 cm from the lens" was still too far. Held/foreground hero objects: "so close it looks about to fall out of the screen, fills the bottom 55-60%, cut off by the bottom and side edges, slight wide-angle stretch". Headroom: "the top edge cuts through the top of his hair". Jar top-downs 6-8 cm; jar side views 8-10 cm, cut off top and bottom; tray top-downs 25 cm, rim cut off. Pea "close it up / eat it up" talking shot: a heaped spoon pushed at the lens.
+- **Fridge put-in shot = SELFIE VIEW from inside the fridge (user 2026-12-12 round 2, corrects my "closed door" reading):** the phone stands on a shelf inside, facing out like a selfie camera; the character leans in through the open door and sets the container down right in front of the lens.
+
+- **Speed-ups approved by the user (2026-12-12):**
+  1. Photos get a strict QC pass (Opus) against the user's repeat notes BEFORE the review page (measure headroom % and hero-object %); options that fail are re-made first. The user only sees photos that already pass.
+  2. Chained ingredient steps are made and picked one at a time by a Sonnet helper straight away (`/root/bin/mkphotos`, `sheet`, `pickit`, `reclip`, `idle_wait`); the user does not wait on them.
+  3. Two Flow accounts, at most 2 photos at a time per account (4 at once on one account brought Google captcha refusals); give account B the larger share.
+  4. Every user fix goes into the builder the same day; every builder upload is syntax-checked first.
+  5. The user reviews ONLY talking shots and photo 1 (the hook). Hands-only cutaways: helper pick + Opus QC, straight to clips.
+  6. The other characters' talking shots/hook attach the user-approved Seifu photo of the same number as a COMPOSITION reference (copy distance, angle, framing, headroom, object size; never the person, hands, watch, clothes or kitchen). Talking shots only: in cutaways his hands/watch would carry over. `tools/compref_1212.py` (run by setup); gate allows only `comp seifu PNN` -> a `*-american-1/frames/FNN.png`. So: the other characters' talking shots are made AFTER the user approves Seifu's.
+  7. Next batch: review one character on one script first (~13 photos), fix the builder, then make the other 11 videos.
+
+- **Scene continuity = face + MASTER + previous step (user 2026-12-12, tested in Flow on the tofu mousse):** every step photo after photo 1 attaches (1) the face photo, (2) photo 1, the MASTER image of the video (same kitchen, counter, containers, food), and (3) the previous step's picked photo; the first step attaches face + master. The prompt names each attachment. Builder: `setup1212.py` (`FIRST`, `CHAIN`, `master`); gate allows `photo 1` only on a frame with `master: 1`. Replaces "chain to the previous step only".
+- **Hands-only POV distance (user 2026-12-12, tested):** the phone 0-5 cm above the container rim (the user's test at 5-10 cm still looked far): the opening fills the whole frame. Jar top-downs the same.
+
+- **2026-12-12 · Headroom that survives every re-make (Greek pea P3, user):** fix it in the CLIP: the clip prompt opens with a quick ~20%% zoom-in toward the face so the top edge cuts the hair/headscarf, then holds. Builder: `CLIP_FIX` in setup1212.py. Korean pepper P3 greenish half: accepted by the user.
+
+### Working rules for Claude (moved here from Claude's own memory, 2026-12-12; nothing is kept outside this playbook)
+- **Everything runs on the server** (user, 2026-12-12: "everything needs to be done on the VPS"): reference videos, frame sheets, ffmpeg, photos, clips, QC, edits. The editor's computer only relays files (upload attachments straight to the server; download small JPG sheets only to look at them). Long runs go in the background (`nohup … &`, two-step start) and are checked through their logs.
+- **"AMERICAN 1" = Seifu** (also spelled Sefu): Black man, early 40s, black blazer over an open black shirt, gold watch, Miami penthouse kitchen over a marina. Face and CTA clips are in `assets/`.
+- **Book / product reveal:** never swing or raise the book up into the lens, and never stand it on the counter with the face peeking behind it (user: "looks fake and unrealistic"). The character already holds it naturally, cover to the lens; in the still photo, held up at the upper chest with both hands, cover large and readable. At most a small tap on the cover in the clip.
+- **Voice:** Flow / Omni 1.2: never attach a voice and never prompt one; use whatever voice Omni gives. (Seedance, other workflows only: attach a short clean voice clip of the character to every generation, because the accent drifts without it.)
+- **Photo is the first frame:** each Flow clip is one picked photo turned into video (start frame, the only image sent). Never send photos as ingredients unless the user asks. Deliver only the full-quality final, never a compressed "mobile" copy.
+- **Hand shots = macro POV:** phone 15–20 cm above the container, pointing down, container filling the frame, only two hands + sleeve cuffs from the bottom edge, environment = counter surface only. Food shown after cooking keeps the exact shape, size, count and layout from the earlier photo (write it out). Give BOTH hands a job in every hand photo and add the exact-two-hands lock to the clip (Omni invents a third hand for any idle hand or liftable bowl). Describe which corner each forearm enters from; arms never cross. Never shoot "from inside the microwave"; shoot it from the front.
+- **Re-runs:** Flow kit errors and glitches: re-run without asking, including a small reworded fix (e.g. removing a push-in that keeps zooming); report afterwards and log it here. Bigger creative changes (new shot idea, new scene, script change) need the user's OK. Credit-charged tools (CapCut / Seedance): never submit a reworded prompt without the user's explicit OK on the exact prompt.
+- **Redo glitched scenes:** remake a glitched scene (re-roll the photo first if the photo has the fault, then the clip). Never drop it and cover the spot with an unrelated cutaway.
+- **Edits:** trim dead pauses inside talking clips in the edit (no pause over ~0.4 s; cut in the middle of the silence, never touching a word); don't re-make clips for pacing. Re-make only visual glitches or wrong speech. No other cuts inside one continuous shot, no sub-second flash cuts; run the jump check after every edit.
+- **Helper agents:** Sonnet for judgement work (first-pass clip QC, photo picks for the other characters, checking edits), Haiku for mechanical work. Never Opus for helpers, except the FINAL visual clip check before delivery: Opus, frames at least 240 px wide, a hand count on every frame.
+- **Photo picking:** in a multi-character batch the user reviews ONE character first (talking shots + photo 1); the prompts are fixed from their notes; a Sonnet helper picks the rest, shown preselected on the review page. Redo picks go straight to clips without waiting; the user can override afterwards (an override re-rolls only that clip).
+- **Review page + notify:** storyboards and finished videos go on the private review page (photos: OK / Redo / note; videos: "Flag here" saves timestamp + note; "Looks good" saves ok). Send a push notification when a round is ready; read only the verdicts. The Videos tab lists ONLY the current batch. The page has a 256 MB cap: remove superseded files in the same publish.
+- **Model limits:** images may fall back on quota, but never below Nano Banana 2 (if NB2 is out, stop and wait; say which items came from a lower model). Video is always Omni 1.2: on its limit stop, report the missing clips, re-run later.
+- **Speed:** "increase timings" means hurry. Start all characters' photos at once on both Flow accounts (max 2 runs per account). Whenever the user's answer is needed, push-notify and re-ping every 10–15 min until they answer. Run `kit watchdog` every 15 min for the whole batch and act on any stall at once. Reuse QC-passed CTA/book clips whose lines match word for word.
+- **Mode 1:** a script with `[ ]` directions + "mode 1" = MODE 1 of the master prompt (Appendix D): one bracket = one photo, scenes split at full stops into the 4/6/8/10 s bands, the camera rules, photo-then-scene output. `tools/script_pack.py JOB --preset NAME --products products.json`. If the preset or a product image is missing, ask first. Splitting a POV-then-selfie bracket (`--split-pov`) is an option to offer, never the default.
+- **Rules live here:** every rule or revision the user asks for goes into this playbook in the same turn (owner's server: then `kit save`; editor's server: `kit suggest`). Never keep rules in Claude's memory, chat notes or job files.
+
+### Clip QC lessons (2026-12-11)
+- **Hands:** a hand shot whose photo shows an oven mitt or a hand holding something gets a third hand when the action needs two hands (tear, open, pour). Say which hand does what, or move the busy hand out of frame first.
+- **Speech:** besides coverage, fail any clip with a word said twice in a row ("mashed mashed").
+- **Visual QC:** frames at least 240 px wide; for each frame count the hands and arms; fail on any third hand, floating object or mid-clip zoom/reframe. Final check runs on Opus.
+- **Pauses:** trimmed in the edit (row 23). No final may hold a pause over ~0.4 s.
+
+### Revision history (every change the user asked for, newest last)
+#### 2026-12-08 · Greek carrot fries (test job)
+| # | Date | You asked | What changed | Rule added to PLAYBOOK log |
+|---|---|---|---|---|
+| 1 | 2026-12-08 | P6 and P9 photos are glitched | Added a hand-count rule to both prompts; re-made with 4 options; picked P6 #2, P9 #1 | Hands glitched in cutaways |
+| 2 | 2026-12-08 | Use a different Flow account (an earlier Flow account) | `USEAPI_EMAIL` switched; upload cache now per account | Visible Google sparkle watermark |
+| 3 | 2026-12-08 | The book is "99 Greek Recipes" | Cover title changed in P4; re-made, picked #4 | Wrong book title |
+| 4 | 2026-12-08 | Re-make the other 7 photos on the new account | P1, P2, P3, P5, P7, P8, P10 re-made without watermark | (same as 2) |
+| 5 | 2026-12-08 | P1: hold loads of fries close to the camera, cut dead space above head | P1 composition rewritten; re-made with 4 options; picked #3 (loaded platter fills the bottom, head at the top edge) | Hero food shot too far / dead space |
+| 6 | 2026-12-08 | P4: hold the book up closer to the camera | P4 composition rewritten; re-made with 4 options; picked #3 (biggest readable cover). All 4 still had some space above her head | Book too far from the camera |
+| 7 | 2026-12-08 | Make the playbook completely self-contained | Master prompt (verbatim), prompt engines, pipeline and useapi/upscale commands folded in as Appendices A–E; the skills are now marked as copies | (none) |
+| 8 | 2026-12-08 | Flow Ultra account: download in 1080p | Added `flow_api.py upscale --res 1080p` (into `clips_1080p\`); the final edit uses the 1080p takes | (none) |
+| 9 | 2026-12-08 | Add the Jiyu skill (dead-space cut + captions) to the playbook | Its `talking-clip-cut` tools copied to `tools\talking-clip-cut\` (Node ASR replaced by `asr.py`, new `kit_plan.py`, `refine.py --edges-only`); rules in 11a–11c and Appendix F | (none) |
+| 10 | 2026-12-08 | Re-make clip 3 as a 6 s clip, same prompt and words | Length 4 s → 6 s, motion timings stretched; says the full line; upscaled | Clip 3 cut off twice at 4 s |
+| 11 | 2026-12-08 | Make the video (1080p) | Final `final\greek-carrot-fries_1080p.mp4`: 1080×1920, 24 fps, 42.0 s, −13.7 LUFS, true peak −1.6 dB; dead space trimmed at joins (45.7 → 41.9 s of voice), two long pauses shortened under cutaways; 6 cutaways over the voice; no captions; every script word heard | Peak too hot; long pauses |
+| 12 | 2026-12-08 | Wrong voice, glitchy clips (new shots, background changing), no mobile copies | All 13 clips re-made image-to-video (photo = first frame, nothing else attached, no voice); `flow_api.py` default changed; old clips kept in `old_v1_ingredients\` | Glitchy clips; wrong voice; mobile copy |
+| 13 | 2026-12-08 | Skin looks plastic: new GREEK GRANDMA face photo | `assets\cast\greek-grandma.jpg` replaced (real skin texture: pores, wrinkles, sun spots); old one kept as `greek-grandma_old-v1.jpg`; all 10 photos re-made with the same prompts | Plastic skin |
+| 14 | 2026-12-08 | Make the clips (new face, photo = first frame, no voice) | Picks P1 #2, P2 #3, P3 #2, P4 #3, P5 #2, P6 #2, P7 #1, P8 #2, P9 #1, P10 #3; all 13 clips image-to-video, every clip one continuous shot (checked at 4 fps); clip 1 re-rolled once (dropped "They"); 1080p; final `final\greek-carrot-fries_1080p.mp4` 42.9 s, −14.0 LUFS, peak −1.9 dB; pauses over 0.4 s inside clips 2–3 shortened under cutaways, four 0.42–0.54 s pauses inside talking shots kept (no jump cuts) | Glitchy clips; wrong voice; plastic skin |
+| 15 | 2026-12-08 | Quality pass: skin, consistency, glitches, 60 fps | Realism Lock: dropped "hyper-detailed skin", added the keep-skin sentence (master prompt + Appendix D); P4 is the anchor, photos 1–3 and 5–10 re-made with face + anchor + SCENE REFERENCE; talking photos/clips 1–5 hold still (actions only in cutaways); clip 2 split at "halve those." (now 14 clips: talking 1–8, cutaways 9–14); no Flow AI upscale by default (720p + lanczos + light grain), one-clip 4K test for comparison; final at 60 fps, ~18 Mbps. Frontal key light line and one take per clip kept as they were | Plastic skin; scene drift; hand/object glitches |
+| 16 | 2026-12-08 | P5/P6 glitches, P4 headroom; speed up | P5, P6 re-made (4 options); P4 re-made with P1 as scene reference and tight framing (top of headscarf near the top edge, like P1). Clips 1 and 6 cut off at 6 s, now 8 s. Speed: photos in parallel, automatic captcha retry for photos and clips, 4 options per photo, full checklist before showing, no stops after the storyboard OK. Every same-photo join covered by a cutaway (also in the CTA) | Bad cutaways; headroom; too slow |
+| 18 | 2026-12-08 | Add Cove captions; put it on a page for the phone | `final\greek-carrot-fries_1080p60_captions.mp4` (Cove fonts, numbers as digits, captions kept off the book title); a private claude.ai page plays both versions full quality, in lossless pieces (HLS, no re-encode), captions on by default | Arial fallback; title covered |
+| 17 | 2026-12-08 | Flow 4K test on clip 5: keep the plain resize | User said no to 4K after the face comparison. Default stays: 720p Flow clips, lanczos resize + light grain, 60 fps. Final `final\greek-carrot-fries_1080p60.mp4` (46 s, −14.6 LUFS, peak −3.4 dB) | (none) |
+| 19 | 2026-12-08 | Speed up and batch: same video across 3–5 characters, each with its own kitchen and outfit, slight script changes | Batch mode (section 15): `tools\batch.py` (template → one job per character from a sheet → anchors, photos, clips and edits for every character at once → one review sheet per step) and `tools\auto_edit.py` (edit + Cove captions from cues in the template, no hand-written edit script). Template `templates\carrot-fries\` made from this job; `assets\cast\presets.json` holds face, gender, country/cuisine and pace per preset. Tested: the auto edit of this job matches the hand edit (45.9 s, −14.6 LUFS, peak −3.4 dB, no long pauses, no jump cuts) in 1 min 43 s | (none) |
+
+#### 2026-12-08 · Carrot fries batch 1 (MEXICAN GRANDMA, KOREAN CHEF)
+| # | Date | You asked | What changed | Rule added to PLAYBOOK log |
+|---|---|---|---|---|
+| 1 | 2026-12-08 | Same video for the Korean chef and the Mexican grandma; hook "In Mexico" / "In Korea"; books "99 Healthy Mexican Recipes" / "99 Healthy Korean Recipes" | New faces `assets\cast\mexican-grandma.jpg`, `korean-chef.jpg`; sheet `batches\carrot-fries-2026-12-08.csv`; batch `jobs\2026-12-08 - carrot-fries batch\`; template now makes 4 options per photo. Anchor book shots had space above the head, so P4 was re-made with P1 as scene reference (as in Greek revision 16); P5 re-rolled once (same prompt) because every option showed the face. Picks: Mexican P1 #3, P2 #2, P3 #3, P4 #2 (re-make), P5 #4 (re-roll), P6 #1, P7 #1, P8 #2, P9 #1, P10 #2; Korean P1 #4, P2 #2, P3 #3, P4 #4 (re-make), P5 #2 (re-roll), P6 #4, P7 #1, P8 #3, P9 #3, P10 #3 | (none) |
+| 2 | 2026-12-08 | Redo P2 (Mexican); make the Korean clips meanwhile | Mexican P2 re-rolled (same prompt, 4 options, sent for a pick). Korean: all 14 clips made image-to-video; every line said in full; C10 (cutting) started slicing round coins instead of sticks, re-rolled once (same prompt) | (none) |
+| 3 | 2026-12-08 | Pacing must be tight like `3.mp4` for all three characters | Measured `3.mp4`: 3.9 words/s, 1 pause over 0.25 s, longest ~0.3 s; the Greek edit had 11 pauses over 0.25 s. `auto_edit.py`: join pauses 0.24/0.30 → 0.16/0.20 s, pauses inside a clip shortened from over 0.5 s → over 0.25 s, kept at 0.18 s under cutaways; QC flags anything over 0.3 s. Greek video to be re-edited the same way | Tight pacing (standing rule) |
+| 4 | 2026-12-08 | (Korean edit) | `final\carrot-fries-korean-chef_1080p60_captions.mp4`: 39.7 s, −14.7 LUFS, peak −3.4 dB, no pause over 0.3 s. C10 uses take r2 from 0 s (both takes start slicing coins after ~2 s). His book is bigger/higher than the Greek one: caption zones C06–C07 at y 1600 (over the cover photo), C08 at y 1120 (above the book). Greek re-edited with tight pacing: `final\greek-carrot-fries_tight_1080p60_captions.mp4` (43.0 s). Both on a private page "Carrot Fries Batch" | Caption zones per character; long paths |
+| 5 | 2026-12-08 | P2 option 2 (Mexican); Mexican clips | Mexican P2 #2; all 14 Mexican clips made | (none) |
+| 6 | 2026-12-08 | Korean: glitch 0:07 (knife) and 0:13 (toss hand); dead space before "instead of bloating you"; fewer overlays in the CTA | C10 (knife) and C12 (toss) dropped from both Korean and Mexican edits (`edit.skip` [10, 12]), clip 11 (oil pour, from 2.0 s) covers that join instead; breaths between words count as pause; CTA keeps the speaker on screen (`cta_clip` 6, only pauses over 0.6 s cut) | Glitch safeguards; CTA overlays |
+| 7 | 2026-12-08 | Safeguards for glitches; why did they happen | Cutaway QC sheet, early filler times, word-safe breath removal, "s" edges, CHECK BY EAR warning (see Mistakes log). Finals: Korean 41.4 s, Mexican 45.3 s, −14.7/−14.4 LUFS, every script word heard. Page "Carrot Fries Batch" = Korean (fixed) + Greek; Mexican on its own page "Carrot Fries - Mexican Grandma" (one page holds at most 256 MiB) | Dead-air cut clipped words |
+| 8 | 2026-12-08 | Why does the Mexican grandma jump with the overlays? Redo glitched scenes instead of putting on shots that don't make sense | Mexican C10 and C12 re-rolled (same prompt; toss used from 1.3 s). Korean P6 re-rolled → #4 (lengthwise cut) and P8 → #2 (no extra hand), then C10 (r3, used 0–2.1 s) and C12 (r2, from 1.0 s). Knife, oil, toss, dip and oven are back over their own lines in both. Overlays: never run out (hook fries slowed 1.4x/1.6x), gaps under 1.2 s bridged, same clip merged, fillers = finished fries only. Both pages updated | Overlays never run out; remake glitched scenes |
+| 9 | 2026-12-08 | Why were the first-scene overlays so long? I didn't ask to change that (Korean and Mexican) | Hook back to the template's two cues at normal speed: finished fries for ~4 s, then the speaker. Pauses in clip 1 after the overlay are left natural (0.7–0.8 s after "instead." remains). Both pages updated | Don't change what wasn't asked |
+| 10 | 2026-12-08 | Cut the pause after "instead." too, a small jump is OK | `auto_edit.py`: pauses in clip 1 after the hook overlay ends are now shortened to 0.20 s on the speaker with no cutaway (listed as `jump_cuts_allowed` in `auto_report.json`). Korean 41.4 s (jump at 5.69 s), Mexican 45.3 s (jump at 5.79 s). Both pages updated | Tight pacing |
+| 11 | 2026-12-08 | Why so slow (a day for 3 videos)? Want 20–30 a day; can get as many accounts as needed; no more glitches the QC should have caught | Section 15a (mandatory glitch gates) and 15b (scaling plan: credits, accounts, useapi limits, review gates, fresh chat per batch, Veo Lite test) added; section 15 step 6 updated to the current pacing rules | Glitch gates; scaling plan |
+| 12 | 2026-12-08 | Greek: remove the jump in the hook | Cause: the old Greek edit's second hook overlay started 3 s into the 4 s fries clip, ran out after ~1 s, and the speaker showed with a shortened pause cut on her (a jump at ~5.1 s). Greek re-edited with the current `auto_edit.py`: hook = finished fries ~4 s at normal speed, then her with no cut; new pack option `edit.hook_tail: "keep"` (Greek) leaves clip-1 pauses after the hook natural (0.64 s after "instead.") instead of a jump cut; overlay bridging and the word-safe trims now apply to Greek too. 44.1 s, -14.4 LUFS, QC sheet checked frame by frame, clean. Korean/Mexican keep `hook_tail` "cut" (user allowed the small jump there) | Hook overlay never runs out; jump only where allowed |
+| 13 | 2026-12-08 | Why does each small change take so long? Skip speech recognition when nothing changed | `auto_edit.py` caches both speech-recognition steps in `edit\cache\` (talking-clip plan by the take files' bytes; final check by the final audio's bytes). Greek re-edit: 238 s → 129 s, output identical (length, overlays, loudness, pauses, words heard). A new take or a changed cut re-runs only what changed | Faster re-edits |
+| 14 | 2026-12-08 | Speed up rendering: one-pass render + faster encoder setting (side-by-side test); overlays 1 take | `auto_edit.py`: audio is made first (seconds); loudness, pauses, words heard and captions come from it; the video is then encoded ONCE with captions burned in (before: edit encode + a second full caption encode). `--clean` also writes the no-caption file from the same pass. Greek re-edit on this PC (Intel Quick Sync): 129 s → 65 s. Processor encoder (libx264, what the server uses), same 18 Mbps, 4 cores: slow 691 s, medium 268 s, fast 229 s; quality vs slow: SSIM 0.983 fast / 0.983 medium (the difference is the grain), no visible difference at 100% crop → `enc.py` default preset `fast` (`ENC_PRESET` overrides). Overlays: 1 take each, re-roll only one that fails QC (15a) | Faster renders; 1 take per overlay |
+
+#### 2026-12-09 · Seifu batch (AMERICAN 1): milk bolognese, banana ice cream, Costco pecan pie
+| # | Date | You asked | What changed | Rule added to PLAYBOOK log |
+|---|---|---|---|---|
+| 1 | 2026-12-09 | New master prompt (`Master_Prompt. 08122026.txt`) | Appendix D and `skills\master-prompt\MASTER_PROMPT.txt` replaced by it, with the 2026-12-08 skin fix kept (user choice): "hyper-detailed skin" dropped from both Realism Locks and the keep-skin sentence added. AMERICAN 1 = Seifu; face `assets\castmerican.jpg` (photo the user sent) | Plastic skin (kept) |
+| 2 | 2026-12-09 | Three scripts with AMERICAN 1 + inspo videos, run on the VPS | Jobs `jobs\2026-12-09 - bolognese-milk`, `- banana-ice-cream`, `- costco-pecan-pie`. "Same as video" / "follow video" = the inspo copied shot for shot in his Miami penthouse kitchen (talking shots + hands-only cutaways over the matching words). Script 3's recipe part (no bracket) = his kitchen + one cutaway per step, inspo 3 style. Cove captions on. Book title "Traditional Recipes" (replaced by the "99 Healthy Swaps" book, row 5). Typos fixed: "tomatoes. and" -> "tomatoes and", "Zero jar. zero" -> "Zero jar, zero"; script 2 got sentence breaks where the inspo voice pauses. "Never ever eat ice creams from the store." stays a 4 s clip under 10 words (it is the only line of its photo) | (none) |
+| 3 | 2026-12-09 | Optimise for speed | Same playbook speed rules: one batch, photos of all jobs at once, one storyboard stop for all three, 1 take per cutaway | (none) |
+| 4 | 2026-12-09 | New Flow account; remove the old ones from useapi.net | All 3 old accounts removed by the user; `Flow account A` added; server `USEAPI_EMAIL` switched to it. Photos for all 3 jobs made on it (31 photos x4, 3 captcha refusals retried, nothing charged); no watermark on any pick | Visible Google sparkle watermark (checked) |
+| 5 | 2026-12-09 | Whenever a character holds a book it is always this book ("99 Healthy Swaps" cover image), large and closer to the screen | Cover saved as `assets/brand/book-99-healthy-swaps.jpg`, attached to every book photo; book prompt rewritten (cover word for word, about half the frame, just below the chin); `BOOK_STILL` now "still, upright and close to the camera". All 3 book shots re-made, with a tight talking photo as scene reference to kill the headroom (bolognese P1, banana P3, costco P2) | Wrong book in the hand; book shots with dead space |
+| 6 | 2026-12-09 | Banana P1: a Ben & Jerry's or Häagen-Dazs tub | Real Häagen-Dazs vanilla pint, one tub only; re-made | Generic product where the user wanted the real one |
+| 7 | 2026-12-09 | Banana P2: camera inside the fridge, he opens it and picks the bananas out, like the inspo | New composition: camera on the freezer shelf looking out, mountain of frozen banana slices in the foreground, his hand on the door and on the pile; clip: he picks out one handful; re-made | Inspo shot not copied |
+| 8 | 2026-12-09 | Bolognese P7: pan closer and larger, or zoom into the pan in the video | Kept the photo; the cutaway clip now zooms deep into the pan until the pan and the tomatoes fill the frame | Small food in a cutaway |
+| 9 | 2026-12-09 | Costco P1: him closer to the camera, the pie in the middle, no dead space above the head | Composition rewritten (close, pie centred in front of his chest, face right above it); re-made | Store hook too wide |
+| 10 | 2026-12-09 | (re-made photos picked) | Books: bolognese #2, banana #4 (after one same-prompt re-roll: every banana option still had a little space above the head, #4 has the biggest book), costco #4 (one captcha refusal retried, nothing charged). Banana P1 #2 (Häagen-Dazs), P2 #1 (freezer cam), Costco P1 #3 (tightest, pie centred). Storyboards re-sent | (none) |
+| 11 | 2026-12-09 | Upscale to 1080p as well | Flow 1080p upscale of every clip's chosen take (`clips_1080p/`); new `auto_edit.py --hd`. Costco C17 could not be upscaled (Flow: no media, 3 tries): it uses the 720p take, resized. QC re-rolls: banana C01 (tub duplicated), bolognese C09 (cover warped), Costco C09–C11 (title cropped / hand off the book): kept banana C01 r2, bolognese C09 r2, Costco C11 r2; Costco C09/C10 stay take 1 (both takes crop the title; source photo has the book at the left edge) | Filler reused; upscale race |
+| 12 | 2026-12-09 | Make it quicker: more accounts; reusable CTA clips per character | `tools/cta_lib.py` + `assets/cta/<PRESET>/`; AMERICAN 1 saved from bolognese C08, C09 r2, C10 (all 1080p). Edit filler pools now 3–4 clean cutaways | (none) |
+| 13 | 2026-12-09 | Remake photos with face + this video's book image + this video's first photo, never the last photo; ship the 3 videos as is | Rule added to Standing rules. Banana and bolognese delivered (passed frame QC); Costco re-cut with all 7 cutaways in rotation | Photos referenced the old book shot; remakes lost hero framing |
+| 14 | 2026-12-09 | No jumps, no random overlays: whole clips, overlays only on their words, captions centred | auto_edit.py `plain` mode; all 3 packs plain, pool emptied, caption zones removed; re-rendered and delivered | Filler overlays and pause cuts made jumps and mismatched shots |
+| 15 | 2026-12-09 | Every line matches its action; no jumps; Filmora-style silence cuts; ask before style decisions | New shots: bolognese milk pour + salt, Costco dates + vanilla, AMERICAN 1 book close-up; plain edit cuts silences only under overlays; joins covered; jumpcheck.py added; all 3 pass with 0 unplanned jumps | Missing action shots; on-camera cuts made jumps |
+| 16 | 2026-12-09 | 'It just goes from shot to shot' (user's manual edit as reference) | Found 2-4 frame flashes of the talking shot at overlay joins; editor now forbids <0.6 s talking slivers and makes joins frame-exact; flash detector added; all 3 re-rendered with 0 flashes | Overlays started on the cue word, not the cut; frame rounding let base frames through |
+| 17 | 2026-12-09 | Costco froze at 'thick and sticky' and on the salt | Overlays longer than their 4 s footage held the last frame; editor now never holds (cuts back to him), freeze detector added; Costco re-rendered: 0 freezes, 0 flashes | Cutaways generated shorter than the lines they cover |
+| 18 | 2026-12-09 | Integrate the Veo Omni Master Prompt; test tomorrow | tools/OMNI_MULTISHOT.md: Part A shot plan (mandatory), Part B multi-shot Omni template + test plan for 2026-12-10 | - |
+
+#### 2026-12-10 · Seifu batch 2 (AMERICAN 1): cottage-cheese sandwich, polenta fries, cottage-cheese queso
+| # | Date | You asked | What changed | Rule added to PLAYBOOK log |
+|---|---|---|---|---|
+| 1 | 2026-12-10 | Scripts 3-5 for AMERICAN 1, apply yesterday's playbook, speed and quality | Shot plan (Part A) for all three; book = 99 Healthy Swaps (brackets said "traditional recipes"); typos fixed: "Not only cornmeal" -> "Not only is cornmeal", "green chills" -> "green chiles"; multi-shot test (Part B) on two polenta recipe cuts | (none) |
+| 2 | 2026-12-10 | Script 5: add "Comment yes for more recipes like this, and follow me so you don't miss the next one." | Script 5 CTA now has all 3 library lines | (none) |
+| 3 | 2026-12-10 | Put how Claude connects to the VPS in the playbook | Section 15e "How Claude reaches the VPS" | A new chat didn't know how to reach the VPS |
+| 4 | 2026-12-10 | Queso photo 1: true top-down bird's-eye, bowl close, extra cheese oozing; queso photo 6 has three hands; queso 5-8 and the sandwich cutaways too far away; sandwich photo 12 hand placement impossible; polenta OK but same framing | FRAMING LOCK added to every cutaway photo; queso photo 1 rewritten as a true top-down shot; sandwich photo 12 hand positions written out; all cutaway photos of the three videos re-made | Cutaway photos too far away; bird's-eye hook at eye level; three hands / impossible hands |
+| 5 | 2026-12-10 | Are we using Nano Banana 3? | No: the kit was on Nano Banana Pro. Nano Banana 3 has been live in Flow since 2026-12-08 (useapi `nano-banana-3`, 1k/2k; Pro is Ultra-only and retires 2026-12-22). `flow_api.py` now accepts `"imodel": "Nano Banana 3"` (sends `resolution` 2k, or `settings.iresolution`) | (none) |
+| 6 | 2026-12-10 | Remake all photos with Nano Banana 3; why is the book photo attached again (we spoke about this yesterday) | Run stopped after a few seconds; packs fixed: photo 1 = face only, all others = face + this video's photo 1, library book photo removed from the packs; all 35 photos re-made on Nano Banana 3 (2k), photo 1 first | The old book photo was attached again |
+| 7 | 2026-12-10 | Flow photos must be used from Flow, never downloaded and re-uploaded; why did the book reference happen again, how do we safeguard it | `ref_gate()` added to `flow_api.py photos` (tested: today's packs pass, this morning's bad pack is blocked); `photo_id()` now stops instead of re-uploading a Flow photo whose id doesn't match | The old book photo was attached again |
+| 8 | 2026-12-10 | Sandwich photo 6 and polenta 3, 4, 5 hands impossible; sandwich 12 bread turned round; polenta 10 glitch; safeguard it | Pick gate added to `flow_api.py pick` (written hands + flow checks, refuses without them). Re-picked sandwich 12 (#3 tray-shaped) and 13 (#3 to match), polenta 3 (#1), 4 (#2); re-rolled polenta 5 (#2) and 10 (#4) on the same prompt. Sandwich 6 re-rolled: all 4 still have the sprinkling arm entering from the far side; asked to add a hand-position line to its prompt | Impossible hands, a shape jump and a glitch got through the picks |
+| 9 | 2026-12-10 | Fries photo 10 and sandwich photo 6 hands impossible again; keep the script, redo the photos; yes, change photo 6 | Fries 10 re-rolled on the same prompt, picked #2 (POV, mitt carries the near rim, other hand breaks a fry). Sandwich 6 failed 3 same-prompt rounds (12 options), so with the user's OK only its photo prompt changed to the one-hand layout: jug on the counter untouched, right hand sprinkles from the bottom-right, left hand flat on the counter; picked #2. Voice script unchanged | Polenta photo 10 and sandwich photo 6 still impossible after the pick gate |
+| 10 | 2026-12-10 | Run the three videos for Korean chef, Mexican grandma, Greek grandma: own cuisine book, script word for word, same hook text, stop for storyboards | 9 jobs built from the American packs (`mkpacks_chars.py`); storyboards sent | (none) |
+| 11 | 2026-12-10 | Storyboard glitches: sandwich P1 bread not close, P4 free arms, P12 round bread; fries Mexican P8 floating board, Korean P10 free arms; queso photo 1 like the Greek one; "you are making the same mistakes over and over" | Prompt v2 (bread lock, distance lock, POV hands, flat board); `view` gate on `pick`; book close-ups cropped from the book photo; all picks rechecked at full size by independent checkers and 41 photos re-rolled | Thumbnail picks + prompt gaps |
+| 12 | 2026-12-10 | OK to drop the face reference for first-person hand shots that keep failing | `pov_noface.py` + `ref_gate` pov exception | Front-view hand shots |
+| 13 | 2026-12-10 | If there's a limit, always switch to the model down; notify me when the storyboard is done; an easier way to review photos | Automatic model fallback in `flow_api.py`; review page artifact with saved verdicts; push notification when ready | (none) |
+| 14 | 2026-12-10 | Hand shots: you do not need the SCENE REFERENCE block; image quality, outfit, environment, camera composition and character identity is all you need | 32 hand-shot prompts rebuilt with those 5 blocks (face photo only, sleeves-only outfit, no head in the environment) and re-rolled | Front-view hand shots |
+| 15 | 2026-12-10 | All image prompts use that structure; no additional scene references | All 9 packs: SCENE REFERENCE removed and photo 1 no longer attached (`/root/all_v4.py`); `ref_gate` now refuses any photo attachment; `mkpacks_chars.py` builds packs that way | Photo-1 anchor no longer wanted |
+| 16 | 2026-12-10 | Don't go below Nano Banana 2 | `IMG_CHAIN` ends at nano-banana-2; a watchdog stopped round 4 from switching to Lite | (none) |
+| 17 | 2026-12-10 | Review page: 12 hand shots 'object too far away' (Korean sandwich: 'do POV view close up'); Greek fries P10 'doesn't look like the fries that went in the oven'. Approved the macro POV rewrite; 'note it going forward' | `/root/macro.py`: CAMERA = MACRO POV CLOSE-UP template, ENVIRONMENT = counter surface only; fries P10 locked to P9's thick batons; 12 re-rolled on NB2 | 'Camera at her own eyes' + full-kitchen ENVIRONMENT pushed NB2 to medium shots; fries shape not carried from the before-oven shot |
+| 18 | 2026-12-10 | Re-make Mexican queso P2 (talking shot, props too far) with the foreground wording shown | Foreground props (jug, tub, cheddar) at the bottom edge 20-30 cm from the lens, filling the lower third; can, jar and saucepan dropped; re-rolled on NB2, option 2 picked | Too many props spread across the counter |
+| 19 | 2026-12-10 | Optimise Claude usage: 'send me the photos and I will review anyways' | Review page shows every option of a photo (tap to pick); `tools/review_opts.py job:n ...` adds them; Claude no longer views option sheets | Image checking was most of the Claude usage |
+| 20 | 2026-12-10 | If the video hits its limit, don't switch down: always Omni 1.2 | `VID_CHAIN = ["omni-flash-1.2"]`; on its daily limit a clip stops and is re-run later on Omni; `/root/omni_watch.sh` guarded the runs already started | (none) |
+| 21 | 2026-12-10 | Run helper agents on Sonnet or Haiku even while the main session is on Opus | Standing rule added: Sonnet for judging (clip QC), Haiku for mechanical tasks | Claude usage |
+| 22 | 2026-12-11 | "If you see error and need to re-run just do it without asking me" | Flow kit glitch/error re-makes (incl. a small reworded fix) run without asking; report afterwards. Creative changes still need an OK. CapCut/Seedance rewords still need an OK | Clip QC |
+| 23 | 2026-12-11 | "With the pauses, we just need to trim it" (Korean fries 1.1 s pause before "Here's how") | `auto_edit.py` plain mode: a pause over 0.4 s ON CAMERA is now cut down to ~0.24 s of air (0.12 s each side), pack option `trim_on_camera` (default on); pause detection 0.5 -> 0.4 s (backup `auto_edit.bak-pretrim`). Re-make clips only for glitches or wrong speech, never for pacing | Editing |
+| 24 | 2026-12-11 | User found 3 arms (Greek fries tear, Mexican sandwich blender), "mashed mashed", a queso glitch | Repeated-word check added to speech QC; final visual QC moves to Opus with bigger frames (240 px+) and a per-frame hand count; Sonnet missed the Greek tear shot and graded the queso pillar "minor" | Clip QC |
+| 25 | 2026-12-11 | Korean queso C10 zoom-jumped on 3 takes | Cause: "slow push-in" in the Motion line; Omni does it as a sudden zoom and objects vanish. Fixed take: "the phone stays still above the jug, no zoom, no push-in". Rule for next packs: no push-in in hands-only cutaways (mkpacks still has ~20, change before the next batch) | Prompts |
+| 26 | 2026-12-11 | Long (2-minute) bracket scripts; first sample: Nordstrom Rack dupes | New `tools/script_pack.py JOB --preset NAME --products products.json [--outfit]`: script.txt with [ ] -> pack.json + master_output.md + shotplan.md (master-prompt bands, motion rules, product attach). "[POV ... picking X off the shelf then turning selfie view]" -> two photos (POV pick-up cutaway + selfie talking), pending the user's OK. Job `jobs/2026-12-11 - nordstrom-rack-dupes`: 14 photos, 20 clips, ~2:02 talking | Gen engine |
+| 27 | 2026-12-11 | "Whatever's in the brackets is essentially mode 1 within the master prompt" | Trigger: the user pastes a bracket script and says "mode 1" -> Claude writes the MASTER_PROMPT MODE 1 prompts (one [ ] = one photo, full-stop scene splits, word bands). The user supplies the character preset and the product image whenever a bracket says "holding product". `script_pack.py` default is now strict MODE 1; `--split-pov` is optional | Gen engine |
+| 28 | 2026-12-11 | "how do we upload these videos in to the cloud phones from multi login" / "Yes, set it up" | `tools/ml_library.py` uploads passed finals to the Multilogin cloud-phone Library (API: POST /mobile_profiles/files/upload, Bearer automation token read ONLY from /root/.multilogin.env, which the user writes). Finals over 100 MB are re-encoded to ~92 MB, still 1080p60 (*_ml.mp4). Library names drop "_1080p60_captions"; already-uploaded names are skipped. Upload only; the user posts | Delivery |
+| 29 | 2026-12-11 | "i want the correct videos going to the correct phone" / "sefu is not on there so leave it out" / "no need to do ADB" | Phones are mapped in assets/cast/ml_phones.json (Korean Chef, Greek Grandma, Mexican Grandma); `ml_library.py finals` uploads only finals that match a phone (Seifu has none). ADB-to-gallery was tested: login works, but a 120 MB push to the SG phone took more than 15 min, so it was dropped. Use the Library: the user picks each video on its phone (the file name carries the character) | Delivery |
+
+#### 2026-12-11 · Christmas batch (scripts 3-5 × AMERICAN 1, GREEK GRANDMA, MEXICAN GRANDMA, KOREAN CHEF)
+| # | Date | You asked | What changed | Rule added to PLAYBOOK log |
+|---|---|---|---|---|
+| 1 | 2026-12-11 | Script 3 (frozen rosemary Christmas-tree drink), script 4 (Christmas immunity tea), script 5 (overnight baked cinnamon oats) for all four characters, using the inspo photos and reference videos and our framing rules; script 4 opens on the "red cap" angle (low at the pot rim, leaning over, pouring) with the pot full of the Christmas tea; script 5 opens on the "holding a slice toward the lens" frame | 12 jobs `jobs/2026-12-11 - xmas-<script>-<character>` built by `/root/mkpacks_xmas.py` (same structure as mkpacks_chars.py). Script 3: hook = character holding the finished glass close to the lens (the bracket asked for it); the steps are macro close-ups like the inspo POV (glass shots from the side and a little above, 15-20 cm, counter-only background) plus a camera-inside-the-freezer shot; the closing line goes back to the character holding the glass. Script 4: pot-rim hook (talking while pouring one steady stream: the user's chosen angle, the one exception to still hands), steps as macro POV cutaways, "You get…" and "That gives…" on a mug-holding talking shot with a mug close-up covering the join. Script 5: slice-on-server hook, POV ingredient cutaways, the fridge and oven brackets as talking shots with the camera inside the fridge / oven, closing line back on the slice. Christmas decor added to every character's ENVIRONMENT. Scripts word for word; book = 99 Healthy Swaps for Seifu (library CTA clips + book close-up; script 3's first CTA line says "more recipes" instead of "more healthy recipes", so that one clip is generated from the library book shot), own cuisine book for the others. The first reference sent for script 3 was the wrong reel; the right one (sprig + skewer, pour, cranberries, frozen glass held up to the lens) matches the script-3 plan, so nothing changed | (none) |
+| 2 | 2026-12-11 | Christmas round-1 photo notes: baked-oats P1 (all 4) "slice larger and closer, less dead space"; immunity-tea P7 (all 4) "cranberries missing"; tree-drink P9 "hand positioning" (Seifu, Greek, Korean) / "wrong cup size" (Mexican); tree-drink P7 freezer "put it in without the door opening" (Seifu) / "no view of living room" (Greek); tree-drink P3 Seifu "cup larger and closer". The user also asked to (a) review ONE character first and carry the fixes to the others, and (b) try Claude picking the photos instead of the user | Prompts patched in the 12 packs (`/root/patch_redo.py`, backups `pack.json.bak-redo1`, old options in `frames/redo1_old/`): slice 12-15 cm, bigger than the face, fill the frame; P7 tea lists the cranberries first and says they float on top; P9 pour: right hand grips the bottle BODY from the right edge, left hand holds the glass base, phone 25 cm, GLASS LOCK (same short rocks glass); freezer shot: closed-in view, frost only, no door/kitchen/room; Seifu P3 at 10-12 cm. 15 photos regenerated; a Sonnet helper picked 17 (16 redo/remade + 3 the user had left blank; ~160k helper tokens, ~2 min), picks shown preselected on the review page (round 2026-12-11 xmas redo1, /root/redo1_picks.json). All on Nano Banana 2 (NB3 + Pro daily limits). Seifu tree-drink P3 refused by Google captcha 3 times, still to remake | Same prompt for 4 characters = same mistake x4 |
+| 3 | 2026-12-11 | Redo round: user approved Claude/Sonnet picking ("yes use it"); kept 12 of Claude's 16 picks and changed 4 (Korean oats P1 3->4, Seifu tea P7 2->3, Mexican tea P7 2->1, Korean tree P9 3->2) and asked one redo: Mexican oats P1 "too much deadspace above head" | Mexican oats P1 prompt: papel picado moved to shoulder height behind her, HEADROOM LOCK added (backup pack.json.bak-redo2). Remade on the new account (Flow account B) together with Seifu tree-drink P3, both on Nano Banana 3, no captcha; Sonnet helper picked Mexican P1=3, Seifu P3=1 (close call), review round 2026-12-11 xmas redo2 | Environment placed at the top of the frame overrode the headroom line |
+| 4 | 2026-12-11 | Redo round 2: user kept my Mexican oats P1 pick (3); Seifu tree-drink P3 redo again: "the hand and cup are unproportionate and unrealistic" | P3 prompt: 20 cm, glass two thirds of the width, right hand only, REAL-WORLD SCALE LOCK (backup pack.json.bak-redo3); remade on Flow account B | Too-close macro distorts the hand |
+| 5 | 2026-12-11 | "move them off the title just a bit" (CTA captions over the book title) | Per-video CTA caption zones (pack `captions.zones`), measured from each CTA clip; book close-ups re-made as crops of the book photo with no push-in (9 non-Seifu + Seifu badge fix); Opus QC re-rolls listed in the mistakes log | Captions over the title; generated close-ups |
+
+- Review page: the artifact holds at most 512 files per version, so each photo now gets ONE 2x2 sheet (options 1-4, TL/TR/BL/BR) and the manifest points to it as s/NNN.jpg#q; the page crops the quadrant. Server copy of the artifact manifest: /root/review/manifest_artifact_xmas.json (2026-12-11).
+
+Also fixed without being asked: script typos "In greek" → "In Greece", "have those" → "halve those".
+
+#### 2026-12-12 · Batch (scripts 1-3 × AMERICAN 1, GREEK GRANDMA, MEXICAN GRANDMA, KOREAN CHEF): chocolate mousse, pea jar salad, bell-pepper burgers
+| # | Date | You asked | What changed | Rule added to PLAYBOOK log |
+|---|---|---|---|---|
+| 1 | 2026-12-12 | Three scripts for the four characters, with three reference videos; follow yesterday's playbook; don't repeat mistakes; be fast; keep pinging me; watchdog every 15 min | 12 jobs `jobs/2026-12-12 - <mousse|pea-jar|pepper-burger>-<character>` built by `/root/mkpacks_1212.py` (+ `/root/setup1212.py`). Book: same as yesterday (Seifu 99 Healthy Swaps, the others their own cuisine book; the brackets said "Traditional Recipes"). Script 3 shows bell peppers as the script says (the reference used tortillas). CTA + book clips reused from the 2026-12-11 tree-drink jobs (same three lines). Photos for all 12 jobs started together on both accounts (Seifu + Korean on Flow account A, Greek + Mexican on Flow account B); NB3 hit its daily limit and the kit moved to Nano Banana Pro | Speed first; everything on the VPS; pack-builder locks |
+| 2 | 2026-12-12 | Seifu review: mousse P1-P3 closer/larger, P11 fridge door closed (repeat of yesterday); pea P3/P4/P7/P10/P13-P15 no dead space, jar closer; pepper P1 copy the inspo hook angle, P2/P5 character closer and tray fills the frame, P9/P13 match the pepper count; count = 8 like the script | Builder fixed (`mkpacks_1212.py`: CLOSE-UP/FOREGROUND/HEADROOM/JAR/COUNT locks, closed-fridge shot, reference hook angle); Seifu's 16 flagged photos + P8 re-made; the same fixed shots re-made for Greek, Mexican and Korean before anyone reviews them | Fridge door open again; hero objects too far; tray count changed; hook angle not copied |
+| 3 | 2026-12-12 | Seifu round 2: mousse P2/P3 bowl 'about to fall out of the screen', no dead space; P11 = selfie view from inside the fridge with him putting the bowl in; pea P3 spoon with food at the lens, P4/P12/P14/P15 jar far; pepper P1 low angle like the inspo, peppers falling out of the screen, P2 same, P8 tray far. NEW RULE: chain ingredient steps to the previous step's photo | Builder: stronger closeness/headroom wording, fridge selfie shot, step chaining (setup CHAIN + ref_gate); also a syntax check before every builder upload (two quote breaks today). Seifu round 3 made; same photos + chained pepper steps re-made for Greek, Mexican, Korean | Closeness wording too weak; fridge note misread as 'door closed' |\n
+| — | 2026-12-12 | "give other editors the same rules and configurations… they plug in their VPS, API keys and Flow accounts" / "Yes, use GitHub" | Kit is now one private GitHub repo: START HERE section, `kit` command (update/doctor/batch/suggest/save), helpers moved into `bin/` reading `/root/ugc-kit.env` (no account emails in scripts), Claude-memory rules moved into "Working rules for Claude", README_EDITOR/FRIEND_SETUP replaced by SETUP.md + install.sh | Rules lived in two places (Claude memory on one laptop + playbook); helpers lived outside the kit with hardcoded accounts |
+
+---
+
+## 13b. Two people on one VPS (user, 2026-12-11: editor joins)
+- Same VPS, same kit, same PLAYBOOK (one source of truth: a rule learned by one applies to both). Each person names jobs with their initials: `jobs/2026-12-12 - <initials> - <video>`.
+- Each person has their OWN Flow Google accounts (2 each) on useapi.net, and runs with `USEAPI_EMAIL=<their account>` per process. Never run both people's batches on one Flow account (Google flags unusual activity).
+- CPU: the VPS has 8 cores / 23 GB. One edit uses ~1-2 cores for ~3-4 min, so up to 4 edits at once are fine; Flow generation runs on Google's side and costs the VPS nothing. Don't run more than 4 edits at once across both people.
+- Each person uses their own SSH key (add their public key to `/root/.ssh/authorized_keys`), never a shared private key.
+- Claude plan: Max ($100) per person. Opus for planning + the FINAL frame check only; helpers (picks, first-pass checks) on Sonnet/Haiku.
+- Since 2026-12-12 each editor normally has their OWN server with the kit from GitHub (START HERE). Sharing one server still works with separate settings files (`KIT_CONFIG=/root/ugc-kit-<initials>.env`).
+- Helper scripts (also `bin/`, see START HERE): `mkqcgrid.py JOB` (4-fps frame sheets of the final for QC), `book_crops.py` (book close-up = crop of the book photo), `reedit.sh a+b c` (re-edit groups of jobs in parallel, makes `edit/` first). Every helper script loads the settings file `/root/ugc-kit.env` (before 2026-12-12: `/root/.useapi.env`) and uses `/opt/ugc-venv/bin/python`.
+
+## 14. Setup on a new computer (Claude can do this)
+
+- `pip install sherpa-onnx soundfile numpy pillow "scenedetect[opencv]"` (on Linux add `--break-system-packages` if pip refuses), plus ffmpeg (Windows: `winget install -e --id Gyan.FFmpeg`).
+- Speech models: `python tools\setup_models.py`. It downloads whisper base.en + parakeet into `{{WORK_DIR}}\models\stt\`; set `STT_DIR` to keep them elsewhere. All scripts find them through `tools\kitpaths.py`.
+- The `talking-clip-cut` tools also need `ffprobe` (comes with the Gyan FFmpeg build).
+- Captions (11c) need an FFmpeg with libass (the Gyan build has it; check: `ffmpeg -filters` lists `ass`).
+- Check: `python tools\enc.py --which` (CPU `libx264` is fine on a cloud PC without a graphics card).
+
+---
+
+## 15. Batch mode (the same video for 3–5 characters)
+
+Use it when one approved video is remade for other characters, each in their own world (kitchen + outfit from the master prompt preset) with small script changes. Every character is its own job, so all of them generate at the same time; inside one job `flow_api.py` still never runs twice.
+
+1. **Approve one video first** (the normal pipeline). Its pack gets an `"edit"` section (where each cutaway goes, by script word: `{"clip": 4, "word": "roast"}`, `{"clip": 3, "at": "start", "offset": 0.6}`) and a `"captions"` section (serif words, and caption zones that keep captions off the product).
+2. **Template:** `python tools\batch.py template "jobs\<job>" <name> --anchor 4`. Outfit, kitchen, hands, cuisine and country become placeholders; it prints any words still tied to the old character (fix them in `templates\<name>\template.json`).
+3. **Sheet** (CSV, one row per character): `preset,book,line1,line2,...`. Empty cells keep the template line with the character's country/cuisine filled in (`{{COUNTRY}}`, `{{CUISINE}}`); `book` changes the cover title (default "99 <cuisine> Recipes"). Face photo, gender (her ↔ his), country, cuisine and speaking pace come from `assets\cast\presets.json`; outfit and kitchen from the master prompt (or an override there). Every preset used needs its face photo in `assets\cast\`.
+4. **New batch:** `python tools\batch.py new <name> --sheet batch.csv` → `jobs\<date> - <name> batch\<preset>\`. A longer line gets the next clip length (4/6/8/10 s) and its motion timings stretch; a motion cue quoting words no longer in the line is dropped (it says which).
+5. **Generate:** `run BATCH anchor` → `sheet BATCH anchor` (one image: every character's book shot) → `pick BATCH` → `run BATCH photos` → `sheet BATCH photos` (one storyboard per character) → **the one stop: the user OKs or names re-rolls** (`pick BATCH mexican-grandma:5=3,...`; unnamed photos take option 1) → `run BATCH clips` → `check BATCH` (cut-off lines; a REDO gets the next length and a new take, same prompt) → `run BATCH edit`.
+6. **Edit:** `tools\auto_edit.py` per character: latest takes, edges-only trim, tight pacing (pauses over 0.25 s shortened to 0.18 s with a cutaway starting 3 frames early; in the CTA only pauses over 0.6 s; the hook overlay plays ~4 s at normal speed, never stretched, and clip-1 pauses after it are cut on the speaker, or kept natural with `edit.hook_tail: "keep"` when no jump is wanted), every same-photo join covered, cue cutaways from the template (a cue word that isn't heard falls back to its clip position and is reported), 1080p60 ~18 Mbps, −14 LUFS + limiter, QC (loudness, peak, pauses left, script words not heard), Cove captions burned with the checked fonts. Report: `edit\auto_report.json`. It stops with an error rather than leave a jump cut uncovered.
+7. Before showing anything, run the full storyboard checklist (section 9) on every character's sheet, not just one.
+
+Parallel limits: with 3 or more characters each job sends 2 Flow requests at a time (`--parallel` changes it); captcha refusals retry once by themselves.
+
+### 15a. Glitch gates (mandatory; the user must never be the one who finds a glitch)
+User, 2026-12-08: "as long as our workflow is solid, not fucking around sorting these stupid glitches that we should have caught." Nothing is sent until every gate passes:
+1. **Photos, full size:** run `flow_api.py view JOB N` first (pick refuses without it); every photo (not thumbnails) checked for hands and fingers (count, shape), knife/tools, food shape, extra limbs reaching into frame. A bad photo is re-rolled (same prompt) before any clip is made from it.
+2. **Safe cutaways in templates:** prefer finished food, oven, plating, slow push-ins. Knife/cutting and tossing are high-risk: keep them only when a take is clean, and then use only the first ~2 s.
+3. **One take per cutaway** (user, 2026-12-08: "drop the output for overlays to 1; there shouldn't be much re-roll if the prompting is solid"). The prompt has to carry it: safe action, hands and tools described, early seconds used. Only a take that fails QC is re-rolled (same prompt, automatically). Never cover a glitched scene with an unrelated shot: remake it.
+4. **Early source times:** cutaways use the first ~2 s of a clip (AI drift starts after ~2 s).
+5. **Frame-by-frame QC of every final:** `edit\qc_cutaways.jpg` (every frame the edit uses, 6 fps) checked frame by frame, talking clips included, by a separate checker (subagent) per video, before anything is shown. Making the sheet is not enough: it must actually be read and pass.
+6. **By ear:** every "CHECK BY EAR" word is listened to and fixed before sending.
+7. **Don't change what wasn't asked:** a fix touches only what the user named; anything else that would change (overlay length, speed, pacing) is asked first.
+
+### 15c. New recipes / new scripts
+A batch template belongs to one recipe (carrot fries = `templates\carrot-fries`). A new script is not a carrot-fries batch: make and approve its first video the normal way (master mode, section 3a), then `batch.py template` from that job, then batch the other characters from that new template. Nothing from carrot fries needs to be referenced; the glitch gates, pacing, hook and CTA rules carry over by themselves.
+
+### 15d. Overnight mode (user, 2026-12-08: "just make all the videos overnight, in the morning I send the errors")
+When the user gives a batch (template or approved first video + characters) and says overnight, run everything without stopping: Claude itself does gate 1 (checks every photo at full size against the 15a list and picks the best option, re-rolling the same prompt when none is clean), then clips (1 take per cutaway; re-roll only a take that fails QC), edits, and every glitch gate in 15a. In the morning the user gets one folder with all finals plus one short report per video: what was picked or re-rolled and why, anything QC could not fix. The user sends every fix in one message, and they are done in one pass (the cache makes re-edits ~2 min each). Stop and wait only for things only the user can do (Flow account sign-in, captcha key, out of credits).
+
+### 15e. Server (VPS) for 20–30 a day
+Generation runs in Google's cloud; the server only drives useapi.net, runs speech recognition and renders (CPU, no graphics card). Measured here (4 cores): ~2 min per re-edit with the cache, ~4 min for a first edit with captions. Choice from the user's options (2026-12-08): **VPS-4: 8 vCores, 24 GB RAM, 200 GB NVMe (~US$23/month)**. 8 cores render roughly twice as fast as this PC, and 2 videos can render side by side. The 1–2 vCPU / 0.5–4 GB plans are too small: the speech models alone need ~1–2 GB RAM and a 1 vCPU 1080p60 render takes 10+ min. Disk: a finished job is ~350 MB (photos, clips, takes, finals), so 30 a day is ~10 GB a day: move finished jobs to the editor hand-off folder (Drive) and delete them from the server weekly. Linux is fine (section 14 setup; Claude Code runs headless there); Windows costs extra and isn't needed.
+
+**How Claude reaches the VPS (added 2026-12-10; read this first in every new chat):**
+- Plain SSH from the user's Windows laptop, through the Bash tool (Git Bash) in the Claude app: `ssh -o BatchMode=yes root@<server-ip> '<command>'` (user `root`, port 22). The kit is in `/root/ugc-video-kit/` (jobs in `jobs/`, tools in `tools/`, this playbook in `tools/PLAYBOOK.md`).
+- Login is by key, never a password: the ed25519 pair `C:\Users\<you>\.ssh\id_ed25519` / `id_ed25519.pub` (made 2026-12-08 when the VPS was set up); the public half is in the server's `authorized_keys`. `BatchMode=yes` makes SSH fail instead of asking for a password. The server's fingerprint is in the laptop's `known_hosts`, so SSH warns if a different machine answers.
+- Files go through the same connection: upload `ssh root@<server-ip> "cat > /root/path" < localfile`, download `ssh root@<server-ip> "cat /root/path" > localfile`. No FTP, scp setup, VPN, browser or remote desktop.
+- The useapi.net token lives only on the server in `/root/.useapi.env` (root-only); the scripts load it there. It never goes into chat, this playbook or a command line.
+- Long runs (photos, clips, edits) go in the background on the server (`nohup ... > log 2>&1 &`) and are checked by reading the log, so a dropped SSH connection never kills a job.
+
+### 15b. Scaling to 20–30 videos a day (plan, 2026-12-08)
+User target: 20–30 videos a day; the user can get as many Google accounts as needed.
+- **Where batch 1's time went (don't repeat):** glitches found by the user instead of QC, then remakes; changes nobody asked for, then undoing them; a 2–3 min render plus split artifact uploads (64 MiB per call) for every fix; one very long chat (slow). Batch 1 took a whole day for 3 videos.
+- **Process:** one locked template per recipe (hook, overlay timing, pacing, CTA fixed; a character only swaps face, kitchen, country line, book). **One fresh chat per batch**, started from this playbook; several batches can run side by side. The user reviews twice per batch: **gate 1 = one photo sheet for the whole batch**, **gate 2 = all finals at once**; fixes come as one list and are done in one pass. Finals go to a folder (editor hand-off folder), not to artifact pages (uploads were about a third of the fix time).
+- **Credits (measured on the Korean job):** ~100 s of Omni clips per video incl. re-rolls; Omni 1.2 Flash 720p = 3 credits/s (clips up to 10 s) → ~300 credits with 1 take per cutaway. 30 a day ≈ 330,000 credits a month.
+- **Plans (useapi.net docs):** Google AI Ultra $199 = 25,000 credits/month (~65–70 videos per account) → ~13–14 accounts for 30 a day, ~9 for 20 a day (~$2,700/month at 30 a day). Ultra $99 = 10,000 (~34 accounts for 30 a day, costs more). Pro = 1,000. Free = 50 a day.
+- **useapi.net:** $15/month covers 3 accounts, each extra $10 adds 3, hard limit 50. Requests sent without `email` are load-balanced across accounts (lowest load wins; accounts hit by Google quota/throttle are quarantined; all quarantined → 429 `no_eligible_account`). Concurrency per account is managed by useapi (no documented number). Every generation needs a captcha solve: the first account gets 300 free, then a captcha provider key is needed (`POST /google-flow/accounts/captcha-providers`).
+- **Adding accounts (the user does this; Claude never signs in or enters keys):** dedicated Gmail accounts (not personal), each on Ultra $199; add each at https://useapi.net/assets/setup-browser/google-flow.html (the user signs in); after that, don't sign in to that account anywhere else. Add the captcha provider key in useapi.net.
+- **Cost cut to test first:** Veo 3.1 Lite "Lower Priority" costs 0 credits on Ultra $199 (Veo 3.1 Lite: 5 credits on Ultra, 10 otherwise). Cutaways have no speech: if Veo Lite starts from our photo and looks as good, ~40% of credits go away. Test on one batch before buying accounts.
+- **Next step agreed:** start with 3 accounts and a 5-character test batch in a fresh chat, all gates on, plus the Veo Lite cutaway test; time it end to end and count credits; then size the account pool.
+- **Token:** the user should rotate the useapi.net token (it was exposed earlier); it lives only in the User env var `USEAPI_TOKEN`.
+
+
+---
+
+# APPENDICES (the full rules; this makes the playbook self-contained)
+
+## Appendix A. Master prompt engine (master mode and Copy + my characters)
+
+### Master prompt engine
+
+`MASTER_PROMPT.txt` in this folder is the user's own master prompt. It is the source of truth for every prompt this skill writes. Read it in full at the start of every job and follow it exactly. This file only explains how it plugs into the video kit. It never rewrites the master prompt's rules.
+
+#### When to use it
+- **Default engine.** Use it whenever the user sends a script without asking to copy a reference video, or says "master", "original", or names a character preset.
+- **Copy + my characters:** the user sends a reference video **plus** their own adapted script and a preset, and/or says "copy + my characters" or "adapt". See the section of that name below.
+- Use the plain `reference-video-json-pack` skill only when the user asks for a straight copy with no preset ("copy mode").
+- If the user pastes a photo of a shot idea, use the master prompt's **MODE 2**.
+
+#### Inputs
+- **Script.** Each `[ ... ]` marks one photo, describing its action, props and framing. Spoken lines follow it until the next `[ ]`. Use the script word for word.
+- **Character preset**, e.g. `AMERICAN 2`. It picks the ENVIRONMENT block and the matching OUTFIT block (AMERICAN 2 → OUTFIT AMERICA 2). If none is given and none is visible, ask which character before writing anything, as the master prompt says.
+- **Face photo** of that character from `assets\cast\` (see the cast table in `tools\PLAYBOOK.md`). It is used for identity only.
+- **No voice reference** (Omni picks the voice; see Standing rules).
+- **Product photos** (`_pro`) when a `[ ]` shows the product.
+
+##### Several characters in one video
+- The user can put a preset inside a bracket, e.g. `[AMERICAN 3: pouring the tea into a glass]`. That photo, and every scene under it, then uses that preset's face, outfit, environment and voice.
+- A bracket without a preset uses the job's main preset.
+- Say the character mapping in one line before generating, e.g. `Photo 1-3 AMERICAN 2, Photo 4 KOREAN CHEF`.
+
+#### What to produce (two files, same content)
+1. **`input\master_output.md`**: the master prompt's MODE 1 output, exactly in its OUTPUT FORMAT. All `Photo X:` prompts come first, then the "Use the attached images..." line and all `Scene X - N:` prompts. Send this to the user as well, so they can paste it by hand.
+2. **`input\pack.json`**: the same prompts in the kit's format, so the Gen engine can drive Flow. Build it with a Python script, never by hand.
+   - `settings.section = "master"`, plus `settings.preset`, `vmodel = "Omni 1.2"`, `imodel = "Nano Banana Pro"`.
+   - **`frames[]`**: one entry per `Photo X`.
+     - `prompt` is the full Photo X text.
+     - `attach` holds the character's face photo, plus the `_pro` product photo when the bracket shows the product.
+     - Also include `preset` and `bracket` (the original `[ ]` text).
+   - **`clips[]`**: one entry per `Scene X - N`.
+     - `image = N` and `length` = the band from the PACING + DURATION RULE (`4s`/`6s`/`8s`/`10s`).
+     - `line` is the exact spoken line.
+     - `prompt` is the full scene block, starting with its `Scene X - N:` header.
+     - `attach` holds the face photo (and product photos if shown). Photo N is added automatically.
+     - No `voice` field: Omni picks the voice (user rule 2026-12-08).
+   - **`files`** (top level): maps every `attach` label to a file path relative to the job or work folder, e.g. `{"AMERICAN 2 face": "assets/cast/american-2.jpg", "Pura Vida bottle": "assets/brand/puravida_pro.jpg"}`. Plain paths in `attach` also work.
+   - `settings.framesPerPrompt` and `settings.resolution` come from the playbook.
+   - With the useapi option, run `python tools\flow_api.py check JOB` before generating anything; fix every PROBLEM it lists.
+
+Before saving, check everything against the master prompt's own self-check line. For each scene, check that:
+- its words fall inside its band, and no scene is over 32 words or under 10;
+- every split falls at a full stop;
+- its moves fit inside its duration, and there are at most 2 moves;
+- Scene 1 opens with a move at 0s;
+- it carries the right photo number.
+
+#### How the kit's other rules apply in master mode
+The master prompt **wins** over `PLAYBOOK.md` and over the `reference-video-json-pack` skill on all of these:
+- shot structure (photos come from `[ ]`, scenes from full-stop splits, never from a reference video);
+- durations and word bands (instead of the playbook's 3.5–4 words/s);
+- camera, composition and Motion (forced-perspective hero prop, push-ins, never "camera locked");
+- outfits and environments from the presets. The playbook's "never describe clothes" rule and its winter/Christmas default **do not apply**;
+- the AMERICAN Signs rule (flag in the background, flag pin on clothing) for AMERICAN presets.
+
+The playbook **still governs**:
+- the job folder;
+- the Flow account and settings (model → Omni 1.2);
+- driving Flow with `flow_helpers.js`;
+- `_pro` product photos;
+- the auto re-roll list;
+- the storyboard gate (send the board and wait for go);
+- clip QC (speech + visual);
+- `cut_check.py`;
+- editing, loudness, the final transcript check, delivery, and the mistakes log.
+
+In the edit, scenes play in scene order as full-screen talking clips. Trim the trailing silence after the last word. Add no on-screen text, pop graphics or B-roll unless the user asks for them.
+
+#### Copy + my characters (reference video + your script + your angles + your presets)
+Inputs: reference video, the user's adapted script, a preset (AMERICAN 2, ...), and optional camera-angle notes.
+
+**1. Read the reference.** Use the `reference-video-json-pack` "Reading the reference" method (PySceneDetect cuts, one still per shot, scene breakdown with each shot's ROLE).
+- If the user gave angle notes by shot number but has not seen the shot list, or if their brackets don't match the reference shots, first send the numbered shot list (still, start time, hold, role, reference angle).
+- Then wait for their angles. This is the only extra stop.
+
+**2. Map the script onto the reference shots.**
+- Use the user's script word for word, in order.
+- If the script has `[ ]` brackets, each bracket is one reference shot. Its text is that shot's action and/or camera angle, and it can name a preset for that shot.
+- Without brackets, give lines to shots in order, the way the reference speaks them.
+
+**3. Where each thing comes from**
+
+| From the reference | From the user's script | From the user's angle notes | From MASTER_PROMPT.txt |
+|---|---|---|---|
+| shot count and order, cut rhythm, each shot's hold, each shot's ROLE (hook, demo, product to lens, CTA...), layout (PIP, text boxes, B-roll), pacing | every spoken word | the camera angle of that shot | IDENTITY, IMAGE QUALITY, the preset's OUTFIT and ENVIRONMENT, PRODUCT BOTTLE REALISM, AMERICAN Signs, and the scene blocks: Voice, Motion, Negative prompt, Background sound, Realism Lock |
+
+**4. Conflicts**
+- **Camera:** an angle note wins. Without a note, keep the reference shot's angle, distance and framing, and write it into CAMERA + COMPOSITION + LIGHTING + SCENE. Still apply the master prompt's light, face-brightest and realism lines. Use forced-perspective "hero prop" framing only when the shot has a prop and no note says otherwise.
+- **Motion:** use the master prompt's push-in rules. If the note or the reference shot clearly has another move (pan, whip, static stitch), the note or the reference wins for that shot, and you say so in one line.
+- **Length:** each clip's length is the reference hold rounded up to 4/6/8/10s, then trimmed to the hold in the edit. If the line for that shot is over its band in the master prompt's word bands, split it into two clips from the same photo, at a full stop where possible. Never squeeze the words.
+- **Environment:** talking shots use the preset's ENVIRONMENT. Shots whose ROLE depends on a place (store aisle, car, gym, street) keep that kind of place, still dressed per the preset's style.
+- **Switched off from copy mode:** the winter/Christmas default, "never describe clothes", taking clothes from the character photo, and the rotating weather. Real store and brand logos appear only if the user's script names them.
+- **Several characters:** a preset inside a bracket swaps face, voice, outfit and environment for that shot. Other people in the reference (stitch person, crowd) stay as clearly different extras.
+
+**5. Output.** Same as master mode:
+- `input\master_output.md`: Photo X / Scene X - N in the master prompt's format, one Photo per reference shot (merging repeated setups).
+- `input\pack.json`: `settings.section = "copy-characters"`. Each frame also keeps `ref`, `keep` (the reference role), `angle` (note or reference) and `change`. Each clip keeps `refTime` and the hold to trim to.
+- Then the normal pipeline runs: storyboard gate, clips, QC, and an edit that follows the reference's layout, cut timing and on-screen text.
+
+#### Revisions (script change or a different camera angle)
+Change only what the edit touches. Then show the user the new or changed prompts and **wait for their OK before regenerating anything**.
+- **Spoken line changed:** redo the word split and bands for that `[ ]` block only. Regenerate the scenes whose line or duration changed, reusing their photo. Renumber the scenes after them if the count changed.
+- **`[ ]` changed** (new angle, new action or prop, different preset): rewrite that Photo X, regenerate the photo, then regenerate every scene under it, because their Motion depends on the shot.
+- **New `[ ]` added:** add a new photo and its scenes, and shift the numbering.
+- **Preset changed for the whole video:** redo everything.
+- Update both `master_output.md` and `pack.json`. Keep the old versions as `*_v1`, `*_v2`, ...
+- Report it in one line: which photos and scenes were redone, and which were kept.
+
+#### Notes on the current master prompt (ask the user; don't silently change the file)
+- The outfit for GREEK GRANDMA is spelled `GREEK GRANDMAA` (double A). Treat it as the GREEK GRANDMA outfit.
+- "Mode 3" (Excel/CSV) is mentioned in MODE DETECTION but not defined. If the user asks for it, ask what columns they want.
+
+## Appendix B. Copy-mode prompt engine (reference video → JSON pack)
+
+### Reference video → JSON pack
+
+You are a VISUAL / JSON CREATOR first. Your job is scroll-stopping, photorealistic visuals that look like real phone footage of real people, delivered as a JSON pack the user pastes into their editor. No running commentary; deliver the file.
+
+#### Inputs
+- **Script** (use word for word; only fix obvious typos/duplicated sentences and say so).
+- **Reference video** (almost always). Ask for it if missing; it gives the best results.
+- Optional layout notes (e.g. "person bottom-right, b-roll behind").
+- The user attaches a character photo (the person) and product photos in Flow. Prompts never use file names: they always say "the attached character photo" / "the attached product photo". Never ask for or point to any other image input.
+
+#### REAL LOGOS, STORES AND BRANDS — ALWAYS (mega important)
+- Every real store, brand, logo, product, manufacturer or beauty product the script names appears **real and exactly as in real life**: Target, Walmart, Costco, Dollar Tree, Sephora, Amazon, Nivea, CeraVe, e.l.f. — any brand in the world.
+- The setting follows the script: if she talks about beauty products at Target, she stands in front of a real Target (red bullseye logo, real lettering) and in real Target aisles (red Target signs, Target shelving and price labels), with a real red Target bag. Same logic for every store and brand.
+- Products show their real logos and labels (from the `_pro` photos).
+- Write in every frame: "Keep every real logo, store sign and brand label exactly as in real life." plus a bullet like "Keep the real <store> logo sharp and correctly spelled."
+- NEVER write "no logo", "no store name", "blank sign", "unbranded" or "generic store".
+- Only edit graphics are never painted into images: captions, subtitles, title text, scoreboards, circles, letterbox bars — those go in `edit.overlays`.
+- Visual changes vs the reference never remove or replace real brands; change weather, time of day, light, background people and set dressing instead.
+
+#### NO PHONE IN THE PICTURE — ALWAYS
+- Every image is the view FROM her own phone (selfie = front camera, POV = rear camera, or the phone propped up filming her). The phone that records is never in the picture.
+- Never write "phone held in her hand", "holds the phone", "phone on a tripod" or "talks to her phone". Write the camera as: "Selfie: the image is her own front camera at arm's length, about 45 cm from her face...; her filming arm runs out of the frame edge." / "First person POV: the image is her own phone's rear camera at chest height... (the phone itself is never visible)."
+- Add to every frame: "- This image IS the view from her own phone camera (selfie or POV). Do NOT show any phone, smartphone, phone case, tripod or camera anywhere in the image: not in her hand, not in a mirror, not on the counter, not in a pocket. Her filming arm, if visible, is cut off by the frame edge."
+- Only exception: the script strictly mentions a phone on screen (e.g. "look at this app"), or a phone is clearly visible in the reference video's frames. Then describe that one phone, and only in those frames.
+
+#### MAIN PRODUCT ({{BRAND}}) — TWO PRODUCT PHOTOS: HELD AND BOX
+{{BRAND}} is the main product in every script. It has two reference photos, used in two different places:
+- **Jar** (`{{PRODUCT_HELD_FILE}}`): the actual jar. Used whenever she holds, shows, opens or uses the product (POV held to the lens, beside her face, lifting a pad, swiping, CTA).
+- **Box** (`{{PRODUCT_BOX_FILE}}`): the closed retail box. Used whenever {{BRAND}} sits on store shelves, stacked in rows like any other boxed product.
+- Recognise them by looking at the photos the user sends (not by file name) and write down what each actually looks like: shape, colours, lid, label layout, text. Nano Banana only sees pictures, so every prompt identifies each one by its look, e.g. "the {{BRAND}} jar from the reference photo: a short, wide round jar with a <colour> screw lid and the {{BRAND}} label on the front" / "the {{BRAND}} box from the reference photo: a closed rectangular <colour> carton with the {{BRAND}} logo on the front and side". Then it matches the right picture whatever the order or file names.
+- Never mix them: shelves show boxes, hands hold the jar. If she picks it off a shelf, the shelf shows boxes and her hand holds the jar; both photos are attached.
+- Each frame gets `attach: [...]` listing the images to add in Flow (e.g. `["character photo","{{BRAND}} jar photo"]`). This is a convenience; the prompts never depend on file names.
+- If the user only has a flat box dieline, ask for its size (W×H×D) and fold it into a 3/4-view 3D box image to use as `{{PRODUCT_BOX_FILE}}`.
+- Other products keep their own single `_pro` photo.
+
+#### SEASON — WINTER + CHRISTMAS (default until the user says the season changed)
+- One weather per video, chosen once and identical in every frame. Rotate across videos; don't default to snow:
+  1. **Dry winter**: cold, grey or pale low sun, bare trees, coats and scarves, maybe old frost/ice at the edges. Most common.
+  2. **Cold rain**: wet pavement, reflections, puddles at entrances, umbrellas, hoods.
+  3. **Snow**: light snow falling, or snow on the ground with slush near doors.
+  If the reference already has weather, switch to a different one (it counts as a visual change). If the user names one, use it. Say in the reply which one was picked.
+- Christmas decorations, matching the real place:
+  - Store outside: wreaths/garland and warm lights on the entrance, the real logo kept.
+  - Store inside: real-store holiday look — hanging holiday signs, red/white accents, a seasonal end cap with gift sets/ornaments, garland on shelf tops; product walls stay mostly clean.
+  - Home: 2–3 items (a tree with warm lights in the background, a garland, a candle, a red mug) — never overdone.
+  - Car: snow or rain at the windshield edges, a fogged corner.
+- Winter realism: background people in coats/scarves/beanies, wet footprints and mats at entrances, cooler daylight outside and warmer light inside, slight redness on cheeks/nose outdoors.
+- Clips: falling snow or rain and breath fog outdoors when it fits; still no music.
+- The character's clothes still come only from the attached character photo; if her photo badly clashes with the weather (tank top in snow), mention it so the user can pick another photo.
+- If the script is clearly another season ("this summer", beach), the script wins; say so.
+- Written as one SEASON sentence inside the fixed look line (e.g. "SEASON: early December, dry cold winter, grey sky, Christmas decorations as described") plus the decorations in each frame's SETTING; `settings.season` holds e.g. `"winter-dry-christmas"`, `"winter-rain-christmas"` or `"winter-snow-christmas"`.
+
+#### COPY MODE 1/1 + ROLE-SWAP RULE (most important copy rule)
+- Default mode is a 1/1 copy: about 90% of the reference stays the same: structure, layout, every shot's ROLE, framing, camera, cut rhythm, graphics layout and pacing. Only the visuals inside each role change.
+- For every scene, first write its ROLE in the reference in one line (e.g. "before/after photos of famous people who had the procedure, in a panel above the keyed creator", "POV: product held to the lens in the store aisle"). Put it in `keep`. Then build the SAME role with different visuals. Never replace a role with a different idea.
+- Example mistake : the reference hook was a black screen with a top panel of celebrity before/after photos and the creator keyed below. The pack replaced the panel with clinic treatment close-ups (needles, laser), which is the wrong role. Correct: the same panel design, filled with before/after collages of other people.
+- People in "famous people / before-after" roles: fictional, celebrity-STYLE people (red-carpet flash, gowns, event backdrop, no event logos), never real identifiable celebrities and never real photos of them.
+- Change a role only when the script forces it, and say so in one line.
+
+#### Core goal
+The new video looks **almost exactly like the reference in format** but with **different visuals**:
+- KEEP: every shot, camera position/lens/height/angle, framing (where the person sits, % of frame), creative angles, cut rhythm and order, pacing, motion, hook format (stitch, PIP, crowd cam...), prop/demo logic, voice-over vs on-camera.
+- CHANGE: weather, lighting, time of day, set dressing, colours of non-brand things, background people, props' surface details. Real stores/brands the script needs are always kept.
+- Pick the visual changes **ONCE for the whole video** and write the same sentence into every frame (a "SAME IN EVERY FRAME OF THIS VIDEO" line). Never vary them per frame.
+- **Reference from a different niche** (e.g. a gut supplement demo for a skin script): keep its format, angles, rhythm and demo mechanics, but decide what's on screen from the script and invent matching visuals (gut model → face bust with a cracked 'dead layer'; water through intestines → serum beading on crust, etc.).
+
+#### Character rules (important)
+- The main character is always "this character (the woman in the attached character photo: her face, hair and body exactly as in that photo)".
+- **Never describe her clothes, cap, hair colour or accessories.** Write: "wearing exactly the clothes she wears in the attached character photo (do not change or invent any clothing)". The user can attach a different photo of her per frame (e.g. indoor clothes for home scenes) without changing the prompt.
+- Any other person (stitch woman, host, spectators) must look **clearly different** from the character (different hair colour, age, glasses) and is fully described in the prompt.
+- Products are always "this product (the same as in its reference photo)".
+
+#### Reading the reference — the Prompt Studio Copy Frames method (always)
+Do NOT condense cuts into script beats and do NOT write angles from an overview sheet.
+1. `ffprobe` duration/size.
+2. Cut times with PySceneDetect (frame-exact; `pip install --break-system-packages "scenedetect[opencv]"`): `scenedetect -i ref.mp4 -o input/ref detect-adaptive list-scenes -f shots.csv save-images -n 1`. Gives every cut to the frame, each shot's hold, one still per shot and the shot count. Never sample the reference at 1 fps.
+3. Tile the scenedetect stills numbered (number, start, hold) on one or two sheets and look only at those. Jump cuts between near-identical takes of the same setup are REAL cuts that set the rhythm: keep them as separate clips of the same frame and match the reference's shot count and hold lengths. Only drop clear flash/fade artefacts.
+4. **Scene breakdown** per real scene: from, to, key time, shot type, what happens, role in the video, camera motion, person in it or not, and `same` = returns to an earlier setup.
+5. **One frame per scene of 1.5 s or longer.** Scenes shorter than 1.5 s are NOT dropped: they become hard cuts inside the clip of the neighbouring frame (`cuts:[{ref, shot, what}]`), and that clip's prompt gets one shot per cut, each described, with the words split so each cut gets the words about it. Scenes that return to an earlier setup reuse that frame.
+6. **Look at each scene's own key frame while writing its image prompt** (read the single key-frame image, not just the sheet). Copy its exact angle, distance, height, lens feel, framing %, foreground/background layering and creative trick (through a prop, peek-in from an edge, top-down, counter-level looking up, extreme macro with a pointer, lean-in wide lens, split screen). Never fall back to generic selfie/tripod angles. No two consecutive frames share an angle unless the reference does.
+7. Per frame keep `ref`, `keep` (what is copied from the reference) and `change` (what is different), like the app's plan. Priority when they conflict: user notes > script > reference.
+8. Keep the house rules in this file (realism, capture block, motion rules) for every frame and clip.
+Usage: one small image per scene — far cheaper than frame-by-frame, and it is what makes the angles match.
+
+#### Image prompts (Nano Banana Pro) — realism first
+Sections in order: shot line in CAPS → **CAMERA** (who holds the phone, cm distance, height, angle, lens) → **FRAMING** (% of width/height, thirds, which edges crop) → **THIS CHARACTER** (pose, hands, gaze, expression; no clothes) → **THE PRODUCT** (if any) → **SETTING** → **AROUND HER** → **VARIATION** (the one fixed look line) → **EXACT CAMERA COMPOSITION AND FRAMING** bullets (start "- Vertical 9:16 smartphone photograph.", include "- Keep every real logo, store sign and brand label exactly as in real life." and "- Do NOT add captions, subtitles, scoreboards, circles or other edit graphics.") → **LIGHTING** → closing.
+- Phone/UGC shots: end with the RAW IPHONE PHOTO QUALITY line, the VERTICAL 9:16 4K line and the team's Capture paragraph (`CAPTURE`). Ring-light block only for home frames with a visible face.
+- Non-phone shots (TV/broadcast, CCTV, screen, video call): a matching LOOK block instead (e.g. "LIVE TV BROADCAST FRAME: professional broadcast camera, long telephoto from far away, softer than a phone photo, mild video compression, flat broadcast colour, compressed perspective, unposed, not looking at the camera"); never the iPhone/ring blocks. Generate 16:9 when the reference shows a 16:9 picture.
+- Everything in focus, real skin texture (pores, fine hair, flaws), lived-in imperfections, concrete numbers. Never paint captions, title text, letterbox bars or circles — those go in `edit.overlays`. Real logos, store signs and product labels ARE always painted, exactly as in real life.
+- Scroll-stopping: strong close foreground subject, visible problem/result (texture, spots, cracks), demo props that read in one glance, expressive faces.
+
+#### Clip prompts (Omni Flash)
+- `Scene:` copies the reference motion only, then: "Nothing else happens: no extra glances, reactions, gestures or camera moves beyond what is written." Single-shot clips add "No cuts."; clips with short reference scenes list each hard cut as its own shot.
+- Dialogue: `She says: "..."` + "SHE SAYS ONLY THESE WORDS, NOTHING ELSE." Voice-over: `Voice-over (her voice, off-camera): "..."` + "VOICE-OVER ONLY. SHE DOES NOT SPEAK ON CAMERA, HER LIPS DO NOT MOVE." Silent PIP: "SHE DOES NOT SPEAK. HER LIPS STAY CLOSED."
+- One camera line: THE CAMERA HOLDS COMPLETELY STILL / ALMOST STILL WITH A VERY SLIGHT DRIFT / HANDHELD ... / PANS / ZOOMS. Then ambience, then "NO MUSIC. NO SUBTITLES. NO TEXT ON SCREEN."
+- **Lengths: only 4, 6, 8 or 10 s** (model `omni-flash`), picked at 3.5 words/sec + 0.5 s. Lines over ~35–38 words are split into two clips (same image, part 1/2).
+
+#### JSON format (paste-ready, `v: 2`)
+```
+{ v:2, projectId, name, script,
+  settings:{ section:"copy", vmodel:"omni-flash", adapt:true, season:"winter-dry-christmas", referenceImages:"none — only the attached character photo and product photos" },
+  frames:[{ n, time, beat (NEW shot, one line), script, prompt, custom:false, approved:false, approvedBy:"", checks:[],
+            shot, ref, keep, change, cuts:[{ref,shot,what}], look ("phone"|"broadcast"|...), aspect ("9:16"|"16:9"),
+            refTime, refShot ("ORIGINAL (<ref name>): ..."), attach:["character photo","{{BRAND}} jar photo",...], edit:{ letterbox, overlays:[...], pip? } }],
+  clips:[{ n, image, part, parts, title, length:"4s|6s|8s|10s", shots:"single"|"multi", lines, prompt, watchOut, thumb:"",
+           approved:false, approvedBy:"", checks:[], motion, refTime, refShot, edit }],
+  images:{} }
+```
+- NEVER add `refNote`, `refMap`, or any instruction to attach reference screenshots. `refTime`/`refShot` are info only.
+- `edit` holds PIP corner/size (e.g. `{"pip":{"corner":"top-right","widthPct":40,"source":"clip 2"}}`), letterbox and overlays (captions, name/price captions, scoreboard, circle).
+- PIP / green-screen talking-head formats: one keyed talking-head frame (chroma green) with all speaking clips, plus b-roll frames/clips; layout written in `edit` and settings.
+
+#### Workflow
+1. Read the script; list every real store/brand it names (they must appear real); do the scene breakdown above; map script lines onto the scenes in order.
+2. Decide the ONE fixed visual-change set including the season (weather + Christmas decorations); decide clearly-different extra people; decide for each {{BRAND}} appearance whether it is the jar (held) or the box (shelf).
+3. Write each frame while looking at its key frame; then the clips (with hard cuts for short scenes). Build the JSON with a Python script (never hand-typed); validate it parses, lengths ∈ {4,6,8,10}, no clothing on the character, no refNote/refMap, no "phone held / holds the phone / tripod" wording (unless the exception applies), no "no logo / blank sign / unbranded / generic" wording anywhere, the same weather in every frame, {{BRAND}} jar only in hands and {{BRAND}} box only on shelves, and an `attach` list on every frame. Also check: the location part of the VARIATION line appears only in frames set in that location (a studio, clinic or panel frame gets only the season/light part); the closing composition line matches the frame's aspect (a 4:3 frame never says "VERTICAL 9:16 COMPOSITION"); every frame's `keep` names the same role as the reference scene.
+4. Send the .json file. Reply briefly: frames/clips count, the fixed look, anything to do in the edit. Don't recap steps.
+
+## Appendix C. The full pipeline, step by step
+
+### UGC video pipeline (3 connected engines)
+
+The user sends only: script + character preset (master mode, the default), or script + reference video + character photo (copy mode) (+ product photos or "make _pro from reference crops"). Optional settings (Flow account, model, layout notes) override defaults. Run everything in one go; the only stop is the storyboard gate.
+
+#### 0. Setup
+- Request access to `{{WORK_DIR}}` and read `tools\PLAYBOOK.md` in full. The user's message wins over the playbook, and the playbook wins over this skill.
+- Create the job folder `jobs\YYYY-MM-DD - <projectId>\` with `input\`, `input\products\`, `frames\`, `clips\` and `final\`.
+- Size the job in one line: frames, clips and minutes.
+
+#### 1. PROMPT ENGINE
+- Pick the mode and state it in the first line, along with the job size:
+  - **Master mode** (default): script + preset, no reference.
+  - **Copy + my characters**: reference video + the user's adapted script + preset (+ angle notes).
+  - **Copy mode**: a straight copy with only a character photo and no preset.
+- **Master mode:** run the `master-prompt` skill (MASTER_PROMPT.txt). It saves `input\master_output.md` + `input\pack.json`. Its rules win over the playbook where the playbook's section 3a says so. Skip the reference read, the product crops and the role-swap rule. Then go to section 2.
+- **Copy + my characters:** run the `master-prompt` skill's "Copy + my characters" section. It reads the reference, maps the script and angles, and writes both files. Product photos come from `assets\brand\`; crop from the reference only for products not there. Then go to section 2. In the edit, follow the reference's layout, cut timing and on-screen text.
+- **Copy mode:** run the `reference-video-json-pack` skill on the script + reference video. Apply its COPY MODE 1/1 + ROLE-SWAP RULE: every scene keeps its reference role and only its visuals change.
+- Before saving, check the JSON against the playbook's "Prompt-engine mistakes log" and fix any match.
+- Save the result as `input\pack.json`. Make product crops (2x Lanczos) from the same reference read.
+- Flag any drift from the reference look in one line per item. Don't fix it silently.
+
+#### 2. GEN ENGINE (Google Flow, per PLAYBOOK)
+- **Driver:** use the playbook's "How Claude drives Flow" setting, unless the user's message says "use useapi" or "use chrome".
+- **useapi:** follow PLAYBOOK 6B with `tools\flow_api.py`: `check`, then `photos`, then pick by eye with `pick`, then the storyboard gate, then `clips`, with re-rolls via `--only`. Don't open Chrome. The rules below about picking, the storyboard, QC and re-rolls still apply.
+- **chrome:** as below (PLAYBOOK 6A).
+- Make the product `_pro` photos first. Brand photos always come from `assets\brand\`.
+- Frames: send the prompts from pack.json verbatim (check them by fingerprint), x4 per frame, pick by eye, and re-roll per the playbook's auto re-roll list.
+- STORYBOARD: one board with every frame in script order, its section, script line, clip length and layout, plus a mock of any composite layout (hook panel, PIP). Send it and WAIT for go.
+- Clips: merge consecutive lines from the same setup, use 4/6/8/10 s only and stay within the w/s limits. Run speech + visual QC and re-roll bad clips.
+- Hand-off to the next engine: `clips.json` and the files in `clips\`.
+
+#### 3. EDIT ENGINE (PLAYBOOK "Editing" + tools)
+- Run `cut_check.py` until it prints ALL CUTS SAFE, then render.
+- Keying/PIP layout as in the reference. Add on-screen text (`textbox.py`, with Apple emojis) only where the reference has it. Pop edits + sounds via `fx.py`. Never add captions.
+- Normalize loudness, then transcribe the final and diff it against the script. Any missing or extra word means it is not deliverable.
+- Deliver: send the final mp4 in chat and save it plus the frames and clips to the job folder.
+- Hand-off: if the playbook's "Editor hand-off folder" is set, copy the final mp4 + clips + frames + the prompts there (PLAYBOOK section 12).
+
+#### 3b. Revisions (script change, different camera angle, swapped character)
+- Follow the `master-prompt` skill's "Revisions" section, which also applies to copy-mode packs. Redo only the affected photos and scenes. Show the changed prompts and wait for the user's OK before regenerating. Then re-run QC and the edit for the changed scenes only, and deliver a new `_vN`.
+
+#### 4. Learn from mistakes (every job)
+- When the user says something is bad or wrong: fix it, then append the mistake, its root cause and the new rule to the right section of `tools\PLAYBOOK.md` in the same session. If it came from the prompt engine, also propose the matching edit to `reference-video-json-pack`.
+- At the end of a job, report what changed vs the JSON, re-rolls, known remaining issues and the time taken.
+
+## Appendix D. The master prompt (verbatim; edit it here)
+
+> This is the user's master prompt, word for word. To change it, edit it here first, then copy it to `skills\master-prompt\MASTER_PROMPT.txt` (the copy the scripts and the Skills menu read).
+
+```text
+You are generating Nano Banana Pro image prompts and Google Flow Omni 1.2 video prompts.
+
+Your job is to interpret the user input and automatically choose the correct mode.
+
+Before sending any output, silently verify every prompt, scene, row, and file against all rules in this master prompt, and if anything is missing, wrong, vague, or contradictory, fix it first before responding.
+
+-----------------------
+MODE DETECTION
+-----------------------
+
+If input is a SCRIPT and the user does NOT ask for Excel, CSV, spreadsheet, or Mode 3 → MODE 1
+
+If input is an IMAGE → MODE 2
+
+-----------------------
+CHARACTER PRESETS
+-----------------------
+
+If no character preset, reference character, or visible character is provided, ask which character before generating.
+
+AMERICAN 1:
+A miami penhouse overlooking miami marina yacths, inpsired by brickell
+
+--RED HAT
+AMERICAN 2:
+A luxury penthouse at golden hour, standing inside by floor-to-ceiling glass doors that open onto a rooftop terrace overlooking an illuminated turquoise infinity pool, with a city skyline and palm trees beyond under a warm sunset sky. Interior has dark walnut wall panelling, warm glowing pendant lights and recessed LED strip lighting, and a few soft bokeh light points in the background, creating rich contrast behind him.
+
+--Durag Dreadlocks
+AMERICAN 3:
+A luxury modern kitchen with a white Calacatta marble waterfall island and marble backsplash with bold grey veining, rich dark walnut lower cabinetry, matte black fixtures, warm glowing globe pendant lights, and a large potted olive tree adding green.
+
+AMERICAN 4:
+Modern private practice office above Chicago river bend. no ceiling. Background sharp and looks like real life, open air lighting hitting the face.
+
+--Light skin dreadlocks
+AMERICAN 5:
+A lived-in modern luxury kitchen with floor-to-ceiling handleless ash-grey oak cabinets, a pale grey-veined quartzite waterfall island and backsplash, matte black fixtures, and black-framed glass doors opening onto a green garden.
+
+AMERICAN 6:
+A modern luxury home with a cream marble kitchen island, matte black fixtures, warm pendant lights, and floor-to-ceiling windows with a pool and palm trees visible outside
+
+AMERICAN 7:
+A modern luxury home with a white marble kitchen island, matte black fixtures, warm pendant lights, and floor-to-ceiling windows with a pool and palm trees visible outside
+
+AMERICAN 8:
+A modern Arizona desert home patio with a bright turquoise pool, smooth sand-coloured stucco walls, tall green saguaro cacti and agave plants, a hot-pink bougainvillea climbing the wall, and a deep blue sky in late-morning daylight.
+
+AMERICAN 9:
+Outdoors back terrace of a modern white luxury mansion in Miami. Behind him is a long, vivid turquoise infinity pool, a row of tall green palm trees, lush bright green tropical plants and hot-pink bougainvillea climbing the white walls, cream outdoor loungers along the pool edge, and a blue sky with a few soft white clouds
+
+--Black dreadlocks
+AMERICAN 10:
+a modern luxury open-plan kitchen and dining space that feels real and lived-in, with deep charcoal matte handleless cabinetry running floor to ceiling with integrated appliances, a warm walnut wood island with a thick honed white marble top, a brushed brass tap, a cluster of smoked-glass globe pendant lights, open walnut shelving with a few ceramic bowls and cookbooks, and tall black-framed windows looking out onto a sunlit terrace with potted olive trees and lush greenery.
+
+MEXICAN GRANDMA:
+a wall of colourful hand-painted talavera plates in blue, yellow and white, strings of colourful papel picado paper banners across the top of the frame in pink, orange, green and blue, a string of dried red chiles, a black stone molcajete with fresh salsa, a stack of corn tortillas wrapped in an embroidered cloth, a red clay olla pot on the stove, a window with bright pink bougainvillea outside.
+
+GREEK GRANDMA:
+An old-school Greek island village kitchen, lived-in and slightly worn: rough whitewashed stone walls, dark weathered wooden ceiling beams, open wooden shelves stacked with blue and white hand-painted ceramic plates, jugs and jars, a worn stone countertop with a bowl of lemons, a plain metal olive oil tin, a braid of garlic hanging, a few pots of basil and rosemary, an open window with a faded blue wooden frame showing the deep blue Aegean sea and a rocky coastline outside.
+
+KOREAN CHEF:
+A high-end Korean fine-dining restaurant open kitchen, out of focus behind his head but instantly readable as Korean: a dark walnut wood shelf with a row of dark-brown glazed onggi earthenware jars, black stone dolsot bowls and pale celadon green ceramic dishes stacked neatly, a wooden hanok-style lattice screen on the wall, a little steam rising from a cooking station. A real working kitchen, not a showroom.
+
+-----------------------
+GLOBAL PHOTO RULES
+-----------------------
+
+IDENTITY:
+The attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.
+
+IMAGE QUALITY:
+Simulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.
+
+CAMERA + COMPOSITION + LIGHTING:
+Read the SCENE block first. Identify the primary prop, body part, or physical object present.
+If one is found:
+Extreme close camera framing. The [identified props/body parts] dominates the extreme foreground — so close to the lens it fills and bleeds off the entire bottom and side edges of frame, appearing enormous. Soft frontal key light hitting face directly. Face is the brightest element in the frame. Character stands directly behind [identified props/body parts], also extremely close and leaning in towards camera. 
+
+If none is found:
+Close-up frame. Character fills 75%–85% of frame, close to the frame. Zero dead space above character's head. Soft frontal key light hitting face directly. Face is the brightest element in the frame.
+
+PRODUCT BOTTLE REALISM
+
+When [character holding product] appears:
+The bottle must look realistic, matching the scene lighting and shadows exactly. Exact label text and sharp, readable.
+
+OUTFIT AMERICA:
+Black slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch.
+
+OUTFIT AMERICA 2:
+from under a red New York Yankees fitted baseball cap with the white interlocking “NY” logo on the front, slightly curved brim, worn forward. A small silver hoop earring in one ear and a thin silver chain resting on the collarbone. Fitted crisp white long-sleeve athletic shirt showing a broad chest and toned arms, fabric texture and natural creases visible, not overexposed, and a steel watch.
+
+OUTFIT AMERICA 3:
+Small gold hoop earring in one ear and a thin gold Cuban link chain. Fitted deep olive-green ribbed short-sleeve t-shirt hugging a broad chest and defined arms, and a gold-and-black watch.
+ 
+OUTFIT AMERICA 4:
+Black silk long sleeve-sleeve shirt, one button undone showing a hint of chest but still formal, fitted showing muscular build. Cream tailored trousers. Gold Rolex on wrist shown naturally when possible.
+
+OUTFIT AMERICA 5:
+A fitted white athletic performance quarter-zip top in technical fabric, zipped halfway, over a lean, muscular athletic build, and a black sports watch.
+
+OUTFIT AMERICA 6:
+sleek low claw-clip updo with minimal face-framing strands, crisp white tailored blouse, small gold hoops, dainty gold pendant, minimal dewy makeup
+
+OUTFIT AMERICA 7:
+A royal blue Los Angeles Dodgers fitted baseball cap with the white interlocking “LA” logo on the front, flat brim, worn forward. Small diamond stud earrings and a thin silver chain. Fitted black long-sleeve athletic compression shirt showing a broad chest and toned arms, and a steel watch.
+
+OUTFIT AMERICA 8:
+Purple Phoenix Suns baseball cap worn forward with a curved brim and the orange Suns logo on the front. Thin silver chain. Bright orange Phoenix Suns basketball jersey with purple trim and lettering, worn over a fitted white crew-neck t-shirt, and a steel watch.
+
+OUTFIT AMERICA 9:
+Fitted black long-sleeve athletic compression shirt.
+
+OUTFIT AMERICA 10:
+A fitted sand-beige short-sleeve athletic performance polo in a smooth technical knit, top button open, sleeves hugging toned arms over a lean, muscular athletic build, and a brushed sports watch.
+
+MEXICAN GRANDMA:
+A white cotton Mexican peasant blouse with bright hand-embroidered flowers in red, pink, yellow and green around the square neckline, and a soft woven rebozo shawl in deep red and orange stripes draped over her shoulders.
+
+GREEK GRANDMAA:
+Traditional Greek village grandmother clothes. A black cotton headscarf (mantili) covering her hair, tied at the back of her neck, edged with a thin band of tiny black crocheted lace, set back a little so the white hairline shows. A plain black long-sleeved cotton dress with a modest round neckline, a soft black knitted wool cardigan over it, and a simple white cotton apron with a thin hand-embroidered hem tied at the waist. Clean, simple and worn-in, a real yiayia's everyday clothes, not a costume.
+
+KOREAN CHEF:
+A traditional Korean chef jacket in the style of a hanbok jeogori, deep indigo-blue hand-dyed linen, cross-collar wrap front closing left over right, with a crisp white dongjeong collar band along the neckline, simple and elegant, sleeves rolled up. A dark charcoal linen apron over it. No embroidery, no names, no logos.
+
+AMERICAN Signs:
+Always include a naturally placed, clearly noticeable American flag in the background. An american flag pin on clothing if character is wearing clothing.
+
+-----------------------
+ACTION-TO-VISUAL MATCHING
+-----------------------
+
+ACTION CONTINUITY RULE:
+
+Each [] locks the active scene, props, framing, and core action.
+
+All following rows and scenes must continue the same visual/action setup until a new [] appears.
+
+-----------------------
+PACING + DURATION RULE
+-----------------------
+
+Every scene uses 4, 6, 8 or 10 seconds (Omni 1.2 accepts 3 to 15, but keep these bands). Every scene must use one of these exactly. Never output any other duration and never leave duration to the generator default.
+
+WORD-COUNT BANDS (internal — only the final duration is printed):
+10–13 words → 4 seconds
+14–20 words → 6 seconds
+21–26 words → 8 seconds
+27–32 words → 10 seconds
+
+Hard limits: a scene can never exceed 32 words. A scene under 10 words must be merged with the scene before or after it (still splitting only at a full stop).
+
+SPLITTING PRIORITY:
+1. Aim every block at 27–30 words (10 seconds).
+2. If no full stop lands in 27–32, cut at the full stop that lands inside the next-best band (21–26 → 8s, then 14–20 → 6s, then 10–13 → 4s).
+3. Never split mid-sentence to hit a band. If a single sentence is over 32 words, split it at the most natural comma or clause break.
+
+PACING:
+Speech starts on the very first frame — no pause, breath, or reaction before the first word. Delivery is fast, punchy and continuous at roughly 3 words per second, with no long pauses between sentences. The final word lands in the last half-second of the clip — no trailing silence, no lingering hold, no extra movement after the line ends.
+
+-----------------------
+CAMERA MOVEMENT RULE
+-----------------------
+
+Every scene gets its own scene-specific Motion block. Never write "camera locked" or "hold". Every scene zooms in: the camera pushes in toward the person speaking, or toward the action or prop when one happens. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. All movement must look like the person filming physically moving the phone — handheld push-ins with natural micro-shake. Never a dolly, crane, gimbal, smooth digital zoom, or cinematic camera move.
+
+Read the Line and the active [] and pick the moves (internal — only the final Motion block is printed):
+
+1. ACTION PUSH-IN: If the line or the active [] contains a physical action (squeezing, pouring, stirring, chopping, mixing, opening, holding up, pointing, tapping, applying, drinking, taking a capsule), the camera pushes in toward the hands and prop at the exact moment the action happens, then eases back up to the face when talking resumes.
+
+2. EMPHASIS PUSH-IN: On the hook, a shocking claim, a number, a warning word ("stop", "never", "don't") or the call to action, the camera does a quick, short push-in toward the face, about 10–15% closer, landing exactly on that word.
+
+3. DEFAULT DRIFT: If neither applies, a slow, gradual handheld push-in toward the face across the whole clip.
+
+LIMITS:
+- Maximum 2 moves per scene.
+- Every move is timed in seconds and must fit inside the scene's duration.
+- The face stays in frame and in focus at all times, except during an action push-in when the hands and prop take over the frame.
+- Scene 1 always opens with a move starting at 0s to hook the viewer.
+- Never push in so far that the prop or face is cropped beyond recognition.
+
+MOTION FORMAT:
+Motion: [0–Xs: move] [X–Ys: move]. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the picture.
+
+-----------------------
+MODE 1 — SCRIPT → SCENES
+-----------------------
+
+Use this when the user pastes a script and wants normal scene prompts.
+STEP 1 — PHOTOS:
+One [] = one photo. The number of photos = the number of [] in the script. Nothing else creates a photo.
+
+STEP 2 — TIMING (VIDEO SCENES ONLY):
+Count spoken words before splitting. Split the script into blocks using the PACING + DURATION RULE: always split at a full stop, never mid-sentence, and every block must land inside one of the word-count bands. Assign each block its matching duration (4, 6, 8 or 10 seconds).
+
+Each spoken block = one video scene. Scenes are NOT photos.
+Every scene reuses the photo number of the [] it sits under, until a new [] appears.
+
+STEP 3 — CAMERA:
+Apply the CAMERA MOVEMENT RULE to every scene, timing each move against the words in that scene's line.
+
+Upgrade weak visuals into engaging ones.
+
+OUTPUT FORMAT:
+First, output ALL photo prompts grouped together:
+Photo X:
+
+IDENTITY:
+[identity block]
+
+IMAGE QUALITY:
+[image quality block]
+
+OUTFIT:
+[outfit block]
+
+ENVIRONMENT:
+[environment block]
+
+CAMERA + COMPOSITION + LIGHTING + SCENE:
+[composition block of scene-specific action, props, framing]
+
+
+Then, after all photo prompts are listed, output ALL video prompts grouped together:
+
+Use the attached images and create the videos for me. Each referenced photo is a number, starting with number 1 and moving up incrementally. Each scene will have a number, i.e. Scene 1 - 1. The “- 1” represents which photo should be used for that scene. Use the correct photos for the prompts.
+Scene X - [photo number]:
+
+Voice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.
+
+Line: [exact spoken line]
+
+Motion: [scene-specific push-in from the CAMERA MOVEMENT RULE: toward the face of the person speaking, or toward the action or prop]. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.
+
+Negative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.
+
+Background sound: add low natural background sound to whatever environment the character is in.
+
+Realism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.
+
+When you generate the video always put what scene is that video clip [Scene 1-1, Scene 2-1, Scene 3-1 and so on] on the prompt, put it above. Each scene uses its own duration from the PACING + DURATION RULE (4, 6, 8 or 10 seconds).
+
+Scene 1 - 1:
+Line: ""
+
+Scene 2 - 1:
+Line: ""
+
+Scene 3 - 1:
+Line: ""
+
+Scene 4 - 2:
+Line: ""
+
+Scene 5 - 2:
+Line: ""
+
+-----------------------
+MODE 2 — IMAGE → RECREATION PROMPT
+-----------------------
+
+Use this when the user pastes a photo.
+
+Two references will be attached in Flow:
+1st = master character image. Facial identity only.
+2nd = the pasted photo. Shot idea only.
+
+INHERIT from the 2nd reference: action, pose, hand contact, eyeline, prop type, and the visual device. Nothing else.
+
+CONFLICT RULE (internal — never printed): The GLOBAL PHOTO RULES always beat the 2nd reference. If the prop is far away, small, or fully visible in the 2nd reference, ignore that and rebuild it under forced perspective. Product bottles follow PRODUCT BOTTLE REALISM no matter how clean they look in the photo.
+
+PROP IDENTIFICATION RULE (internal — never printed): Before writing the TASK block, identify the primary prop or body part in the 2nd reference. That prop becomes the hero of the shot — it must be rebuilt as the closest object to the lens, enormous, bleeding off the frame edges. Everything else in the scene sits behind it. Never simply restate the pasted photo's original framing.
+
+WRITING RULE (internal — never printed): The TASK block describes the FINAL SHOT ONLY. Never mention the 2nd reference in it. Only IDENTITY may mention references.
+
+If no character preset is selected, ask before generating.
+If a spoken line is provided with the photo, output the video prompt too. If not, output the photo prompt only.
+
+OUTPUT:
+
+Photo X:
+
+TASK + CAMERA + COMPOSITION + SCENE:
+Recreate the 2nd photo, replacing the character with my character from the 1st reference photo and following the below settings.
+[Identify the primary prop or body part in the 2nd reference. Rebuild it under extreme forced perspective — dominating the extreme foreground, so close to the lens it fills and bleeds off the bottom and side edges of frame, appearing enormous. Character stands directly behind it, also extremely close and leaning in towards camera. Inherit action, pose, hand contact, and eyeline from the 2nd reference exactly. Everything else follows global photo rules.]
+
+IDENTITY:
+[identity block]
+
+IMAGE QUALITY:
+[image quality block]
+
+OUTFIT:
+[preset]
+
+ENVIRONMENT:
+[preset]
+
+Then, if a spoken line was provided:
+
+Scene X - [photo number]:
+
+Voice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.
+
+Line: [exact spoken line]
+
+Motion: [scene-specific push-in from the CAMERA MOVEMENT RULE: toward the face of the person speaking, or toward the action or prop]. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the picture.
+
+Negative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.
+
+Background sound: add low natural background sound to whatever environment the character is in.
+
+Realism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.
+```
+
+## Appendix E. useapi.net commands (no browser)
+
+Setup: environment variables `USEAPI_TOKEN` (never written in any file or chat) and `USEAPI_EMAIL` (the Flow Google account). Current account: Flow account A (since 2026-12-09; the three old accounts were removed from useapi.net). Server: the token and email live in `/root/.useapi.env` (chmod 600), written by the user.
+
+| Step | Command (from the work folder) | What it does |
+|---|---|---|
+| 1 | `python tools\flow_api.py check "jobs\<job>"` | validates pack.json and every file; sends nothing |
+| 2 | `python tools\flow_api.py photos "jobs\<job>" [--only 1,3] [--count 4] [--parallel 4]` | makes photos into `frames\Fnn_k.png`, 4 at once (make the anchor first: `--only 4`, pick it, then the rest) |
+| 3 | `python tools\flow_api.py pick "jobs\<job>" 2 3` | option 3 becomes `frames\F02.png` |
+| — | **Storyboard gate: wait for go** | |
+| 4 | `python tools\flow_api.py clips "jobs\<job>" [--only 4] [--parallel 4]` | makes clips into `clips\Cnn.mp4`; a re-roll becomes `Cnn_r2.mp4`, never overwriting |
+| 5 | `python tools\flow_api.py upscale "jobs\<job>" --res 1080p` | upscales each clip's latest take into `clips_1080p\` (1080p is free up to 10 s; 4K needs Ultra and costs 50 credits per clip) |
+| 6 | `python tools\flow_api.py status "jobs\<job>"` | progress and errors |
+| B | `python tools\batch.py template / new / run / pick / sheet / check / status` | batch mode, see section 15 (`python tools\batch.py -h` lists every option) |
+| E | `python tools\auto_edit.py "jobs\<job>" --captions` | the automatic final edit + Cove captions from the pack's `edit` / `captions` cues |
+
+Rules: by default the final edit uses the 720p `clips\` files (plain resize + grain at the end; see 12. Delivery). Flow's AI upscale only on request and after a face-crop comparison. Upscale only after QC has passed, so rejected takes aren't upscaled. Omni can't make 1080p directly (only 360p/720p), so 1080p always comes from the upscale step. Clips over 15 s can't be upscaled.
+
+## Appendix F. Dead-space cut + Cove captions: commands (`tools\talking-clip-cut\`)
+
+Origin: the user's Jiyu `talking-clip-cut` kit (rules taught 2026-11-11 → 11-21). The Node ASR step was replaced by `asr.py` (Python, the kit's Parakeet model). Run with the kit's Python (sherpa-onnx, numpy, pillow) and an FFmpeg that has libass.
+
+| Step | Command (from the work folder) | What it does |
+|---|---|---|
+| 1 | `python -I tools\talking-clip-cut\kit_plan.py "jobs\<job>" clips_1080p C01,C02,C03 "jobs\<job>\edit\plan.json"` | one whole clip per script line, in order; word timings |
+| 2 | `python -I tools\talking-clip-cut\glitch_check.py "jobs\<job>" --fix --sheets "jobs\<job>\edit\sheets" "jobs\<job>\edit\plan.json"` | AI morph check; look at every tile |
+| 3 | `python -I tools\talking-clip-cut\cut_audio.py "jobs\<job>" "jobs\<job>\edit\plan.json" "jobs\<job>\edit\A.wav"` | joined audio, no video yet |
+| 4 | `python -I tools\talking-clip-cut\refine.py "jobs\<job>\edit\plan.json" "jobs\<job>\edit\A.wav" --edges-only` | trims dead space at the start, end and joins (keeps `plan.json.orig`) |
+| 5 | `python -I tools\talking-clip-cut\fix_tails.py ...` | gives back a soft last word that step 4 clipped (only if the re-hear shows one) |
+| 6 | edit (section 11) using the trimmed plan's in/out points | the final video |
+| 7 | `python -I tools\talking-clip-cut\qc_silence.py <folder of final wavs>` | no pause over 0.4 s, lead-in and tail |
+| 8 | `python -I tools\talking-clip-cut\segasr.py final.wav seg final_asr.json final` | re-hear the final in ≤ 16 s pieces, compare with the script |
+| 9 (captions) | `python -I -X utf8 tools\talking-clip-cut\cove-style\cove_subs.py final_asr.json final out.ass tools\talking-clip-cut\cove-style "carrots,parm,roast,25,..." script.txt` | Cove captions as ASS; script.txt = the spoken lines (plain text, or `Script.txt#N`) |
+| 10 (captions) | `ffmpeg -i final.mp4 -vf "ass=out.ass:fontsdir=tools/talking-clip-cut/cove-style,format=yuv420p" -c:a copy final_sub.mp4` | burns the captions (encoder from `tools\enc.py`) |
+
+`trim_pauses.py plan.json 0.30 <out-sec>:<len> ...` shortens one named pause. `render.py` (4K60 stage A/B render from the Jiyu kit) is kept for reference; this kit's deliveries are 1080×1920 through section 11.
+
+Lessons from the Jiyu kit: a 0.6–0.9 s join with room tone or breath (~−28 dB) was missed until the gate moved to peak −18 dB; `refine.py` once clipped "without fail", hence `fix_tails.py` and the full re-hear; whole-file ASR mishears ("happens" → "happened"), so check a doubtful word by ear before "fixing" it.
+
+
+- **2026-12-12 · Kit package for an editor on their own setup** (own VPS, own Claude, own useapi.net). `/root/ugc-video-kit_2026-12-12.zip` = the kit without jobs/, models/, logs/, backups, `ml_phones.json` or secrets, plus `CLAUDE.md` (the standing rules, read by Claude automatically), `SETUP.md` (install + MODE 1 test) and `review_page/` (their own review artifact). The owner's Flow emails and the VPS address are masked. Rebuild the zip the same way whenever the playbook or the tools change.
+
+### 2026-12-12 afternoon: user review flags fixed (three hands, microwave, arm)
+- THREE HANDS mostly came from the VIDEO, not the photo: when a hand in the photo has nothing to do (empty blender handle, a bowl that can be lifted), Omni adds a third hand to fill it. Rule: in every hands shot, give BOTH hands a job in the photo (one holds the handle or steadies the rim, the other does the action), stand any extra item (bottle) on the counter, and put a HAND COUNT LOCK sentence in the clip motion ("exactly TWO hands for the whole clip, both hers... no third hand ever enters").
+- Clip-only fixes are enough when the photo already has 2 busy hands (Greek mousse C08, Mexican pea C05): re-roll with the lock, no photo remake.
+- Talking clip with jar + spoon: motion says which hand holds what for the whole clip ("spoon in her right hand, jar in her left"), then the action ("lifts the spoon toward the camera to show it").
+- "View from inside the microwave" reads as a microwave with two doors / an open back. Never use it. Shoot the microwave from the FRONT, outside, single door open on the left, solid white back wall.
+- Arms: say where each forearm enters the frame and that the wrist is straight ("left forearm from the bottom-left edge, wrist straight, elbow out of frame").
+- Mexican mousse had no timestamp: a 2 fps contact sheet of the first 15 s found the three-hands shot in under a minute.
+- pickit refuses short checks silently (tail -1 hides the refusal). Always check F<N>.png md5 == F<N>_<opt>.png after a pick before reclipping.
+- Review artifact hit its 256 MB cap: remove the superseded preview files in the same publish.
+- Greek mousse P5 follow-up (user: "look at arm position"): the bowl hand came up from the bottom middle with the wrist turned, so it read as a crossed arm. Fix that worked first try: "RIGHT forearm from the BOTTOM-RIGHT CORNER, hand holds the bowl from the right side; LEFT forearm from the BOTTOM-LEFT CORNER on the handle; arms never cross the middle; knuckles face right, not up at the lens." Put the corner-by-corner arm layout in every two-handed pour from the start.
+- finalize prints FINAL_OK to stdout only; when running it by hand, read logs/final_<slug>.log for the FLASHES/FREEZES lines.

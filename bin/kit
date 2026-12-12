@@ -1,0 +1,67 @@
+#!/bin/bash
+# kit: the one command for the UGC video kit.
+#   kit update            get the newest rules and scripts from GitHub (run at the start of every chat)
+#   kit doctor            check this server: settings, Flow accounts, python, ffmpeg, speech models, GitHub
+#   kit batch <name>      set the current batch (job folders are jobs/<batch> - <slug>), e.g. kit batch 2026-12-14
+#   kit account <slug> A|B  pin a job to Flow account A or B
+#   kit status            clip status of every job in the batch
+#   kit watchdog          one status pass (running, stalled, errors)
+#   kit suggest "<text>"  send a proposed rule or fix to the kit owner (GitHub issue); never edit the shared playbook
+#   kit save "<message>"  OWNER ONLY: commit and push playbook/script changes so every editor gets them
+#   kit version           show which version of the rules this server runs
+KIT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; cd "$KIT"
+[ -f "${KIT_CONFIG:-/root/ugc-kit.env}" ] && { set -a; . "${KIT_CONFIG:-/root/ugc-kit.env}"; set +a; }
+cmd="$1"; shift || true
+case "$cmd" in
+update)
+  ch=$(git status --porcelain --untracked-files=no)
+  if [ -n "$ch" ] && [ "${KIT_ROLE:-editor}" != owner ]; then echo "LOCAL_EDITS on shared files (not allowed on an editor server):"; echo "$ch" | sed "s/^/  /"
+    echo "Send the change with kit suggest, then undo it: git -C $KIT checkout -- <file>. Update stopped."; exit 1; fi
+  [ -n "$ch" ] && echo "note (owner): unsaved changes, run kit save: $(echo $ch)"
+  old=$(git rev-parse --short HEAD)
+  git pull --ff-only -q || { echo "UPDATE_FAILED: local edits in the kit block the update (see git status). Shared files must not be edited on an editor server; send changes with kit suggest."; exit 1; }
+  new=$(git rev-parse --short HEAD)
+  if [ "$old" = "$new" ]; then echo "KIT_UP_TO_DATE $new ($(git log -1 --format=%cd --date=format:'%Y-%m-%d %H:%M'))"
+  else echo "KIT_UPDATED $old -> $new. Changes:"; git log --format='  - %s' "$old..$new"
+       git diff --quiet "$old" "$new" -- requirements.txt || "${KIT_PYTHON:-/opt/ugc-venv/bin/python}" -m pip install -q -r requirements.txt
+       echo "Re-read tools/PLAYBOOK.md before continuing."; fi ;;
+version) git log -1 --format='%h %cd  %s' --date=format:'%Y-%m-%d %H:%M' ;;
+batch) [ -n "$1" ] || { echo "current batch: $(cat .batch 2>/dev/null || echo none)"; exit 0; }; echo "$1" > .batch; echo "batch = $1" ;;
+account) . bin/kitenv; f="$(jobdir "$1")/input/account"; [ -d "$(dirname "$f")" ] || { echo "no job $1"; exit 1; }; echo "${2^^}" > "$f"; echo "$1 -> account ${2^^}" ;;
+status) exec bin/clipstatus ;;
+watchdog) exec bash tools/watchdog.sh ;;
+suggest)
+  [ -n "$1" ] || { echo 'usage: kit suggest "<proposed rule or fix, with why>"'; exit 1; }
+  repo=$(git remote get-url origin | sed -E 's#(https://github.com/|git@github.com:)##; s#\.git$##')
+  who="${KIT_EDITOR_NAME:-$(hostname)}"
+  gh issue create -R "$repo" -t "Suggestion from $who: ${1:0:70}" -b "$1
+
+Kit version: $(git log -1 --format='%h %cd' --date=short)
+From: $who" --label suggestion 2>/dev/null || gh issue create -R "$repo" -t "Suggestion from $who: ${1:0:70}" -b "$1
+
+Kit version: $(git log -1 --format='%h %cd' --date=short)
+From: $who" ;;
+save)
+  [ -n "$1" ] || { echo 'usage: kit save "<what changed>"'; exit 1; }
+  [ "${KIT_ROLE:-editor}" = owner ] || { echo "kit save is owner-only (KIT_ROLE=owner in the settings file). Editors: use kit suggest."; exit 1; }
+  git add -A && git commit -q -m "$1" && git push -q && echo "SAVED $(git rev-parse --short HEAD): $1" ;;
+doctor)
+  ok=1; p(){ printf '%-34s %s\n' "$1" "$2"; }
+  CFG="${KIT_CONFIG:-/root/ugc-kit.env}"
+  if [ -f "$CFG" ]; then set -a; . "$CFG"; set +a; p "settings $CFG" OK; else p "settings $CFG" "MISSING (cp config/ugc-kit.env.example $CFG)"; ok=0; fi
+  [ -n "$USEAPI_TOKEN" ] && p "useapi token" "set" || { p "useapi token" MISSING; ok=0; }
+  for a in A B; do v="FLOW_ACCOUNT_$a"; [ -n "${!v}" ] && p "Flow account $a" "${!v}" || { p "Flow account $a" "MISSING"; [ $a = A ] && ok=0; }; done
+  PY="${KIT_PYTHON:-/opt/ugc-venv/bin/python}"
+  "$PY" -c "import PIL, numpy, cv2, sherpa_onnx, scenedetect" 2>/dev/null && p python OK || { p python "MISSING libs (bash install.sh)"; ok=0; }
+  command -v ffmpeg >/dev/null && p ffmpeg OK || { p ffmpeg MISSING; ok=0; }
+  [ -n "$(ls models 2>/dev/null)" ] && p "speech models" OK || { p "speech models" "MISSING ($PY tools/setup_models.py)"; ok=0; }
+  gh auth status >/dev/null 2>&1 && p "GitHub (updates, suggest)" OK || p "GitHub (updates, suggest)" "not signed in: gh auth login"
+  if [ -n "$USEAPI_TOKEN" ]; then
+    r=$(curl -s -m 20 -H "Authorization: Bearer $USEAPI_TOKEN" https://api.useapi.net/v1/google-flow/accounts)
+    for a in A B; do v="FLOW_ACCOUNT_$a"; [ -z "${!v}" ] && continue
+      echo "$r" | grep -q "${!v}" && p "useapi has account $a" OK || { p "useapi has account $a" "NOT FOUND on useapi.net"; ok=0; }; done
+  fi
+  p "kit version" "$(git log -1 --format='%h %cd' --date=short)"
+  [ $ok = 1 ] && echo DOCTOR_OK || echo DOCTOR_PROBLEMS ;;
+*) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac

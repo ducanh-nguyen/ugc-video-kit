@@ -1,0 +1,11 @@
+#!/bin/bash
+# reclip <slug> <photo N,N>: re-make every clip made from those photos (after a re-pick), in the background.
+# Log: logs/reclip_<batch>_<slug>.log, ends with RECLIP_DONE.
+. "$(dirname "$0")/kitenv"; j="$(jobdir "$1")"; export USEAPI_EMAIL="$(acct_email "$(job_acct "$1")")"
+c=$(python3 -c "
+import json,sys; p=json.load(open(sys.argv[1]+'/input/pack.json')); ph={int(x) for x in sys.argv[2].split(',')}
+print(','.join(str(c['n']) for c in p['clips'] if c.get('take')!='cta' and int(c['image']) in ph))" "$j" "$2")
+[ -z "$c" ] && { echo "no clips for photos $2"; exit 0; }
+L="logs/reclip_${BATCH}_$1.log"
+nohup sh -c "'$KIT/bin/idle_wait' '$1'; '$PY' tools/flow_api.py clips '$j' --only $c --parallel 2 > '$L' 2>&1; echo RECLIP_DONE >> '$L'" >/dev/null 2>&1 < /dev/null &
+echo "reclip $1 clips $c queued (log $L)"

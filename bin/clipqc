@@ -1,0 +1,33 @@
+#!/bin/bash
+# clipqc <slug>: speech QC (stt_qc) on every generated clip + visual sheets (6 frames per clip, 270x480) -> qc/cqc_*.jpg
+# Prints STT lines only for talking clips that are not OK.
+. "$(dirname "$0")/kitenv"; j="$(jobdir "$1")"; mkdir -p "$j/qc"
+"$PY" tools/stt_qc.py "$j/input/pack.json" "$j/clips" > "$j/qc/stt.txt" 2>/dev/null
+"$PY" - "$j" <<'P'
+import sys, json, os, subprocess, glob
+from PIL import Image, ImageDraw
+j = sys.argv[1]; p = json.load(open(j + "/input/pack.json")); st = json.load(open(j + "/flow_api.json"))
+for g in glob.glob(j + "/qc/cqc_*.jpg"): os.remove(g)
+rows = []
+for c in p["clips"]:
+    if c.get("take") == "cta": continue
+    f = os.path.join(j, ((st.get("clips") or {}).get(str(c["n"])) or {}).get("file") or "x")
+    if not os.path.exists(f): continue
+    d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout or 4)
+    fr = []
+    for k in range(6):
+        t = d * (k + 0.5) / 6
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", f, "-frames:v", "1", "-vf", "scale=270:480", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        if len(raw) == 270 * 480 * 3: fr.append((t, Image.frombytes("RGB", (270, 480), raw)))
+    rows.append((c["n"], os.path.basename(f), fr))
+for s in range(0, len(rows), 3):
+    sh = Image.new("RGB", (270 * 6, 502 * 3), "white"); dr = ImageDraw.Draw(sh)
+    for i, (n, name, fr) in enumerate(rows[s:s + 3]):
+        for k, (t, im) in enumerate(fr):
+            sh.paste(im, (k * 270, i * 502 + 22)); dr.text((k * 270 + 4, i * 502 + 5), f"C{n:02d} {name} {t:.1f}s", fill="black")
+    sh.save(f"{j}/qc/cqc_{s // 3:02d}.jpg", quality=85)
+fk={f["n"]:f.get("kind") for f in p["frames"]}
+open(j+"/qc/talking_ids.txt","w").write("\n".join("C%02d" % c["n"] for c in p["clips"] if fk.get(int(c["image"]))=="talking" and c.get("take")!="cta"))
+print(len(rows), "clips,", (len(rows) + 2) // 3, "sheets in", j + "/qc/")
+P
+grep -E "^C[0-9]+" "$j/qc/stt.txt" | grep -v " OK " | grep -F -f "$j/qc/talking_ids.txt" | sed "s/^/STT /"

@@ -1,0 +1,3 @@
+#!/bin/bash
+# idle_wait <slug>: block until no flow_api run is working on that job (never two runs on one job)
+while pgrep -af "tools/flow_api.py" | grep -v idle_wait | grep -q -- "$1"; do sleep 15; done

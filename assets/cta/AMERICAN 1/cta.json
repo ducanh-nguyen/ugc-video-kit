@@ -1,0 +1,24 @@
+{
+ "preset": "AMERICAN 1",
+ "from": "jobs/2026-12-09 - bolognese-milk",
+ "clips": [
+  {
+   "line": "If you want more healthy recipes like this, my recipe cookbook has 99 recipes for you to try.",
+   "length": "6s",
+   "src": "jobs/2026-12-09 - bolognese-milk/clips/C08.mp4",
+   "hd": true
+  },
+  {
+   "line": "You can find it through the link on my profile page, or if you are watching from Facebook the link is down in the captions below.",
+   "length": "8s",
+   "src": "jobs/2026-12-09 - bolognese-milk/clips/C09_r2.mp4",
+   "hd": true
+  },
+  {
+   "line": "Comment yes for more recipes like this, and follow me so you don’t miss the next one.",
+   "length": "6s",
+   "src": "jobs/2026-12-09 - bolognese-milk/clips/C10.mp4",
+   "hd": true
+  }
+ ]
+}

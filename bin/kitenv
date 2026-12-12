@@ -1,0 +1,14 @@
+# kitenv: sourced by every kit helper. Loads this server's settings file and sets shared paths.
+KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CFG="${KIT_CONFIG:-/root/ugc-kit.env}"
+[ -f "$CFG" ] || { echo "Missing settings file $CFG (copy $KIT/config/ugc-kit.env.example and fill it in)" >&2; exit 1; }
+set -a; . "$CFG"; set +a
+PY="${KIT_PYTHON:-/opt/ugc-venv/bin/python}"
+REVIEW="${KIT_REVIEW_DIR:-/root/review}"
+BATCH="${KIT_BATCH:-$(cat "$KIT/.batch" 2>/dev/null)}"
+export USEAPI_TOKEN KIT PY REVIEW BATCH
+cd "$KIT"
+needbatch() { [ -n "$BATCH" ] || { echo "No batch set: run  kit batch <YYYY-MM-DD>" >&2; exit 1; }; }
+jobdir() { needbatch; echo "jobs/$BATCH - $1"; }
+acct_email() { case "$1" in B|b) echo "$FLOW_ACCOUNT_B";; *) echo "$FLOW_ACCOUNT_A";; esac; }
+job_acct() { local f="$(jobdir "$1")/input/account"; cat "$f" 2>/dev/null || echo A; }

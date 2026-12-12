@@ -1,0 +1,9 @@
+#!/bin/bash
+# pickit <slug> <N> <option> "<hands check>" "<flow check>": view + pick with written checks.
+# pick REFUSES short checks; this prints the full pick output and then verifies F<N>.png == F<N>_<option>.png.
+. "$(dirname "$0")/kitenv"; j="$(jobdir "$1")"
+"$KIT/bin/idle_wait" "$1"
+USEAPI_EMAIL="$(acct_email "$(job_acct "$1")")" "$PY" tools/flow_api.py view "$j" $2 >/dev/null
+USEAPI_EMAIL="$(acct_email "$(job_acct "$1")")" "$PY" tools/flow_api.py pick "$j" $2 $3 --hands "$4" --flow "$5" 2>&1 | tail -4
+f="$j/frames/F$(printf %02d $2)"
+if [ "$(md5sum < "$f.png")" = "$(md5sum < "${f}_$3.png")" ]; then echo "PICK_OK $1 P$2=$3"; else echo "PICK_FAILED $1 P$2 (photo not replaced; checks probably too short)"; exit 1; fi

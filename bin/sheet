@@ -1,0 +1,13 @@
+#!/bin/bash
+# sheet <slug> <N>: 2x2 sheet of the 4 photo options (1 TL, 2 TR, 3 BL, 4 BR) -> $REVIEW/chk/<slug>_PNN.jpg
+. "$(dirname "$0")/kitenv"
+"$PY" - "$(jobdir "$1")/frames" "$1" "$2" "$REVIEW/chk" <<'P'
+import sys, os
+from PIL import Image
+d, s, n, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+S = Image.new("RGB", (1080, 1920), "white")
+for k in range(1, 5):
+    f = f"{d}/F{n:02d}_{k}.png"
+    if os.path.exists(f): S.paste(Image.open(f).convert("RGB").resize((540, 960)), ((k - 1) % 2 * 540, (k - 1) // 2 * 960))
+os.makedirs(out, exist_ok=True); o = f"{out}/{s}_P{n:02d}.jpg"; S.save(o, quality=85); print("sheet", o)
+P

@@ -1,0 +1,444 @@
+{
+ "name": "carrot-fries",
+ "from_job": "jobs\\2026-12-08 - greek-carrot-fries",
+ "anchor": 4,
+ "settings": {
+  "section": "copy-characters",
+  "imodel": "Nano Banana Pro",
+  "vmodel": "Omni 1.2",
+  "framesPerPrompt": 4,
+  "resolution": "720p"
+ },
+ "frames": [
+  {
+   "n": 1,
+   "prompt": "Photo 1:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is the same scene: copy its kitchen, every prop's place, her outfit and the light exactly. Do not copy its pose, framing or camera angle; those come from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\n{{OUTFIT}}\n\nENVIRONMENT:\n{{ENVIRONMENT}}\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing. The large white oval platter of crispy Parmesan carrot fries with a small bowl of thick white yogurt dip drizzled with olive oil and pink peppercorns dominates the extreme foreground — so close to the lens it fills and bleeds off the entire bottom and side edges of frame, appearing enormous. Soft frontal key light hitting face directly. Face is the brightest element in the frame. Character stands directly behind large white oval platter of crispy Parmesan carrot fries with a small bowl of thick white yogurt dip drizzled with olive oil and pink peppercorns, also extremely close and leaning in towards camera. Carrot fries: carrots cut into sticks, roasted until deeply caramelised, with lacy, golden-brown crispy Parmesan crusts fused to the flat side and flecks of dried herbs and red chilli; they look homemade and genuinely crispy, slightly uneven, a few broken crisp cheese edges. The platter is piled high with loads of crispy carrot fries. She holds it up with both hands right in front of the lens, tilted toward the camera, so the mound of fries fills the whole bottom half of the frame and spills off the bottom and side edges. Both hands stay on the platter rim; she is not picking up or eating a fry; eyebrows raised, warm delighted expression, looking straight into the lens. Her head sits near the top edge of the frame: zero dead space above her head (the top of her head is just inside or slightly cropped by the top edge). Vertical 9:16.",
+   "aspect": "9:16",
+   "attach": [
+    "{{FACE}}",
+    "photo 4"
+   ],
+   "preset": "GREEK GRANDMA",
+   "ref": "ref shots 4-5 (5.3-6.9s)",
+   "keep": "creator behind the finished platter, tasting one carrot fry, reacting to camera",
+   "kind": "talking"
+  },
+  {
+   "n": 2,
+   "prompt": "Photo 2:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is the same scene: copy its kitchen, every prop's place, her outfit and the light exactly. Do not copy its pose, framing or camera angle; those come from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\n{{OUTFIT}}\n\nENVIRONMENT:\n{{ENVIRONMENT}}\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing. The worn olive-wood cutting board covered with freshly cut raw carrot sticks, a glass bowl with golden olive oil, minced garlic, grated Parmesan and red-brown spices, and a small white bowl of freshly grated Parmesan dominates the extreme foreground — so close to the lens it fills and bleeds off the entire bottom and side edges of frame, appearing enormous. Soft frontal key light hitting face directly. Face is the brightest element in the frame. Character stands directly behind worn olive-wood cutting board covered with freshly cut raw carrot sticks, a glass bowl with golden olive oil, minced garlic, grated Parmesan and red-brown spices, and a small white bowl of freshly grated Parmesan, also extremely close and leaning in towards camera. She stands right behind the counter with both hands resting flat on the counter either side of the board, nothing in her hands (the knife lies still on the board beside the cut carrots), looking up into the lens mid-sentence, friendly and confident like she has made this a thousand times. Vertical 9:16.",
+   "aspect": "9:16",
+   "attach": [
+    "{{FACE}}",
+    "photo 4"
+   ],
+   "preset": "GREEK GRANDMA",
+   "ref": "ref shots 6-14 (6.9-15.6s)",
+   "keep": "preparing the carrots: cutting, seasoning bowl, parmesan dip",
+   "kind": "talking"
+  },
+  {
+   "n": 3,
+   "prompt": "Photo 3:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is the same scene: copy its kitchen, every prop's place, her outfit and the light exactly. Do not copy its pose, framing or camera angle; those come from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\n{{OUTFIT}}\n\nENVIRONMENT:\n{{ENVIRONMENT}}\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing. The white plate piled with tasty crispy Parmesan carrot fries and a small bowl of thick yogurt dipping sauce dominates the extreme foreground — so close to the lens it fills and bleeds off the entire bottom and side edges of frame, appearing enormous. Soft frontal key light hitting face directly. Face is the brightest element in the frame. Character stands directly behind white plate piled with tasty crispy Parmesan carrot fries and a small bowl of thick yogurt dipping sauce, also extremely close and leaning in towards camera. Carrot fries: carrots cut into sticks, roasted until deeply caramelised, with lacy, golden-brown crispy Parmesan crusts fused to the flat side and flecks of dried herbs and red chilli; they look homemade and genuinely crispy, slightly uneven, a few broken crisp cheese edges. She holds the plate at chest height with both hands, steady and still, not picking up or dipping anything, smiling proudly into the lens. Vertical 9:16.",
+   "aspect": "9:16",
+   "attach": [
+    "{{FACE}}",
+    "photo 4"
+   ],
+   "preset": "GREEK GRANDMA",
+   "ref": "ref shots 16-17 (16.5-18.7s)",
+   "keep": "the finished carrot fries, one dipped into the sauce, held to the lens",
+   "kind": "talking"
+  },
+  {
+   "n": 4,
+   "prompt": "Photo 4:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is the same scene: copy its kitchen, every prop's place, her outfit and the light exactly. Do not copy its pose or the platter; she holds the book described below.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\n{{OUTFIT}}\n\nENVIRONMENT:\n{{ENVIRONMENT}}\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nClose-up frame, phone held close at her eye level: the frame runs from the top of her head (touching the top edge) down to just below the book. Character fills 75%–85% of frame, close to the frame. Zero dead space above character's head: the top of her head touches or is slightly cropped by the top edge of the frame. Soft frontal key light hitting face directly. Face is the brightest element in the frame. She holds a hardcover cookbook up close to the camera at upper-chest height with both hands, steady and natural (not thrust at the lens), the front cover facing the lens and upright, filling about a third of the frame, her smiling face just above it. Zero dead space above her head. The cover is a realistic, slightly worn printed hardcover with a photo of a {{CUISINE}} home-cooked dish and the title \"99 {{CUISINE}} Recipes\" in large clear letters: exact title text, sharp and readable, matching the scene lighting and shadows exactly, no other words on the cover. Warm, trustworthy smile, looking straight into the lens. Vertical 9:16.",
+   "aspect": "9:16",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "preset": "GREEK GRANDMA",
+   "ref": "CTA (after the reference ends)",
+   "keep": "full-screen talking head, call to action",
+   "kind": "talking"
+  },
+  {
+   "n": 5,
+   "prompt": "Photo 5:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is the same scene: copy its kitchen, every prop's place, her outfit and the light exactly. Do not copy its pose, framing or camera angle; those come from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\n{{OUTFIT}}\n\nENVIRONMENT:\n{{ENVIRONMENT}}\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing, first-person view from the phone held at her chest. The white oval platter of crispy Parmesan carrot fries dominates the extreme foreground — so close to the lens it fills and bleeds off the bottom and side edges of frame, appearing enormous. Only her hands and forearms are in the picture: skin tone, age and sleeves exactly as the character in the second attached image. Her face is NOT in the frame. Soft natural window light. Carrot fries: carrots cut into sticks, roasted until deeply caramelised, with lacy, golden-brown crispy Parmesan crusts fused to the flat side and flecks of dried herbs and red chilli; they look homemade and genuinely crispy, slightly uneven, a few broken crisp cheese edges. Her right hand lifts one carrot fry with a big lacy crisp of Parmesan toward the lens; a small bowl of yogurt dip with olive oil sits at the edge of the platter. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "aspect": "9:16",
+   "attach": [
+    "{{FACE}}",
+    "photo 4"
+   ],
+   "preset": "GREEK GRANDMA",
+   "ref": "ref shots 1-3 (0-5.3s)",
+   "keep": "POV close-up of the crispy fries, hand lifting one, dipping it",
+   "kind": "cutaway"
+  },
+  {
+   "n": 6,
+   "prompt": "Photo 6:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is the same scene: copy its kitchen, every prop's place, her outfit and the light exactly. Do not copy its pose, framing or camera angle; those come from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\n{{OUTFIT}}\n\nENVIRONMENT:\n{{ENVIRONMENT}}\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing, first-person view from the phone held at her chest. The olive-wood cutting board with peeled carrots dominates the extreme foreground — so close to the lens it fills and bleeds off the bottom and side edges of frame, appearing enormous. Only her hands and forearms are in the picture: skin tone, age and sleeves exactly as the character in the second attached image. Her face is NOT in the frame. Soft natural window light. Her hand presses a kitchen knife down through a peeled carrot, cutting it into sticks; several finished carrot sticks lie beside it. Top-down three-quarter angle like a phone held over the board. Exactly two hands in the whole picture, both hers, each with five normal fingers; no extra hands, arms or fingers, no other person. Vertical 9:16.",
+   "aspect": "9:16",
+   "attach": [
+    "{{FACE}}",
+    "photo 4"
+   ],
+   "preset": "GREEK GRANDMA",
+   "ref": "ref shots 6-7 (6.9-8.6s)",
+   "keep": "knife slicing carrots into sticks on a wooden board",
+   "kind": "cutaway"
+  },
+  {
+   "n": 7,
+   "prompt": "Photo 7:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is the same scene: copy its kitchen, every prop's place, her outfit and the light exactly. Do not copy its pose, framing or camera angle; those come from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\n{{OUTFIT}}\n\nENVIRONMENT:\n{{ENVIRONMENT}}\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing, first-person view from the phone held at her chest. The clear glass mixing bowl dominates the extreme foreground — so close to the lens it fills and bleeds off the bottom and side edges of frame, appearing enormous. Only her hands and forearms are in the picture: skin tone, age and sleeves exactly as the character in the second attached image. Her face is NOT in the frame. Soft natural window light. Golden olive oil is poured from a plain metal olive oil tin into the bowl, which already holds minced garlic, freshly grated Parmesan and red-brown dried spices; a fork rests in it. Carrot sticks wait on the stone counter. Vertical 9:16.",
+   "aspect": "9:16",
+   "attach": [
+    "{{FACE}}",
+    "photo 4"
+   ],
+   "preset": "GREEK GRANDMA",
+   "ref": "ref shots 8-10 (8.6-12.1s)",
+   "keep": "olive oil poured into a glass bowl with garlic, parm and spices",
+   "kind": "cutaway"
+  },
+  {
+   "n": 8,
+   "prompt": "Photo 8:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is the same scene: copy its kitchen, every prop's place, her outfit and the light exactly. Do not copy its pose, framing or camera angle; those come from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\n{{OUTFIT}}\n\nENVIRONMENT:\n{{ENVIRONMENT}}\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing, first-person view from the phone held at her chest. The clear glass bowl full of raw carrot sticks coated in olive oil, garlic, grated Parmesan and red-brown spices dominates the extreme foreground — so close to the lens it fills and bleeds off the bottom and side edges of frame, appearing enormous. Only her hands and forearms are in the picture: skin tone, age and sleeves exactly as the character in the second attached image. Her face is NOT in the frame. Soft natural window light. Her hand tosses the carrot sticks so the seasoning clings to them, a few sticks lifted mid-toss. Vertical 9:16.",
+   "aspect": "9:16",
+   "attach": [
+    "{{FACE}}",
+    "photo 4"
+   ],
+   "preset": "GREEK GRANDMA",
+   "ref": "ref shots 11-12 (12.1-13.5s)",
+   "keep": "carrot sticks tossed in the seasoning",
+   "kind": "cutaway"
+  },
+  {
+   "n": 9,
+   "prompt": "Photo 9:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is the same scene: copy its kitchen, every prop's place, her outfit and the light exactly. Do not copy its pose, framing or camera angle; those come from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\n{{OUTFIT}}\n\nENVIRONMENT:\n{{ENVIRONMENT}}\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing, first-person view from the phone held at her chest. The small white bowl heaped with freshly grated Parmesan dominates the extreme foreground — so close to the lens it fills and bleeds off the bottom and side edges of frame, appearing enormous. Only her hands and forearms are in the picture: skin tone, age and sleeves exactly as the character in the second attached image. Her face is NOT in the frame. Soft natural window light. Her fingers press the flat side of a seasoned carrot stick into the grated Parmesan, the cheese clinging thickly to it; a baking tray lined with paper and coated sticks waits behind. One hand holds the carrot stick, the other rests on the bowl rim. Exactly two hands in the whole picture, both hers, each with five normal fingers; no extra hands, arms or fingers, no other person. Vertical 9:16.",
+   "aspect": "9:16",
+   "attach": [
+    "{{FACE}}",
+    "photo 4"
+   ],
+   "preset": "GREEK GRANDMA",
+   "ref": "ref shots 13-14 (13.5-15.6s)",
+   "keep": "the flat side of a carrot stick pressed into fresh grated parm",
+   "kind": "cutaway"
+  },
+  {
+   "n": 10,
+   "prompt": "Photo 10:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is the same scene: copy its kitchen, every prop's place, her outfit and the light exactly. Do not copy its pose, framing or camera angle; those come from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\n{{OUTFIT}}\n\nENVIRONMENT:\n{{ENVIRONMENT}}\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing, first-person view from the phone held at her chest. The dark metal baking tray of Parmesan-coated carrot sticks, flat side down in neat rows dominates the extreme foreground — so close to the lens it fills and bleeds off the bottom and side edges of frame, appearing enormous. Only her hands and forearms are in the picture: skin tone, age and sleeves exactly as the character in the second attached image. Her face is NOT in the frame. Soft natural window light. Her hands slide the tray onto the rack of an old white enamel oven with its door open, warm glow inside. Vertical 9:16.",
+   "aspect": "9:16",
+   "attach": [
+    "{{FACE}}",
+    "photo 4"
+   ],
+   "preset": "GREEK GRANDMA",
+   "ref": "ref shot 15 (15.6-16.5s)",
+   "keep": "tray of carrot sticks going into the oven",
+   "kind": "cutaway"
+  }
+ ],
+ "clips": [
+  {
+   "n": 1,
+   "image": 1,
+   "length": "8s",
+   "line": "In {{COUNTRY}}, if you're craving fries, we make these crispy Parmesan carrot sticks instead. They taste just like them.",
+   "prompt": "Scene 1 - 1:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: In {{COUNTRY}}, if you're craving fries, we make these crispy Parmesan carrot sticks instead. They taste just like them.\n\nMotion: [0–2s: quick, short handheld push-in toward her face, about 10–15% closer, landing on \"craving fries\" to hook the viewer] [4.5–8s: slow handheld push-in toward the platter of fries on \"They taste just like them\", easing back up to her face as the line ends]. Her hands stay still on the platter the whole time; she does not pick up or eat anything. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "talking",
+   "words": 19
+  },
+  {
+   "n": 2,
+   "image": 2,
+   "length": "6s",
+   "line": "Slice up your carrots into three pieces and then halve those.",
+   "prompt": "Scene 2 - 2:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: Slice up your carrots into three pieces and then halve those.\n\nMotion: [0–2s: quick, short push-in toward her face, about 10–15% closer, landing on \"Slice up\"] [2–6s: slow handheld tilt down toward the cut carrots on the board, then back up to her face]. Her hands stay resting on the counter the whole time; she does not pick up the knife or touch the carrots. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "talking",
+   "words": 11
+  },
+  {
+   "n": 3,
+   "image": 2,
+   "length": "6s",
+   "line": "Toss with olive oil, garlic, grated parm, and lots of spices.",
+   "prompt": "Scene 3 - 2:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: Toss with olive oil, garlic, grated parm, and lots of spices.\n\nMotion: [0–6s: slow, gradual handheld push-in toward her face while she lists the oil, garlic, parm and spices]. Her hands stay resting on the counter the whole time; she does not pick up the knife or touch anything. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "talking",
+   "words": 11
+  },
+  {
+   "n": 4,
+   "image": 2,
+   "length": "6s",
+   "line": "Dip the flat side into freshly grated parm and roast for 25 minutes.",
+   "prompt": "Scene 4 - 2:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: Dip the flat side into freshly grated parm and roast for 25 minutes.\n\nMotion: [0–3s: slow handheld tilt down toward the bowl of grated Parmesan on the board] [3.5–6s: quick, short push-in toward her face, about 10–15% closer, landing exactly on \"25 minutes\"]. Her hands stay resting on the counter the whole time; she does not touch anything. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "talking",
+   "words": 13
+  },
+  {
+   "n": 5,
+   "image": 3,
+   "length": "6s",
+   "line": "You get cheesy fries that's good for your health and easy on your digestion instead of bloating you.",
+   "prompt": "Scene 5 - 3:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: You get cheesy fries that's good for your health and easy on your digestion instead of bloating you.\n\nMotion: [0–2s: slow handheld push-in toward the plate of fries and the dip] [2–6s: eases back up to her face with a slow, gradual handheld push-in]. She holds the plate still with both hands the whole time; she does not pick up, dip or eat anything. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "talking",
+   "words": 18
+  },
+  {
+   "n": 6,
+   "image": 4,
+   "length": "8s",
+   "line": "If you want more healthy recipes like this, my recipe cookbook has 99 recipes for you to try.",
+   "prompt": "Scene 6 - 4:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: If you want more healthy recipes like this, my recipe cookbook has 99 recipes for you to try.\n\nMotion: [0–4s: slow, gradual handheld push-in toward her face] [4.5–6s: quick, short push-in toward her face, about 10–15% closer, landing exactly on \"99\"]. She keeps the book still and upright against her chest the whole time and never lifts it toward the lens. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "talking",
+   "words": 18
+  },
+  {
+   "n": 7,
+   "image": 4,
+   "length": "8s",
+   "line": "You can find it through the link on my profile page, or if you are watching from Facebook the link is down in the captions below.",
+   "prompt": "Scene 7 - 4:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: You can find it through the link on my profile page, or if you are watching from Facebook the link is down in the captions below.\n\nMotion: [0–2s: quick, short push-in toward her face, about 10–15% closer, landing on \"link\"] [2–8s: slow, gradual handheld push-in toward her face]. She keeps the book still and upright against her chest the whole time and never lifts it toward the lens. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "talking",
+   "words": 26
+  },
+  {
+   "n": 8,
+   "image": 4,
+   "length": "6s",
+   "line": "Comment yes for more recipes like this, and follow me so you don't miss the next one.",
+   "prompt": "Scene 8 - 4:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: Comment yes for more recipes like this, and follow me so you don't miss the next one.\n\nMotion: [0–1s: quick, short push-in toward her face, about 10–15% closer, landing exactly on \"Comment yes\"] [1.5–6s: slow, gradual handheld push-in toward her face]. She keeps the book still and upright against her chest the whole time and never lifts it toward the lens. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "talking",
+   "words": 17
+  },
+  {
+   "n": 9,
+   "image": 5,
+   "length": "4s",
+   "line": "",
+   "prompt": "Scene 9 - 5:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none — silent cutaway, her lips are not in the frame, nobody speaks)\n\nMotion: [0–4s: slow handheld push-in toward her hand lifting the crispy carrot fry, following it slightly as it rises]. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "cutaway",
+   "silent": true,
+   "words": 0
+  },
+  {
+   "n": 10,
+   "image": 6,
+   "length": "4s",
+   "line": "",
+   "prompt": "Scene 10 - 6:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none — silent cutaway, her lips are not in the frame, nobody speaks)\n\nMotion: [0–4s: slow handheld push-in toward the knife as it cuts down through the carrot twice]. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "cutaway",
+   "silent": true,
+   "words": 0
+  },
+  {
+   "n": 11,
+   "image": 7,
+   "length": "4s",
+   "line": "",
+   "prompt": "Scene 11 - 7:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none — silent cutaway, her lips are not in the frame, nobody speaks)\n\nMotion: [0–4s: slow handheld push-in toward the bowl as the olive oil streams in over the garlic and Parmesan]. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "cutaway",
+   "silent": true,
+   "words": 0
+  },
+  {
+   "n": 12,
+   "image": 8,
+   "length": "4s",
+   "line": "",
+   "prompt": "Scene 12 - 8:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none — silent cutaway, her lips are not in the frame, nobody speaks)\n\nMotion: [0–4s: slow handheld push-in toward her hand tossing the seasoned carrot sticks in the bowl]. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "cutaway",
+   "silent": true,
+   "words": 0
+  },
+  {
+   "n": 13,
+   "image": 9,
+   "length": "4s",
+   "line": "",
+   "prompt": "Scene 13 - 9:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none — silent cutaway, her lips are not in the frame, nobody speaks)\n\nMotion: [0–4s: slow handheld push-in toward her fingers pressing the carrot stick into the grated Parmesan and lifting it, coated]. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "cutaway",
+   "silent": true,
+   "words": 0
+  },
+  {
+   "n": 14,
+   "image": 10,
+   "length": "4s",
+   "line": "",
+   "prompt": "Scene 14 - 10:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none — silent cutaway, her lips are not in the frame, nobody speaks)\n\nMotion: [0–4s: slow handheld push-in following the tray as her hands slide it into the oven]. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "attach": [
+    "{{FACE}}"
+   ],
+   "kind": "cutaway",
+   "silent": true,
+   "words": 0
+  }
+ ],
+ "edit": {
+  "cuts": [
+   {
+    "clip": 9,
+    "start": 0.0,
+    "end": {
+     "clip": 1,
+     "word": "we"
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 9,
+    "start": {
+     "clip": 1,
+     "word": "crispy"
+    },
+    "end": {
+     "clip": 1,
+     "word": "like"
+    },
+    "src": 3.0
+   },
+   {
+    "clip": 10,
+    "start": {
+     "clip": 2,
+     "word": "three"
+    },
+    "end": {
+     "clip": 3,
+     "at": "start"
+    },
+    "src": 0.4
+   },
+   {
+    "clip": 11,
+    "start": {
+     "clip": 3,
+     "at": "start"
+    },
+    "end": {
+     "clip": 3,
+     "word": "grated"
+    },
+    "src": 0.4
+   },
+   {
+    "clip": 12,
+    "start": {
+     "clip": 3,
+     "word": "lots"
+    },
+    "end": {
+     "clip": 4,
+     "at": "start",
+     "offset": 0.6
+    },
+    "src": 0.4
+   },
+   {
+    "clip": 13,
+    "start": {
+     "clip": 4,
+     "word": "dip"
+    },
+    "end": {
+     "clip": 4,
+     "word": "freshly"
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 14,
+    "start": {
+     "clip": 4,
+     "word": "roast"
+    },
+    "end": {
+     "clip": 4,
+     "word": "twenty"
+    },
+    "src": 0.6
+   }
+  ],
+  "pool": [
+   9
+  ],
+  "cta_clip": 6
+ },
+ "captions": {
+  "serif": "fries,crispy,Parmesan,carrots,spices,parm,minutes,cheesy,digestion,99,link,yes",
+  "zones": [
+   {
+    "start": {
+     "clip": 5,
+     "word": "digestion"
+    },
+    "end": {
+     "clip": 6,
+     "word": "recipes"
+    },
+    "y": 1540
+   },
+   {
+    "start": {
+     "clip": 6,
+     "word": "recipes"
+    },
+    "end": {
+     "clip": 7,
+     "at": "start"
+    },
+    "y": 985
+   },
+   {
+    "start": {
+     "clip": 7,
+     "at": "start"
+    },
+    "end": "end",
+    "y": 1540
+   }
+  ]
+ }
+}

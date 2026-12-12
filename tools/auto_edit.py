@@ -1,0 +1,664 @@
+"""Automatic final edit (batch mode): no hand-written edit script per job.
+
+    python tools/auto_edit.py "jobs/<job>" [--captions] [--grain 3] [--name greek-carrot-fries]
+
+Reads the job's input/pack.json. Its "edit" section (copied from the template) says where each cutaway goes, by
+script word; its "captions" section says which words are serif and where captions sit over the product.
+Steps, all automatic:
+  1. takes\\Cnn.mp4 = the latest take of every clip (or the take named in the clip's "take" field)
+  2. plan: one whole talking clip per line, word timings (kit_plan.py), dead space trimmed at the edges only
+     (refine.py --edges-only): never a cut inside a shot
+  3. tight pacing: pauses over 0.25 s inside a talking clip are shortened to 0.18 s (joins: 0.16 s, 0.20 s after . ? !), and a cutaway always starts 3 frames before
+     each one (a cue cutaway moved there, or a filler from the pool), so there is no jump cut
+  4. every join between two talking clips made from the same photo is covered by a cutaway
+  5. render: 720p Flow clips, lanczos to 1080x1920, light grain, 60 fps (repeated frames, no AI frames), ~18 Mbps,
+     loudness -14 LUFS, then a separate limiter pass (ceiling 0.66)
+  6. QC report: length, loudness, true peak, pauses left, the words heard vs the script
+  7. --captions: Cove captions (numbers as digits like the script; moved off the product by the caption zones),
+     burned with the Cove fonts (absolute fontsdir, checked) into final\\<name>_1080p60_captions.mp4
+Writes edit\\auto_report.json. Run it with the kit's Python; ffmpeg must be on PATH.
+"""
+import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, time, wave
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import enc
+TCC = os.path.join(HERE, "talking-clip-cut"); PY = sys.executable
+FPS, LEAD = 24, 0.125
+# tight pacing (user reference 3.mp4, 2026-12-08: no pause over ~0.3 s, median 0.16 s): every pause over MAXP inside a
+# talking clip is shortened to KEEP under a cutaway; pauses at joins are trimmed to JOIN_IN / JOIN_END (after . ? !)
+MAXP, KEEP, JOIN_IN, JOIN_END = 0.25, 0.18, 0.16, 0.20
+MIN_BACK = 1.2  # the speaker never shows for less than this between two overlays (no flashes)
+MAXP_CTA = 0.6   # CTA: fewer cutaways so viewers stay on the speaker and the book (user, 2026-12-08)
+
+
+def sh(args, cwd=None):
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=cwd)
+    if r.returncode: sys.exit(f"FAILED: {' '.join(map(str, args))[:300]}\n{(r.stderr or r.stdout)[-3000:]}")
+    return r.stdout + r.stderr
+
+
+def cached(E, kind, key_parts, out_file, run):
+    """Speech-recognition cache (user, 2026-12-08: re-edits were slow): when the inputs are byte-for-byte the same as
+    last time, copy the saved result instead of running ASR again. key_parts = strings/paths that decide the result."""
+    h = hashlib.sha256()
+    for k in key_parts:
+        if os.path.isfile(str(k)):
+            with open(k, "rb") as fh:
+                for b in iter(lambda: fh.read(1 << 20), b""): h.update(b)
+        else: h.update(str(k).encode("utf-8"))
+        h.update(b"|")
+    d = os.path.join(E, "cache"); os.makedirs(d, exist_ok=True)
+    hit = os.path.join(d, f"{kind}_{h.hexdigest()[:20]}.json"); note = hit + ".out"
+    if os.path.exists(hit):
+        shutil.copy(hit, out_file); print(f"  {kind}: inputs unchanged, used the saved speech recognition (skipped)")
+        return open(note, encoding="utf-8").read() if os.path.exists(note) else ""
+    t = time.time(); r = run(); shutil.copy(out_file, hit)
+    open(note, "w", encoding="utf-8").write(r or ""); print(f"  {kind}: speech recognition {time.time() - t:.0f}s (saved for next time)")
+    return r
+
+
+def tool(name, *args, cwd=None):
+    os.environ["REFINE_P_IN"], os.environ["REFINE_P_END"] = str(JOIN_IN), str(JOIN_END)
+    return sh([PY, "-I", "-X", "utf8", os.path.join(TCC, name), *map(str, args)], cwd=cwd)
+
+
+def dur(path):
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", subprocess.run(["ffmpeg", "-hide_banner", "-i", path], capture_output=True, text=True).stderr)
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 0.0
+
+
+def snap(x): return round(round(x * FPS) / FPS, 4)
+
+
+# ---------- 1. takes ----------
+def collect_takes(job, pack, hd=False):
+    d = os.path.join(job, "takes"); os.makedirs(d, exist_ok=True)
+    for c in pack["clips"]:
+        n = int(c["n"]); base = os.path.join(job, "clips", f"C{n:02d}")
+        if c.get("take"): src = f"{base}_{c['take']}.mp4" if c["take"] != "r1" else base + ".mp4"
+        else:
+            cands = [base + ".mp4"] + sorted(glob.glob(base + "_r*.mp4"), key=lambda f: int(re.search(r"_r(\d+)", f).group(1)))
+            cands = [f for f in cands if os.path.exists(f)]
+            if not cands: sys.exit(f"clip {n} has no take in clips\\")
+            src = cands[-1]
+        if hd:  # --hd: the same take, upscaled by Flow to 1080p (flow_api.py upscale -> clips_1080p/)
+            up = os.path.join(job, "clips_1080p", os.path.basename(src))
+            if os.path.exists(up) and os.path.getmtime(up) >= os.path.getmtime(src): src = up
+            else:
+                print(f"  --hd: clip {n} has no 1080p upscale of {os.path.basename(src)} (Flow refused it): 720p take, lanczos to 1080x1920")
+                dst = os.path.join(d, f"C{n:02d}.mp4")
+                if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src) or os.path.getsize(dst) == os.path.getsize(src):
+                    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-vf", "scale=1080:1920:flags=lanczos",
+                                    "-c:v", "libx264", "-crf", "14", "-preset", "fast", "-c:a", "copy", dst], check=True)
+                continue
+        dst = os.path.join(d, f"C{n:02d}.mp4")
+        if not os.path.exists(dst) or os.path.getsize(dst) != os.path.getsize(src) or os.path.getmtime(dst) < os.path.getmtime(src):
+            shutil.copy2(src, dst)
+
+
+# ---------- 3. pauses (same gate as refine.py / qc_silence.py) ----------
+def pitch(a, i0, i1, hop=160):
+    """75th-percentile periodicity of 10 ms frames i0..i1 (vowels 0.6-0.95; breath, smack, click 0.1-0.45), as refine.py"""
+    vals = []
+    for i in range(i0, i1):
+        x = a[i * hop: i * hop + 640]
+        if len(x) < 640: continue
+        x = x - x.mean(); en = float(np.dot(x, x))
+        vals.append(0.0 if en < 1e-9 else float(max(np.dot(x[:-L], x[L:]) for L in range(40, 201, 2)) / en))
+    return float(np.percentile(vals, 75)) if vals else 0.0
+
+
+def voiced(path, s=None, e=None, protect=()):
+    args = ["ffmpeg", "-hide_banner", "-loglevel", "error"] + (["-ss", str(s), "-to", str(e)] if s is not None else []) + \
+           ["-i", path, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"]
+    raw = subprocess.run(args, capture_output=True).stdout
+    a = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+    hop = 160; n = len(a) // hop
+    db = 20 * np.log10(np.sqrt(np.mean(a[:n * hop].reshape(n, hop) ** 2, axis=1)) + 1e-9)
+    p99 = np.percentile(db, 99); thr = max(np.percentile(db, 10) + 8, p99 - 18)
+    vo = db > thr
+    # breaths / mouth noise between words: a short (<= 0.22 s), weak (peak 7 dB under the voice) sound with silence on
+    # both sides is part of the pause, not speech (a breath after "digestion" left 0.44 s of dead air, 2026-12-08)
+    i, n = 0, len(vo)
+    while i < n:
+        if vo[i]:
+            j = i
+            while j < n and vo[j]: j += 1
+            # a breath has no pitch; any word (even a quiet "these") has a vowel with pitch -> never removed
+            # ...but unvoiced consonants ("st" in "sticks", "in" of "instead") have no pitch either: a blob where ASR
+            # starts a word is speech (Korean "carrot sticks instead" became "carrots since", 2026-12-08)
+            word = any(i * 0.01 - 0.08 <= w <= j * 0.01 + 0.03 for w in protect)
+            if not word and (j - i) <= 22 and pitch(a, i, j) < 0.55 and db[i:j].max() < p99 - 7 and i >= 6 and j <= n - 6 and not vo[i - 6:i].any() and not vo[j:j + 6].any():
+                vo[i:j] = False
+            i = j
+        else: i += 1
+    return vo
+
+
+def hiss_edges(path, s, e, line, look=0.45):
+    """Move a talking clip's edges out over an 's'/'sh'/'f'/'z' sound next to them (high-pass energy). Only when the
+    script line really starts/ends with such a sound, so a breath (also noisy) is never pulled back in."""
+    ws = re.findall(r"[a-z']+", line.lower())
+    if not ws: return s, e
+    end_hiss = re.search(r"(s|se|ce|x|z|ze|sh|ch|ge|f|fe|ff|th)$", ws[-1]) is not None
+    start_hiss = re.match(r"(s|sh|f|z|c[eiy]|th)", ws[0]) is not None
+    if not (end_hiss or start_hiss): return s, e
+    raw = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", path, "-af", "highpass=f=3000", "-ac", "1",
+                          "-ar", "16000", "-f", "s16le", "-"], capture_output=True).stdout
+    a = np.frombuffer(raw, np.int16).astype(np.float32) / 32768; n = len(a) // 160
+    if n < 20: return s, e
+    db = 20 * np.log10(np.sqrt(np.mean(a[:n * 160].reshape(n, 160) ** 2, axis=1)) + 1e-9)
+    hs = db > np.percentile(db, 20) + 15
+
+    def reach(i, step, limit):
+        last, run0, k = None, None, i
+        while 0 <= k < n and abs(k - i) < limit:
+            if hs[k]:
+                if last is None or abs(k - last) > 1: run0 = k
+                last = k
+            elif abs(k - (i if last is None else last)) > (20 if last is None else 15): break
+            k += step
+        # an 's' is short; a long noisy run is a breath and stays out
+        return last if last is not None and abs(last - run0) <= 25 else None
+
+    if end_hiss:
+        last = reach(int(round(e * 100)), 1, int(look * 100))
+        if last is not None: e = min(n / 100, (last + 1) / 100 + 0.04)
+    if start_hiss:
+        first = reach(int(round(s * 100)) - 1, -1, 30)
+        if first is not None: s = max(0.0, first / 100 - 0.03)
+    return round(s, 3), round(e, 3)
+
+
+def pauses(vo, longer=MAXP):
+    idx = np.flatnonzero(vo); out, i0 = [], None
+    if not len(idx): return out
+    for i in range(idx[0], idx[-1] + 1):
+        if not vo[i]: i0 = i if i0 is None else i0
+        else:
+            if i0 is not None and (i - i0) / 100 > longer: out.append((i0 / 100, i / 100))
+            i0 = None
+    return out
+
+
+# ---------- glitch safeguard: every frame of every cutaway exactly as used, big enough to see hands and tools ----------
+def qc_sheet(V, CUT, out, fps=6, w=270, h=480):
+    from PIL import Image, ImageDraw
+    rows = []
+    for c, s0, e0, src in CUT:
+        d = e0 - s0
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{src}", "-t", f"{d:.3f}", "-i", os.path.join(V, c + ".mp4"),
+                              "-vf", f"fps={fps},scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        n = len(raw) // (w * h * 3)
+        if not n: continue
+        row = Image.new("RGB", (w * n, h + 30), "white")
+        for k in range(n):
+            row.paste(Image.frombytes("RGB", (w, h), raw[k * w * h * 3:(k + 1) * w * h * 3]), (k * w, 30))
+        ImageDraw.Draw(row).text((6, 6), f"{c}  src {src:.1f}-{src + d:.1f}s  ->  video {s0:.2f}-{e0:.2f}s", fill="black")
+        rows.append(row)
+    if not rows: return
+    W = max(r.width for r in rows); sheet = Image.new("RGB", (W, sum(r.height for r in rows)), "white"); y = 0
+    for r in rows: sheet.paste(r, (0, y)); y += r.height
+    sheet.save(out, quality=85)
+    print("  cutaway QC sheet (look at EVERY frame: hands, fingers, knife, food shape):", out)
+
+
+# ---------- numbers: say them like the script ("twenty five" -> "25") ----------
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+def spoken(n):
+    if n < 20: return ONES[n]
+    if n < 100: return TENS[n // 10] + ("" if n % 10 == 0 else " " + ONES[n % 10])
+    if n < 1000: return ONES[n // 100] + " hundred" + ("" if n % 100 == 0 else " and " + spoken(n % 100))
+    return str(n)
+
+
+def merge_numbers(asr, key, script):
+    v = asr[key]; T, S = v["tokens"], v["timestamps"]
+    for num in sorted({int(x) for x in re.findall(r"\b\d{1,3}\b", script)}, reverse=True):
+        for phrase in {spoken(num), spoken(num).replace(" and ", " ")}:
+            if " " not in phrase: continue          # one-word numbers are handled by the script reference already
+            while True:
+                s = "".join(T).lower(); p = s.find(" " + phrase)
+                if p < 0: break
+                acc, a, b = 0, None, None
+                for i, t in enumerate(T):
+                    if a is None and acc + len(t) > p: a = i
+                    acc += len(t)
+                    if acc >= p + 1 + len(phrase): b = i; break
+                T[a:b + 1] = [f" {num}"]; S[a:b + 1] = [S[a]]
+    v["text"] = "".join(T).strip()
+
+
+# ---------- main ----------
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("job"); ap.add_argument("--captions", action="store_true")
+    ap.add_argument("--grain", type=float, default=3.0); ap.add_argument("--name")
+    ap.add_argument("--clean", action="store_true", help="with --captions: also write the no-caption file (same pass)")
+    ap.add_argument("--hd", action="store_true", help="use Flow's 1080p upscales (clips_1080p/) instead of the 720p clips (user, 2026-12-09)")
+    a = ap.parse_args()
+    job = os.path.abspath(a.job); E = os.path.join(job, "edit"); os.makedirs(E, exist_ok=True)
+    pack = json.load(open(os.path.join(job, "input", "pack.json"), encoding="utf-8"))
+    spec = pack.get("edit") or {}; capspec = pack.get("captions") or {}
+    name = a.name or pack.get("slug") or re.sub(r"[^a-z0-9]+", "-", pack.get("name", "video").lower()).strip("-")
+    clips = {int(c["n"]): c for c in pack["clips"]}
+    talking = [n for n in sorted(clips) if clips[n].get("kind") == "talking"]
+    cutaways = [n for n in sorted(clips) if clips[n].get("kind") != "talking"]
+    C = lambda n: f"C{int(n):02d}"
+    collect_takes(job, pack, a.hd)
+    V = os.path.join(job, "takes")
+    with open(os.path.join(E, "script.txt"), "w", encoding="utf-8") as f: f.write(" ".join(clips[n]["line"] for n in talking))
+
+    # 2. plan, word timings, edges-only trim
+    planf = os.path.join(E, "plan.json")
+    names = ",".join(C(n) for n in talking)
+    keys = [names, os.path.join(TCC, "kit_plan.py"), os.path.join(TCC, "asr.py")] + [os.path.join(V, C(n) + ".mp4") for n in talking]
+    if os.path.exists(planf + ".orig"): os.remove(planf + ".orig")   # refine.py must take the fresh plan as its stage-A plan
+    print(cached(E, "plan", keys, planf, lambda: tool("kit_plan.py", job, "takes", names, planf)).strip().splitlines()[-1])
+    tool("cut_audio.py", job, planf, os.path.join(E, "A.wav"))
+    print(tool("refine.py", planf, os.path.join(E, "A.wav"), "--edges-only").strip().splitlines()[-1])
+    p = json.load(open(planf, encoding="utf-8")); orig = json.load(open(planf + ".orig", encoding="utf-8"))
+    # safeguard: refine finds edges by voice energy, which misses a soft "s" (Korean "spices" ended at "spice", 2026-12-08)
+    for s in p["plan"]:
+        s0, s1 = s["s"], s["e"]; s["s"], s["e"] = hiss_edges(os.path.join(V, s["clip"] + ".mp4"), s0, s1, clips[int(s["clip"][1:])]["line"])
+        if (s["s"], s["e"]) != (s0, s1): print(f"  {s['clip']}: kept the hiss of an 's' sound {s0:.2f}-{s1:.2f} -> {s['s']:.2f}-{s['e']:.2f}")
+    if spec.get("plain"):   # user 2026-12-09: clips play whole; only dead space at a clip's start and end is trimmed
+        offp, t0 = {}, 0.0
+        for s in orig["plan"]: offp[s["clip"]] = t0; t0 += s["e"] - s["s"]
+        for s in p["plan"]:
+            ws = [w for w in p["words"] if w["clip"] == s["clip"]]
+            if not ws: continue
+            a0 = ws[0]["t"] - offp[s["clip"]]; b0 = ws[-1]["l"] - offp[s["clip"]]
+            s0, s1 = s["s"], s["e"]; Dc = dur(os.path.join(V, s["clip"] + ".mp4")) - 0.03
+            ea = spec.get("end_at", {}).get(str(int(s["clip"][1:])))
+            s["s"] = round(max(s["s"], a0 - 0.08, min(0.3, a0 - 0.03)), 3)   # only ever tighten the head; skip the take's first frames
+            s["e"] = round(min(Dc, ea if ea else (b0 + 0.18 if s["e"] < b0 + 0.05 else min(s["e"], b0 + 0.25))), 3)   # never cut into the last word, never add dead air
+            if (s["s"], s["e"]) != (s0, s1): print(f"  {s['clip']}: dead space trimmed {s0:.2f}-{s1:.2f} -> {s['s']:.2f}-{s['e']:.2f}")
+    # safeguard (queso 2026-12-10, 0.8 s of dead air after "weight."): the ASR stretches a sentence's last word into the
+    # silence after it, so the edge keeps that silence. Measure real silence at each talking clip's end and start and trim
+    # it to the join gap (JOIN_END after the last word, JOIN_IN before the first).
+    def _sil(path, a, b):
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", path, "-vn",
+                            "-af", "silencedetect=n=-32dB:d=0.12", "-f", "null", "-"], capture_output=True, text=True).stderr
+        ss = [a + float(x) for x in re.findall(r"silence_start: (-?[\d.]+)", r)]
+        se = [a + float(x) for x in re.findall(r"silence_end: (-?[\d.]+)", r)]
+        return ss, se
+    for s in p["plan"]:
+        path = os.path.join(V, s["clip"] + ".mp4"); s0, s1 = s["s"], s["e"]
+        ss, se = _sil(path, max(0.0, s1 - 1.5), s1)
+        if ss and (len(se) < len(ss) or se[-1] >= s1 - 0.05):   # the window ends in silence
+            t = ss[-1]
+            if s1 - t > JOIN_END + 0.08 and t > s["s"] + 0.5: s["e"] = round(t + JOIN_END, 3)
+        ss, se = _sil(path, s0, min(s0 + 1.0, s["e"]))
+        if ss and ss[0] <= s0 + 0.03 and se:   # the window starts in silence
+            t = se[0]
+            if t - s0 > JOIN_IN + 0.08 and t < s["e"] - 0.5: s["s"] = round(t - JOIN_IN, 3)
+        if (s["s"], s["e"]) != (s0, s1): print(f"  {s['clip']}: edge silence trimmed {s0:.2f}-{s1:.2f} -> {s['s']:.2f}-{s['e']:.2f}")
+    json.dump(p, open(planf, "w", encoding="utf-8"), indent=1)
+
+    # 3. pauses over MAXP inside talking clips -> shortened to KEEP
+    CUTS = []
+    off, t0 = {}, 0.0
+    for s in orig["plan"]: off[s["clip"]] = t0; t0 += s["e"] - s["s"]
+    # word spans in source time per clip (start .. last token + 0.12): a pause may never swallow a heard word
+    wspan = {}
+    # a word ending in an s/z/x/ce sound gets 0.28 s of tail protection: its hiss runs past the ASR token end
+    # (Costco 2026-12-09: "grandma's" -> "grandma", "fats" -> "fat" after a pause cut)
+    tail = lambda w: 0.28 if re.search(r"(s|z|x|ce|se)[^a-z]*$", w.get("w", "").lower()) else 0.12
+    for w in p["words"]: wspan.setdefault(w["clip"], []).append((w["t"] - off[w["clip"]], w["l"] - off[w["clip"]] + 0.12))
+    sw = {}
+    for w in p["words"]: sw.setdefault(w["clip"], []).append((w["t"] - off[w["clip"]], w["l"] - off[w["clip"]] + tail(w), tail(w) > 0.2))
+    cta = int(spec.get("cta_clip", 10 ** 6))   # from this clip on (the CTA) the speaker stays on screen: only long pauses are cut
+    # the hook overlay (a cue at 0 s) plays at normal speed for as long as its clip lasts, then the speaker shows (user,
+    # 2026-12-08: the hook overlay must not be stretched or slowed over the whole first sentence). A pause after that
+    # point in the first clip has no overlay to hide its cut: it is still shortened (to JOIN_END), on the speaker, and the
+    # small jump is accepted (user, 2026-12-08: "cut it, allow jump"); it gets no filler cutaway
+    BARE = []
+    ONCAM = []   # on-camera pause trims (user 2026-12-11): a visible cut on purpose, no overlay needed
+    USPAN = {}   # clip -> [(a, b)] clip-local time spans covered by a cue overlay (plain mode)
+    import re as _re
+    def _wt(cl, word, end=False):
+        _k = lambda t: _re.sub(r"[^a-z0-9']", "", t.lower())
+        for exact in (True, False):   # exact word first, then prefix (same rule as at(), 2026-12-10)
+            for _q in [word] + ([word.split("-")[0]] if "-" in word else []):   # hyphen cues (2026-12-12)
+                for w in p["words"]:
+                    if w["clip"] == cl and (_k(w["w"]) == _k(_q) if exact else _k(w["w"]).startswith(_k(_q))):
+                        return w["t"] - off[cl]
+        return None
+    for k in spec.get("cuts", []):
+        st, en = k.get("start"), k.get("end")
+        if not isinstance(st, dict) or not isinstance(en, dict): continue
+        cs = C(st["clip"]); _a = 0.0 if st.get("at") == "start" else _wt(cs, st.get("word", ""))
+        _b = _wt(cs, en["word"]) if (en.get("word") and C(en["clip"]) == cs) else (10 ** 6 if C(en["clip"]) != cs else None)
+        if _a is not None and _b is not None: USPAN.setdefault(cs, []).append((_a, _b))
+    hook = [k for k in spec.get("cuts", []) if k.get("start") in (0, 0.0)]
+    hook_len = dur(os.path.join(V, C(hook[0]["clip"]) + ".mp4")) - 0.05 - float(hook[0].get("src", 0)) if hook else 0.0
+    first_clip = p["plan"][0]["clip"]
+    for s in p["plan"]:
+        vo = voiced(os.path.join(V, s["clip"] + ".mp4"), s["s"], s["e"], [w0 - s["s"] for w0, _ in wspan.get(s["clip"], [])])
+        if int(s["clip"][1:]) in spec.get("keep_pauses", []): continue
+        if spec.get("plain"):   # plain: a pause is cut ONLY where a matching overlay sits on top of it (invisible cut, tighter pacing)
+            ok = [sp for sp in USPAN.get(s["clip"], [])]
+            # Filmora-style silence removal (user 2026-12-09): silences over 0.5 s go, 0.1 s of air kept each side of speech.
+            # Under an overlay the cut is invisible; on camera it becomes a 0.2 s dissolve (no jump).
+            for p0, p1 in pauses(vo, 0.4):
+                under = any(u0 + 0.1 <= s["s"] + p0 and s["s"] + p1 <= u1 - 0.1 for u0, u1 in ok)
+                a0 = s["s"] + p0 + 0.1; b0 = s["s"] + p1 - 0.1
+                if not under:
+                    # user 2026-12-11: "with the pauses, we just need to trim it": a pause over 0.4 s on camera is cut
+                    # down to ~0.24 s of air (0.12 s each side of speech), a plain cut in the middle of the silence
+                    if not spec.get("trim_on_camera", True) or p1 - p0 <= 0.4: continue
+                    a0 = s["s"] + p0 + 0.12; b0 = s["s"] + p1 - 0.12
+                prev = [(w0, e1) for w0, e1, ss in sw.get(s["clip"], []) if ss and w0 < s["s"] + p0 + 0.05 and e1 > s["s"] + p0]
+                if prev: a0 = max(a0, min(max(e1 for _, e1 in prev), s["s"] + p0 + 0.22))
+                if b0 - a0 > 0.08:
+                    CUTS.append((s["clip"], a0, b0))
+                    if not under: ONCAM.append(CUTS[-1])
+            continue   # pack option (2026-12-09): this clip plays whole, no cut, no filler (banana hook: the throw stays visible)
+        for p0, p1 in pauses(vo, MAXP_CTA if int(s["clip"][1:]) >= cta else MAXP):
+            if hook and s["clip"] == first_clip and p0 > hook_len - 0.6:
+                if spec.get("hook_tail", "cut") == "keep": continue   # pack option: no jump at all, pause stays natural (Greek, 2026-12-08)
+                a0 = s["s"] + p0 + JOIN_END / 2; b0 = s["s"] + p1 - JOIN_END / 2
+                if b0 - a0 > 0.08: BARE.append((s["clip"], a0, b0))
+                continue
+            a0 = s["s"] + p0 + KEEP / 2; b0 = s["s"] + p1 - KEEP / 2
+            # only the word right before the pause, only if it ends in an s-sound, at most 0.22 s past the voiced end
+            prev = [(w0, e1) for w0, e1, ss in sw.get(s["clip"], []) if ss and w0 < s["s"] + p0 + 0.05 and e1 > s["s"] + p0]
+            if prev: a0 = max(a0, min(max(e1 for _, e1 in prev), s["s"] + p0 + 0.22))
+            if b0 - a0 > 0.08: CUTS.append((s["clip"], a0, b0))
+    plan = []
+    for s in p["plan"]:
+        pieces = [(s["s"], s["e"])]
+        for c, x0c, x1c in CUTS + BARE:
+            if c == s["clip"]:
+                pieces = [x for x0, x1 in pieces for x in ([(x0, x0c), (x1c, x1)] if x0 < x0c < x1 else [(x0, x1)])]
+        plan += [dict(s, s=snap(x0), e=snap(x1)) for x0, x1 in pieces]
+    segs, t = [], 0.0
+    for s in plan: segs.append(dict(s, o=t)); t += s["e"] - s["s"]
+    TOTAL = t
+    JOINS = [round([g for g in segs if g["clip"] == c and abs(g["s"] - snap(b)) < 1e-3][0]["o"], 3) for c, a_, b in CUTS if (c, a_, b) not in ONCAM]
+    off, t0 = {}, 0.0
+    for s in orig["plan"]: off[s["clip"]] = t0; t0 += s["e"] - s["s"]
+    first = lambda c: [g for g in segs if g["clip"] == c][0]["o"]
+    last = lambda c: [g["o"] + g["e"] - g["s"] for g in segs if g["clip"] == c][-1]
+
+    def at(word, clip, k=0):
+        _n = lambda w: re.sub(r"[^a-z0-9']", "", w["w"].lower())
+        _cw = [re.sub(r"[^a-z0-9']", "", word.lower())] + ([re.sub(r"[^a-z0-9']", "", word.split("-")[0].lower())] if "-" in word else [])   # hyphen cues (2026-12-12): STT writes "high protein"
+        ws = []
+        for _q in _cw:
+            ws = ws or [w for w in p["words"] if w["clip"] == clip and _n(w) == _q]   # exact word first: cue "blend" must not hit "blender" (queso 2026-12-10)
+        for _q in _cw:
+            ws = ws or [w for w in p["words"] if w["clip"] == clip and _n(w).startswith(_q)]
+        if len(ws) <= k: return None
+        src = ws[k]["t"] - off[clip]
+        sg = [s for s in segs if s["clip"] == clip and s["s"] - 0.3 <= src < s["e"]]
+        return round(sg[0]["o"] + max(0.0, src - sg[0]["s"]), 3) if sg else None
+
+    missing = []
+    def pos(x):
+        if isinstance(x, (int, float)): return float(x)
+        if x == "end": return TOTAL
+        c = C(x["clip"]); v = None
+        if "word" in x:
+            v = at(x["word"], c, x.get("k", 0))
+            if v is None: missing.append(f'{x["word"]} in {c}')
+        if v is None:
+            if x.get("at") == "end": v = last(c)
+            else: v = first(c) + x.get("frac", 0.0) * (last(c) - first(c))
+        return v + x.get("offset", 0.0)
+
+    # cue cutaways from the template
+    CUT = []
+    for k in spec.get("cuts", []):
+        if int(k["clip"]) in spec.get("skip", []): continue
+        s0 = pos(k["start"]); e0 = pos(k["end"]) if "end" in k else s0 + k.get("dur", 1.0)
+        if e0 - s0 < 0.4: e0 = s0 + 0.8
+        CUT.append([C(k["clip"]), s0, e0, k.get("src", 0.3), "cue"])
+    pool = [C(n) for n in (spec.get("pool") or cutaways) if int(n) not in spec.get("skip", [])]; used = {}
+    def filler(s0, dur=1.0):
+        c = pool[len([x for x in CUT if x[4] == "fill"]) % len(pool)]
+        # early seconds only: AI clips drift away from the photo over time (Korean knife/hand glitches came after ~2 s)
+        srcs = [0.3, 1.0, 0.6]; src = srcs[used.get(c, 0) % 3]; used[c] = used.get(c, 0) + 1
+        CUT.append([c, s0, s0 + dur, src, "fill"])
+    # 3b. a cutaway starts 3 frames before every shortened pause
+    for J in JOINS:
+        near = [x for x in CUT if J - 0.3 <= x[1] <= J + 1.0]
+        cover = [x for x in CUT if x[1] <= J - LEAD and x[2] >= J + 0.2]
+        if cover: continue
+        if near:
+            x = min(near, key=lambda x: x[1]); x[1] = J - LEAD
+            if x[2] - x[1] < 0.6: x[2] = x[1] + 0.9
+        else: filler(J - LEAD)
+    # 4. joins between two talking clips from the same photo
+    for i in range(len(talking) - 1 if not spec.get("plain") else 0):
+        n1, n2 = talking[i], talking[i + 1]
+        if clips[n1]["image"] != clips[n2]["image"]: continue
+        J = first(C(n2))
+        if not any(x[1] <= J + 0.01 and x[2] >= J + 0.3 for x in CUT): filler(J)
+    fills = {(c, snap(max(0.0, s0))) for c, s0, e0, src, kind in CUT if kind == "fill"}   # fillers, by clip + start
+    CUT = sorted([(c, snap(max(0.0, s0)), snap(min(e0, TOTAL)), src) for c, s0, e0, src, _ in CUT], key=lambda x: x[1])
+    CUT = [(c, s0, min(e0, CUT[i + 1][1]) if i + 1 < len(CUT) and CUT[i + 1][1] - s0 >= 0.4 else e0, src)
+           for i, (c, s0, e0, src) in enumerate(CUT)]          # no hidden overlaps: each cutaway ends where the next starts
+    # no flash of the speaker between two overlays (Mexican: 0.08 s and 0.17 s of her between cutaways looked like
+    # jumping, 2026-12-08): a gap under MIN_BACK is bridged by holding the earlier cutaway until the next one starts
+    for i in range(len(CUT) - 1):
+        c, s0, e0, src = CUT[i]; gap = CUT[i + 1][1] - e0
+        if 0 < gap < MIN_BACK:
+            room = dur(os.path.join(V, c + ".mp4")) - 0.05 - (src + CUT[i + 1][1] - s0)
+            CUT[i] = (c, s0, CUT[i + 1][1], round(max(0.0, src + min(0.0, room)), 3))
+    # fewer, longer overlays: a 1 s filler right after a cutaway, or the same clip twice in a row, becomes one shot
+    i = 0
+    while i < len(CUT) - 1:
+        c, s0, e0, src = CUT[i]; n, n0, n1, nsrc = CUT[i + 1]
+        filler_next = (n, n0) in fills and n != c   # only a real filler, never a cue (a 1 s oven cue was swallowed)
+        if abs(n0 - e0) < 0.01 and (n == c or (filler_next and src + (n1 - s0) <= dur(os.path.join(V, c + ".mp4")) - 0.05)):
+            CUT[i] = (c, s0, n1, src); del CUT[i + 1]
+        else: i += 1
+    # never run a cutaway past the end of its clip: with eof_action=pass the speaker shows through for the rest of the
+    # overlay (Mexican hook: 1 s of fries, then 3 s of her = "jumping", 2026-12-08). Start earlier; if the clip is
+    # still too short, play it slower to fit (SLOW[j] = factor)
+    # (2026-12-09: a one-clip pool gave 5 s slow-motion holds and 0.25 s speaker flashes where a trimmed overlay ended
+    # just before the next one.) Overlay longer than its footage allows at 1.12x -> the rest is a different pool clip;
+    # an overlay ending < MIN_BACK before the next one -> the gap is filled by a pool clip too.
+    rot = [0]
+    def nxt(avoid):
+        for _ in range(len(pool)):
+            c2 = pool[rot[0] % len(pool)]; rot[0] += 1
+            if c2 not in avoid: return c2
+        return pool[0]
+    j = 0 if not spec.get("plain") else len(CUT)   # plain: one overlay = one shot, never split or filled with another clip
+    while j < len(CUT):
+        c, s0, e0, src = CUT[j]; D = dur(os.path.join(V, c + ".mp4")) - 0.05
+        src = min(src, max(0.0, D - 1.0)); room = min(D - src, 2.6)   # early seconds only: AI cutaways drift after ~2.5 s (QC 2026-12-09)
+        if e0 - s0 > room * 1.12 + 0.01:
+            m = snap(s0 + room * 1.05)
+            for J in JOINS:   # never split on a join: the second shot starts 3 frames before it, so one shot covers it
+                if J - LEAD - 0.01 < m < J + 0.21: m = snap(J - LEAD)
+            if e0 - m >= 0.4:
+                CUT[j] = (c, s0, m, src)
+                CUT.insert(j + 1, (nxt({c} | ({CUT[j + 1][0]} if j + 1 < len(CUT) else set())), m, e0, 0.3))
+        elif j + 1 < len(CUT):
+            end = s0 + min(e0 - s0, room); gap = CUT[j + 1][1] - end
+            if 0 < gap < MIN_BACK and e0 < CUT[j + 1][1] - 0.01:
+                if gap >= 0.4: CUT.insert(j + 1, (nxt({c, CUT[j + 1][0]}), snap(end), CUT[j + 1][1], 0.3))
+                else: CUT[j] = (c, s0, CUT[j + 1][1], src)
+        j += 1
+    if spec.get("plain"):   # user 2026-12-09: never a flash of the talking shot between two shots (manual-edit rule)
+        MINVIS = 0.6
+        CUT.sort(key=lambda x: x[1])
+        cuts_t = sorted({round(g["o"], 3) for g in segs} | {round(TOTAL, 3)})
+        for j in range(len(CUT)):
+            c, s0, e0, src = CUT[j]
+            nxt_s = CUT[j + 1][1] if j + 1 < len(CUT) else TOTAL
+            if 0 < nxt_s - e0 < MINVIS: e0 = nxt_s                       # tiny gap to the next overlay: hold this shot
+            prv_e = CUT[j - 1][2] if j else 0.0
+            back = max([t for t in cuts_t if t <= s0 + 1e-3] + [prv_e])  # last cut or overlay end before this overlay
+            if 0 < s0 - back < MINVIS: s0 = back                          # talking shot would flash before it: start the overlay there
+            fwd = min([t for t in cuts_t if t >= e0 - 1e-3] + [nxt_s])
+            if 0 < fwd - e0 < MINVIS: e0 = fwd                            # talking shot would flash after it: end the overlay on the cut
+            CUT[j] = (c, snap(s0), snap(e0), src)
+    SLOW = []
+    for j, (c, s0, e0, src) in enumerate(CUT):
+        D = dur(os.path.join(V, c + ".mp4")) - 0.05; L = e0 - s0
+        if src + L > D: src = round(max(0.0, D - L), 3)
+        if spec.get("plain"): src = max(src, 0.3)   # never show a cutaway's first frames: they are the still photo, then it jumps into motion
+        if not spec.get("plain") and L > D - src and not [J for J in JOINS if s0 + (D - src) < J + 0.2 <= e0 + 0.01]:
+            e0 = snap(s0 + D - src)            # no cut needs hiding after the footage ends: end the overlay there (no slow-mo)
+        sl = max(1.0, (e0 - s0) / max(0.1, D - src))
+        if spec.get("plain") and sl > 1.3:   # user 2026-12-09: never freeze a shot. Footage runs out -> back to the talking shot
+            cap = 1.3 * (D - src)            # if that leaves at least 0.6 s of him; a shorter remainder is absorbed by a little more slow-down
+            if (e0 - s0) - cap >= 0.6: e0 = snap(s0 + cap); sl = 1.3
+        SLOW.append(round(sl, 3)); CUT[j] = (c, s0, e0, src)
+        if SLOW[-1] > 1.005: print(f"  {c} {s0:.2f}-{e0:.2f}s: clip too short, played {SLOW[-1]:.2f}x slower")
+    unc = [J for J in JOINS if not any(s0 <= J - LEAD + 0.01 and e0 >= J + 0.2 for _, s0, e0, _ in CUT)]
+    if unc: sys.exit(f"jump cut not covered at {unc}")
+    for c in CUT: print(f"  {c[0]}: {c[1]:.2f}-{c[2]:.2f}s")
+    qc_sheet(V, CUT, os.path.join(E, "qc_cutaways.jpg"))
+    if missing: print("  cue word not heard, used the clip position instead:", ", ".join(missing))
+
+    # 5. audio first (seconds), so QC and captions come from it and the video is encoded only ONCE, captions burned in
+    #    the same pass (user, 2026-12-08: renders were slow; before, the video was encoded twice: edit, then captions)
+    os.makedirs(os.path.join(job, "final"), exist_ok=True)
+    out = os.path.join(job, "final", f"{name}_1080p60.mp4")
+    cout = out[:-4] + "_captions.mp4"
+    ins = [s["clip"] for s in segs] + [c[0] for c in CUT]
+    args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
+    for n in ins: args += ["-i", os.path.join(V, n + ".mp4")]
+    afc, al = [], []
+    for k, s in enumerate(segs):
+        d = s["e"] - s["s"]
+        afc.append(f"[{k}:a]atrim=start={s['s']}:end={s['e']},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
+                   f"afade=t=in:d=0.012,afade=t=out:st={max(0, d - 0.012):.3f}:d=0.012[a{k}]")
+        al.append(f"[a{k}]")
+    afc.append("".join(al) + f"concat=n={len(segs)}:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
+    apre, aud = os.path.join(E, "audio_pre.wav"), os.path.join(E, "audio_final.wav")
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"] + [x for n in segs for x in ("-i", os.path.join(V, n["clip"] + ".mp4"))]
+       + ["-filter_complex", ";".join(afc), "-map", "[aout]", "-c:a", "pcm_s16le", apre])
+    m = sh(["ffmpeg", "-hide_banner", "-nostats", "-i", apre, "-af", "ebur128", "-f", "null", "-"])
+    gain = -14.0 - float(re.search(r"I:\s+(-?[\d.]+) LUFS", m[m.rfind("Summary:"):]).group(1))   # one-pass loudnorm lands short
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", apre,
+        "-af", f"aresample=48000,volume={gain:.2f}dB,alimiter=limit=0.66:level=disabled:attack=1:release=50",
+        "-c:a", "pcm_s16le", "-ar", "48000", aud])
+    os.remove(apre)
+
+    # 6. QC (on the final audio, before any video is encoded)
+    rep = {"final": cout if a.captions else out, "length": round(TOTAL, 2), "shortened_pauses_at": JOINS,
+           "cutaways": [list(c) for c in CUT], "pauses_shortened": len(CUTS), "jump_cuts_allowed": [round(x, 2) for _, x, _ in BARE],
+           "cue_words_missing": missing}
+    m = sh(["ffmpeg", "-hide_banner", "-nostats", "-i", aud, "-af", "ebur128=peak=true", "-f", "null", "-"])
+    summ = m[m.rfind("Summary:"):]
+    rep["lufs"] = float(re.search(r"I:\s+(-?[\d.]+) LUFS", summ).group(1))
+    rep["true_peak_db"] = float(re.search(r"Peak:\s+(-?[\d.]+) dBFS", summ).group(1))
+    rep["pauses_over_0.3s_left"] = [(round(x, 2), round(y - x, 2)) for x, y in pauses(voiced(aud), 0.3)]
+    cap = os.path.join(E, "captions"); os.makedirs(cap, exist_ok=True)
+    wav = os.path.join(cap, "final.wav")
+    sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", aud, "-ac", "1", "-ar", "16000", wav])
+    cached(E, "final_asr", [wav, os.path.join(TCC, "segasr.py"), os.path.join(TCC, "asr.py")], os.path.join(cap, "final_asr.json"),
+           lambda: tool("segasr.py", wav, os.path.join(cap, "seg"), os.path.join(cap, "final_asr.json"), "final"))
+    asr = json.load(open(os.path.join(cap, "final_asr.json"), encoding="utf-8"))
+    heard = asr["final"]["text"]
+    norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower()).split()
+    want = norm(open(os.path.join(E, "script.txt"), encoding="utf-8").read())
+    got = set(norm(heard))
+    rep["script_words_not_heard"] = [w for w in want if w not in got and not w.isdigit()]
+    rep["heard"] = heard
+    ok = abs(rep["lufs"] + 14) <= 0.7 and rep["true_peak_db"] <= -1.5
+    print(f"audio {TOTAL:.1f}s  {rep['lufs']} LUFS  peak {rep['true_peak_db']} dB  "
+          f"pauses>0.3 left {rep['pauses_over_0.3s_left'] or 'none'}  {'OK' if ok else 'CHECK AUDIO'}")
+    if rep["script_words_not_heard"]:
+        # safeguard: a word the script has but the final doesn't is a cut-into-speech bug until a listen proves otherwise
+        print("  !! CHECK BY EAR - script words not heard (a cut may have clipped them):", rep["script_words_not_heard"])
+
+    # 7. captions (.ass from the final audio) -> burned in the one video encode below
+    short, ass_f = None, ""
+    if a.captions:
+        merge_numbers(asr, "final", " ".join(clips[n]["line"] for n in talking))
+        fixed = os.path.join(cap, "final_asr_numbers.json"); json.dump(asr, open(fixed, "w", encoding="utf-8"), ensure_ascii=False)
+        zones = ",".join(f"{pos(z['start']):.2f}-{pos(z['end']) if z.get('end') != 'end' else 999:.2f}:{z['y']}"
+                         for z in capspec.get("zones", []))
+        fd = os.path.join(TCC, "cove-style"); ass = os.path.join(cap, "cove.ass")
+        env = dict(os.environ, COVE_BASE=zones)
+        r = subprocess.run([PY, "-I", "-X", "utf8", os.path.join(fd, "cove_subs.py"), fixed, "final", ass, fd,
+                            capspec.get("serif", "auto"), os.path.join(E, "script.txt")], capture_output=True, text=True, env=env)
+        if r.returncode: sys.exit(r.stderr[-2000:])
+        # libass opens files with plain fopen: Windows paths over 260 characters fail -> work in a short temp folder
+        import tempfile
+        short = tempfile.mkdtemp(prefix="cove")
+        for x in os.listdir(fd):
+            if x.lower().endswith((".ttf", ".otf")): shutil.copy2(os.path.join(fd, x), short)
+        shutil.copy2(ass, short)
+        fdq = short.replace("\\", "/").replace(":", "\\:")
+        m0 = re.search(r"^Dialogue: \d+,(\d+):(\d+):([\d.]+)", open(ass, encoding="utf-8").read(), re.M)
+        t_chk = (int(m0.group(1)) * 3600 + int(m0.group(2)) * 60 + float(m0.group(3)) + 0.3) if m0 else 1.0
+        log = sh(["ffmpeg", "-hide_banner", "-loglevel", "debug", "-y", "-f", "lavfi", "-i", f"color=c=gray:s=1080x1920:r=60:d={t_chk:.2f}",
+                  "-vf", f"ass=cove.ass:fontsdir='{fdq}'", "-f", "null", "-"], cwd=short)
+        if "-> InterTight-SemiBold" not in log: sys.exit("captions: libass did not load the Cove fonts (would fall back to Arial)")
+        ass_f = f",ass=cove.ass:fontsdir='{fdq}'"
+        rep["caption_zones"] = zones
+
+    # 8. render: ONE video encode (captions included); --clean also writes the no-caption file from the same pass
+    fc, vl = [], []
+    # plain: two takes of the same photo meeting with no overlay on top get a short dissolve instead of a jump cut (user 2026-12-09)
+    XF = 0.2
+    fade = {}
+    for k, g in enumerate(segs):
+        fade[k] = False
+        if k and spec.get("plain"):
+            pc = segs[k - 1]["clip"]; same = clips[int(pc[1:])].get("image") == clips[int(g["clip"][1:])].get("image")
+            hid = any(c0 <= g["o"] - 0.02 < c1 for _, c0, c1, _ in CUT) or any(c0 <= g["o"] + 0.02 < c1 for _, c0, c1, _ in CUT)   # an overlay on either side: no talking-to-talking cut is seen
+            if same and not hid: print(f"  !! UNCOVERED SAME-PHOTO JOIN at {g['o']:.2f}s ({pc} -> {g['clip']}): put a matching overlay on it")
+            fade[k] = bool(spec.get("dissolve")) and same and not hid and segs[k]["e"] - segs[k]["s"] > XF + 0.1
+    if any(fade.values()): print("  dissolve on same-photo joins at:", [round(segs[k]["o"], 2) for k in fade if fade[k]])
+    for k, g in enumerate(segs): print(f"  SEG {g['clip']} {g['s']:.2f}-{g['e']:.2f} at {g['o']:.2f} len {g['e']-g['s']:.2f}{' DISSOLVE-IN' if fade[k] else ''}")
+    if os.environ.get("DRYRUN"): sys.exit(0)
+    for k, g in enumerate(segs):
+        L = g["e"] - g["s"]; ext = XF if fade.get(k + 1) else 0.0
+        fc.append(f"[{k}:v]trim=start={g['s']}:end={g['e'] + ext:.3f},setpts=PTS-STARTPTS,fps=24,setsar=1,format=yuv420p,"
+                  f"tpad=stop_mode=clone:stop_duration={ext + 0.05:.2f},trim=duration={L + ext:.3f},setpts=PTS-STARTPTS[v{k}]")
+    cur, curlen = "v0", segs[0]["e"] - segs[0]["s"]
+    for k in range(1, len(segs)):
+        L = segs[k]["e"] - segs[k]["s"]
+        if fade[k]:
+            fc.append(f"[{cur}][v{k}]xfade=transition=fade:duration={XF}:offset={curlen:.3f}[j{k}]")
+        else:
+            fc.append(f"[{cur}][v{k}]concat=n=2:v=1:a=0[j{k}]")
+        cur, curlen = f"j{k}", curlen + L
+    fc.append(f"[{cur}]null[base0]")
+    prev = "base0"
+    for j, (c, s0, e0, src) in enumerate(CUT):
+        i = len(segs) + j
+        # frame-exact joins (2026-12-09): the footage starts 3 frames early and the window opens 1 frame early, so no frame of
+        # the talking shot slips through at a join; it closes 1 frame late only when the next overlay takes over right there
+        pre = min(0.125, src); nxt_on = any(abs(c2[1] - e0) < 0.05 for c2 in CUT[j + 1:])
+        w0, w1 = max(0.0, s0 - 0.042), (e0 + 0.042 if nxt_on else e0 - 0.001)
+        fc.append(f"[{i}:v]trim=start={src - pre:.3f}:duration={(e0 - s0) / SLOW[j] + pre + 0.2:.3f},setpts=(PTS-STARTPTS)*{SLOW[j]}+{s0 - pre * SLOW[j]:.4f}/TB,fps=24,setsar=1,format=yuv420p[c{j}]")
+        fc.append(f"[{prev}][c{j}]overlay=0:0:enable='between(t,{w0:.3f},{w1:.3f})':eof_action=repeat[base{j + 1}]")
+        prev = f"base{j + 1}"
+    fc.append(f"[{prev}]scale=1080:1920:flags=lanczos+accurate_rnd+full_chroma_int"
+              + (f",noise=alls={a.grain:g}:allf=t" if a.grain else "") + ",fps=60,format=yuv420p[vbase]")
+    targets = []
+    if a.captions:
+        if a.clean:
+            fc.append("[vbase]split=2[vclean][vcap]"); fc.append(f"[vcap]null{ass_f},format=yuv420p[vout]")
+            targets = [("[vout]", cout), ("[vclean]", out)]
+        else:
+            fc.append(f"[vbase]null{ass_f},format=yuv420p[vout]"); targets = [("[vout]", cout)]
+    else:
+        targets = [("[vbase]", out)]
+    t0 = time.time()
+    cmd = args + ["-i", aud, "-filter_complex", ";".join(fc)]
+    for lab, path in targets:
+        cmd += ["-map", lab, "-map", f"{len(ins)}:a", *enc.final_args(audio=False), "-r", "60",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", path]
+    sh(cmd, cwd=short)
+    if short: shutil.rmtree(short, ignore_errors=True)
+    if a.captions: rep["captions"] = cout
+    print(f"final {rep['final']}  rendered in {time.time() - t0:.0f}s (one pass, {enc.pick()} {enc.FINAL_PRESET})")
+    if a.captions: print("captions", cout)
+    json.dump(rep, open(os.path.join(E, "auto_report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    main()

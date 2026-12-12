@@ -1,0 +1,16 @@
+jobs/
+logs/
+models/
+batches/
+refvids/
+.batch
+*.env
+!config/*.env.example
+__pycache__/
+*.pyc
+*.bak*
+*.bak-*
+tools/PLAYBOOK.bak*
+tools/PLAYBOOK.md.bak*
+tools/enc_cache.json
+*.zip

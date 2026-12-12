@@ -1,0 +1,52 @@
+{
+ "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown).",
+ "GREEK GRANDMA": {
+  "face": "greek-grandma.jpg",
+  "gender": "f",
+  "country": "Greece",
+  "cuisine": "Greek",
+  "pace": 3.0
+ },
+ "MEXICAN GRANDMA": {
+  "face": "mexican-grandma.jpg",
+  "gender": "f",
+  "country": "Mexico",
+  "cuisine": "Mexican",
+  "pace": 3.0
+ },
+ "KOREAN CHEF": {
+  "face": "korean-chef.jpg",
+  "gender": "m",
+  "country": "Korea",
+  "cuisine": "Korean",
+  "pace": 3.0
+ },
+ "AMERICAN": {
+  "face": "american.jpg",
+  "gender": "m",
+  "country": "America",
+  "cuisine": "American",
+  "pace": 3.0
+ },
+ "AMERICAN 2": {
+  "face": "american-2.jpg",
+  "gender": "m",
+  "country": "America",
+  "cuisine": "American",
+  "pace": 3.0
+ },
+ "AMERICAN 3": {
+  "face": "american-3.jpg",
+  "gender": "m",
+  "country": "America",
+  "cuisine": "American",
+  "pace": 3.0
+ },
+ "AMERICAN 1": {
+  "face": "american.jpg",
+  "gender": "m",
+  "country": "America",
+  "cuisine": "American",
+  "pace": 3.0
+ }
+}

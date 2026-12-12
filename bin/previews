@@ -1,0 +1,8 @@
+#!/bin/bash
+# previews [slug ...]: 540p preview copies of the newest finals -> $REVIEW/vid/<slug>_v<N>.mp4 (N = next free number)
+. "$(dirname "$0")/kitenv"; needbatch; mkdir -p "$REVIEW/vid"
+L="$*"; [ -z "$L" ] && L=$(ls -d "jobs/$BATCH - "* | sed "s|^jobs/$BATCH - ||")
+for s in $L; do F=$(ls -t "jobs/$BATCH - $s"/final/*_1080p60_captions.mp4 2>/dev/null | head -1); [ -z "$F" ] && continue
+  v=1; while [ -e "$REVIEW/vid/${s}_v$v.mp4" ]; do v=$((v+1)); done
+  ffmpeg -v error -y -i "$F" -vf scale=540:-2 -r 30 -c:v libx264 -crf 26 -preset veryfast -c:a aac -b:a 96k -movflags +faststart "$REVIEW/vid/${s}_v$v.mp4" && echo "$REVIEW/vid/${s}_v$v.mp4" &
+done; wait

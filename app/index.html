@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access","notifications"]}</script>
+<style>
+/* VOICE: a quiet production control room; status first, no decoration.
+   IDEA: an edit-suite timeline: each job is a track, each engine a clip block on it.
+   PICTURE: the pipeline track itself, large, with the stage that needs you lit up.
+   COLOUR and TYPE: sage + kraft tan on deep green-black; Space Grotesk titles, Inter body.
+   LAYOUT: left job rail, right job page (track, needs-you card, frames, files, feedback). */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#0f1410);--panel:light-dark(#ffffff,#161d17);--line:light-dark(#dcd8cc,#26302a);--ink:light-dark(#18201a,#e9efe7);--mute:light-dark(#5f675f,#8f9b90);--sage:#8fae8a;--deep:#2f4a33;--kraft:#d4ad7c;--hot:#ff6b3d;--ok:#5fbf74;--err:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+button.primary{background:var(--deep);color:#fff;border-color:var(--deep)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--kraft);outline-offset:2px}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:110px;resize:vertical}
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+.rail{border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px 12px}
+.brand h1{font-size:20px}.brand small{color:var(--mute);display:block;font-size:12px}
+.job{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid transparent;background:none;min-height:56px}
+.job[aria-current=true]{border-color:var(--line);background:var(--bg)}
+.job b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job span{font-size:12px;color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--mute)}
+.d-running{background:var(--kraft)}.d-needs{background:var(--hot)}.d-error{background:var(--err)}.d-done{background:var(--ok)}
+.tabs{display:flex;gap:6px;margin-top:auto;flex-wrap:wrap}
+main{padding:clamp(18px,3vw,40px);display:flex;flex-direction:column;gap:22px;max-width:1240px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.head h2{font-size:clamp(26px,3vw,40px);text-wrap:balance}
+.head p{margin:6px 0 0;color:var(--mute)}
+.track{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 18px 18px;overflow-x:auto}
+.lanes{display:grid;grid-template-columns:repeat(9,minmax(104px,1fr));gap:6px;min-width:940px}
+.blk{position:relative;border-radius:10px;padding:12px 10px 10px;min-height:96px;background:var(--bg);border:1px solid var(--line)}
+.blk .eng{font-size:11px;color:var(--mute);letter-spacing:.02em}
+.blk h3{font-size:15px;margin:3px 0 6px}
+.blk .st{font-size:12px}
+.blk.done{background:color-mix(in srgb,var(--ok) 14%,var(--bg));border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.blk.running{background:color-mix(in srgb,var(--kraft) 20%,var(--bg));border-color:var(--kraft)}
+.blk.needs{background:color-mix(in srgb,var(--hot) 18%,var(--bg));border-color:var(--hot);box-shadow:0 0 0 3px color-mix(in srgb,var(--hot) 25%,transparent)}
+.blk.error{background:color-mix(in srgb,var(--err) 16%,var(--bg));border-color:var(--err)}
+.blk.running::after{content:"";position:absolute;left:10px;right:10px;bottom:6px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--kraft),transparent);animation:run 1.4s linear infinite;background-size:200% 100%}
+@keyframes run{from{background-position:200% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.blk.running::after{animation:none}}
+.engines{display:grid;grid-template-columns:repeat(9,minmax(104px,1fr));gap:6px;min-width:940px;margin-bottom:8px;font-size:12px;color:var(--mute)}
+.engines div{border-top:3px solid var(--sage);padding-top:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{font-size:18px;margin-bottom:10px}
+.needs{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 8%,var(--panel))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.thumbs figure{margin:0}.thumbs img{width:100%;border-radius:8px;display:block;background:var(--bg);aspect-ratio:9/16;object-fit:cover}
+.thumbs figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.files{list-style:none;margin:0;padding:0;font-size:14px}
+.files li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.files li button{min-height:32px;padding:0 10px;font-size:13px}
+.log{font-size:13px;color:var(--mute);max-height:220px;overflow:auto}
+.log div{padding:4px 0;border-bottom:1px dashed var(--line)}
+.copy{font:13px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.mode{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.mode label{margin:0;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);cursor:pointer;font-size:14px}
+.mode input{width:auto;margin-right:8px}
+.mode small{display:block;color:var(--mute);margin-top:4px}
+.empty{color:var(--mute);padding:20px 0}
+.msg{font-size:13px;color:var(--mute)}
+pre.md{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;max-height:60vh;overflow:auto}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.rail{border-right:0;border-bottom:1px solid var(--line)}.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand"><canvas id="logo" width="40" height="40" aria-hidden="true"></canvas><div><h1>Video Studio</h1><small>prompt → generate → edit</small></div></div>
+    <button class="primary" id="newBtn">+ New video</button>
+    <div id="jobs" role="list"></div>
+    <div class="tabs"><button id="rulesBtn">Rules &amp; mistakes</button><button id="refreshBtn">Refresh</button></div>
+  </aside>
+  <main id="main"><p class="empty">Loading…</p></main>
+</div>
+<script type="module">
+{
+const ROOT = "~/Desktop/AI-VIDEO"; // ← change to your work folder ({{WORK_DIR}}), "~" = your user folder
+const STAGES = [
+  ["intake","Intake","Inputs"],["prompt","Prompt","Prompt engine"],["products","Products","Gen engine"],
+  ["frames","Frames","Gen engine"],["storyboard","Storyboard","Gate: your go"],["clips","Clips","Gen engine"],
+  ["qc","QC","Gen engine"],["edit","Edit","Edit engine"],["final","Final","Delivery"]];
+const MODES = [
+  ["master","Master prompt (no copying)","Your master prompt: script with [ ] shots + a character preset. No reference video needed. Default."],
+  ["copy-characters","Copy + my characters","Reference video for shots and rhythm; your script, your angle notes and your preset's face, outfit and environment."],
+  ["copy-1to1","Copy 1/1","Same structure, layout, shot roles and rhythm as the reference; only the visuals inside each role change."],
+  ["copy-format","Copy format, new concept","Keep the reference's format and pacing but invent new shots for a different concept or niche."],
+];
+let desktop = null, jobs = [], current = null, view = "job", lastSeen = {};
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v); } for (const c of kids) if (c != null) e.append(c); return e; };
+const join = (...p) => p.join("/");
+const readJSON = async p => { try { return JSON.parse(await desktop.fs.readFile(p, "utf8")); } catch { return null; } };
+const writeJSON = (p, o) => desktop.fs.writeFile(p, JSON.stringify(o, null, 1), "utf8");
+const ago = ts => { if (!ts) return ""; const s = (Date.now() - new Date(ts).getTime()) / 1000; return s < 90 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : new Date(ts).toLocaleDateString(); };
+const jobState = st => { if (!st) return "idle"; const v = Object.values(st.stages || {}); if (v.some(x => x.state === "error")) return "error"; if (st.needs || v.some(x => x.state === "needs")) return "needs"; if (st.stages?.final?.state === "done") return "done"; if (v.some(x => x.state === "running")) return "running"; return "idle"; };
+
+function drawLogo() { const c = $("#logo"), g = c.getContext("2d"); g.fillStyle = "#2f4a33"; g.beginPath(); g.roundRect(0, 0, 40, 40, 10); g.fill(); g.fillStyle = "#8fae8a"; g.fillRect(8, 12, 24, 5); g.fillStyle = "#d4ad7c"; g.fillRect(8, 20, 16, 5); g.fillStyle = "#ff6b3d"; g.fillRect(8, 28, 9, 5);
+  const big = document.createElement("canvas"); big.width = big.height = 256; const b = big.getContext("2d"); b.scale(6.4, 6.4); b.drawImage(c, 0, 0); return big.toDataURL("image/png"); }
+
+async function loadJobs() {
+  const dir = join(ROOT, "jobs"); let ents = [];
+  try { ents = (await desktop.fs.readdir(dir)).filter(e => e.isDirectory && /^\d{4}-\d\d-\d\d/.test(e.name)); } catch (e) { $("#main").replaceChildren(el("p", { class: "empty", text: "Can't read " + dir + ": " + e.message })); return; }
+  const out = [];
+  for (const e of ents) { const p = join(dir, e.name); out.push({ name: e.name, path: p, job: await readJSON(join(p, "job.json")), status: await readJSON(join(p, "status.json")) }); }
+  out.sort((a, b) => b.name.localeCompare(a.name)); jobs = out;
+  for (const j of jobs) { const s = jobState(j.status), key = j.name; if (lastSeen[key] && lastSeen[key] !== s && (s === "needs" || s === "error" || s === "done")) notify(j, s); lastSeen[key] = s; }
+  renderRail(); if (view === "job") renderJob();
+}
+async function notify(j, s) { try { await desktop.notification.show({ body: (s === "needs" ? "Needs your input: " : s === "error" ? "Error: " : "Finished: ") + j.name + (j.status?.needs?.message ? " — " + j.status.needs.message : "") }); } catch {} }
+
+function renderRail() {
+  const box = $("#jobs"); box.replaceChildren();
+  if (!jobs.length) box.append(el("p", { class: "msg", text: "No jobs yet." }));
+  for (const j of jobs) { const s = jobState(j.status), stg = j.status?.current || "";
+    box.append(el("button", { class: "job", role: "listitem", "aria-current": String(current === j.name && view === "job"), onclick: () => { current = j.name; view = "job"; renderRail(); renderJob(); } },
+      el("b", { text: j.name.replace(/^\d{4}-\d\d-\d\d - /, "") }), el("span", {}, el("i", { class: "dot d-" + s }), document.createTextNode((stg ? stg + " · " : "") + j.name.slice(0, 10))))); }
+}
+
+function stageBlock(key, label, st) {
+  const s = st?.state || "pending";
+  return el("div", { class: "blk " + s }, el("div", { class: "eng", text: s === "needs" ? "needs you" : s }), el("h3", { text: label }), el("div", { class: "st", text: st?.note || "" }));
+}
+
+async function renderJob() {
+  const j = jobs.find(x => x.name === current) || jobs[0]; const m = $("#main");
+  if (!j) { m.replaceChildren(el("div", { class: "card" }, el("h3", { text: "Start your first video" }), el("p", { text: "Press + New video and add the script and a character preset (or a reference video to copy)." }))); return; }
+  current = j.name; const st = j.status || { stages: {} }, jb = j.job || {};
+  const head = el("div", { class: "head" }, el("div", {}, el("h2", { text: jb.title || j.name.replace(/^\d{4}-\d\d-\d\d - /, "") }), el("p", { text: (MODES.find(x => x[0] === jb.mode)?.[1] || "Master prompt") + " · updated " + (ago(st.updated) || "—") })),
+    el("div", { class: "row" }, el("button", { text: "Open folder", onclick: () => desktop.shell.openPath(j.path).catch(() => desktop.shell.showItemInFolder(join(j.path, "job.json")).catch(err => alertMsg(err.message))) })));
+  const track = el("section", { class: "track", "aria-label": "Pipeline" },
+    el("div", { class: "engines" }, ...STAGES.map(x => el("div", { text: x[2] }))),
+    el("div", { class: "lanes" }, ...STAGES.map(([k, l]) => stageBlock(k, l, st.stages?.[k]))));
+  const kids = [head, track];
+  if (st.needs) {
+    const fb = el("textarea", { placeholder: "Your answer, or 'go'" });
+    kids.push(el("section", { class: "card needs" }, el("h3", { text: "Needs you: " + (st.needs.stage || "") }), el("p", { text: st.needs.message || "" }),
+      el("div", { class: "row" }, el("button", { class: "primary", text: "Approve / go", onclick: () => answer(j, "go", "") }), el("button", { text: "Send answer", onclick: () => answer(j, "answer", fb.value) })), fb));
+  }
+  if (!st.updated && !st.stages?.prompt) kids.push(startCard(j));
+  // frames + files
+  const thumbs = el("div", { class: "thumbs" }); const files = el("ul", { class: "files" });
+  kids.push(el("div", { class: "grid2" }, el("section", { class: "card" }, el("h3", { text: "Frames" }), thumbs), el("section", { class: "card" }, el("h3", { text: "Files" }), files, el("h3", { text: "Log", style: "margin-top:16px" }), logBox(st))));
+  kids.push(feedbackCard(j));
+  m.replaceChildren(...kids);
+  fillFrames(j, thumbs); fillFiles(j, files);
+}
+function logBox(st) { const b = el("div", { class: "log" }); for (const l of (st.log || []).slice(-40).reverse()) b.append(el("div", { text: (l.ts ? new Date(l.ts).toLocaleTimeString() + "  " : "") + (l.msg || "") })); if (!(st.log || []).length) b.append(el("div", { text: "Nothing yet." })); return b; }
+function startCard(j) {
+  const msg = "Run the video-pipeline skill for the job folder:\n{{WORK_DIR}}\\jobs\\" + j.name + "\nRead job.json there for the inputs and settings, and keep status.json up to date.";
+  return el("section", { class: "card" }, el("h3", { text: "Start it in Claude" }), el("p", { class: "msg", text: "Paste this into a new chat. Claude reads the job folder and updates this page as it works." }), el("div", { class: "copy", text: msg }),
+    el("div", { class: "row", style: "margin-top:10px" }, el("button", { class: "primary", text: "Copy message", onclick: async e => { try { await navigator.clipboard.writeText(msg); e.target.textContent = "Copied"; } catch { e.target.textContent = "Select and copy the text"; } } })));
+}
+async function answer(j, kind, text) {
+  const p = join(j.path, "answers.json"); const a = (await readJSON(p)) || [];
+  a.push({ ts: new Date().toISOString(), stage: j.status?.needs?.stage || "", kind, text });
+  await writeJSON(p, a); await loadJobs();
+}
+function feedbackCard(j) {
+  const sel = el("select", {}, ...STAGES.map(([k, l]) => el("option", { value: k, text: l }))); sel.value = j.status?.current || "frames";
+  const t = el("textarea", { placeholder: "What's wrong and what it should be like. Example: the hook panel should be before/after photos of famous-looking people, like the reference — not clinic close-ups." });
+  const done = el("span", { class: "msg" });
+  return el("section", { class: "card" }, el("h3", { text: "Tell Claude what to fix" }), el("p", { class: "msg", text: "Saved to feedback.json in the job folder. Claude fixes it, then adds the lesson to the mistakes log so the next video doesn't repeat it." }),
+    el("label", { text: "Which part" }), sel, el("label", { text: "Feedback" }), t,
+    el("div", { class: "row", style: "margin-top:10px" }, el("button", { class: "primary", text: "Save feedback", onclick: async () => { if (!t.value.trim()) return; const p = join(j.path, "feedback.json"); const a = (await readJSON(p)) || []; a.push({ ts: new Date().toISOString(), stage: sel.value, text: t.value.trim(), status: "open" }); await writeJSON(p, a); t.value = ""; done.textContent = "Saved. Tell Claude: 'read feedback.json'."; } }), done));
+}
+async function fillFrames(j, box) {
+  let ents = []; try { ents = (await desktop.fs.readdir(join(j.path, "frames"))).filter(e => e.isFile && /\.(jpe?g|png)$/i.test(e.name)).sort((a, b) => a.name.localeCompare(b.name)); } catch {}
+  if (!ents.length) { box.append(el("p", { class: "msg", text: "No frames yet." })); return; }
+  for (const e of ents.slice(0, 40)) { const img = el("img", { alt: e.name, loading: "lazy" }); box.append(el("figure", {}, img, el("figcaption", { text: e.name.replace(/\.\w+$/, "") })));
+    desktop.fs.readFile(join(j.path, "frames", e.name), "base64").then(b => { img.src = "data:image/" + (/png$/i.test(e.name) ? "png" : "jpeg") + ";base64," + b; }).catch(() => {}); }
+}
+async function fillFiles(j, ul) {
+  const want = ["storyboard.jpg", "hook_mock.jpg", "input/pack.json", "clips.json", "feedback.json"];
+  for (const sub of ["", "input", "final"]) { let ents = []; try { ents = await desktop.fs.readdir(sub ? join(j.path, sub) : j.path); } catch { continue; }
+    for (const e of ents) { const rel = sub ? sub + "/" + e.name : e.name; if (!e.isFile) continue; if (sub === "final" || want.includes(rel)) ul.append(el("li", {}, el("span", { text: rel }), el("button", { text: "Open", onclick: () => desktop.shell.openPath(join(j.path, rel)).catch(err => alertMsg(err.message)) }))); } }
+  if (!ul.children.length) ul.append(el("li", {}, el("span", { class: "msg", text: "Nothing yet." })));
+}
+function alertMsg(t) { const m = $("#main"); m.prepend(el("p", { class: "msg", text: t })); }
+
+function renderNew() {
+  view = "new"; renderRail();
+  const title = el("input", { placeholder: "e.g. brand-store-dupes" });
+  const script = el("textarea", { placeholder: "Paste the script word for word", style: "min-height:180px" });
+  const chr = el("input", { type: "file", accept: "image/*" }), ref = el("input", { type: "file", accept: "video/*" }), prods = el("input", { type: "file", accept: "image/*", multiple: "" });
+  const preset = el("input", { placeholder: "e.g. AMERICAN 2 (other characters: put the preset inside a bracket, [KOREAN CHEF: ...])" });
+  const acct = el("input", { placeholder: "your Flow email (/u/N/)" }), notes = el("textarea", { placeholder: "Optional: camera angles per shot (Shot 3: low angle...), layout notes, anything that overrides the defaults", style: "min-height:80px" });
+  const modeBox = el("div", { class: "mode" }, ...MODES.map(([k, l, d], i) => el("label", {}, el("input", { type: "radio", name: "mode", value: k, ...(i === 0 ? { checked: "" } : {}) }), document.createTextNode(l), el("small", { text: d }))));
+  const out = el("p", { class: "msg" });
+  const go = el("button", { class: "primary", text: "Create job", onclick: async () => {
+    const id = (title.value.trim() || "video").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
+    const mode = document.querySelector("input[name=mode]:checked").value;
+    const need = mode === "master" ? [script.value.trim(), preset.value.trim()] : mode === "copy-characters" ? [script.value.trim(), preset.value.trim(), ref.files[0]] : [script.value.trim(), chr.files[0], ref.files[0]];
+    if (need.some(x => !x)) { out.textContent = mode === "master" ? "Add the script and the character preset." : mode === "copy-characters" ? "Add the script, the character preset and the reference video." : "Add the script, the character photo and the reference video."; return; }
+    const d = new Date(), name = d.toISOString().slice(0, 10) + " - " + id, p = join(ROOT, "jobs", name);
+    go.disabled = true; out.textContent = "Copying files…";
+    try {
+      for (const s of ["input", "input/products", "frames", "clips", "final"]) await desktop.fs.mkdir(join(p, s), { recursive: true });
+      const save = async (f, rel) => desktop.fs.writeFile(join(p, rel), new Uint8Array(await f.arrayBuffer()));
+      const ext = f => (f.name.match(/\.\w+$/) || [""])[0].toLowerCase();
+      if (chr.files[0]) await save(chr.files[0], "input/character" + ext(chr.files[0])); if (ref.files[0]) await save(ref.files[0], "input/reference" + ext(ref.files[0]));
+      for (const f of prods.files) await save(f, "input/products/" + f.name);
+      await writeJSON(join(p, "job.json"), { v: 1, id, title: id, created: d.toISOString(), mode, preset: preset.value.trim(), script: script.value.trim(), character: chr.files[0] ? "input/character" + ext(chr.files[0]) : "from assets/cast (preset)", reference: ref.files[0] ? "input/reference" + ext(ref.files[0]) : "", products: [...prods.files].map(f => "input/products/" + f.name), productsNote: prods.files.length ? "" : (mode === "copy-1to1" || mode === "copy-format" ? "make _pro from reference crops" : "use assets/brand"), flowAccount: acct.value.trim(), notes: notes.value.trim() });
+      await writeJSON(join(p, "status.json"), { v: 1, current: "intake", updated: d.toISOString(), stages: { intake: { state: "done", note: "inputs saved" } }, needs: null, log: [{ ts: d.toISOString(), msg: "Job created in Video Studio" }] });
+      current = name; view = "job"; await loadJobs();
+    } catch (e) { out.textContent = "Couldn't create the job: " + e.message; go.disabled = false; }
+  } });
+  $("#main").replaceChildren(el("div", { class: "head" }, el("div", {}, el("h2", { text: "New video" }), el("p", { text: "Master mode: script + character preset. Copy mode: script + character photo + reference video. Claude stops only at the storyboard." }))),
+    el("section", { class: "card" }, el("h3", { text: "Mode" }), modeBox,
+      el("label", { text: "Name" }), title, el("label", { text: "Script (one [ ] per photo)" }), script,
+      el("label", { text: "Character preset (master / copy + my characters)" }), preset,
+      el("div", { class: "grid2" }, el("div", {}, el("label", { text: "Character photo (copy mode; master mode uses assets/cast)" }), chr), el("div", {}, el("label", { text: "Reference video (copy modes)" }), ref)),
+      el("label", { text: "Other product photos (optional; otherwise made from reference crops)" }), prods,
+      el("label", { text: "Flow account" }), acct, el("label", { text: "Notes" }), notes,
+      el("div", { class: "row", style: "margin-top:14px" }, go, out)));
+}
+
+async function renderRules() {
+  view = "rules"; renderRail(); const p = join(ROOT, "tools/PLAYBOOK.md"); let md = "";
+  try { md = await desktop.fs.readFile(p, "utf8"); } catch (e) { md = "Can't read PLAYBOOK.md: " + e.message; }
+  const i = md.indexOf("## Prompt-engine mistakes log"); const mistakes = i >= 0 ? md.slice(i) : "No mistakes log yet.";
+  const ed = el("textarea", { style: "min-height:50vh;font:13px/1.5 ui-monospace,Consolas,monospace" }); ed.value = md; const msg = el("span", { class: "msg" });
+  $("#main").replaceChildren(el("div", { class: "head" }, el("div", {}, el("h2", { text: "Rules & mistakes" }), el("p", { text: "The playbook all three engines follow. Edit it here; Claude reads it at the start of every job." }))),
+    el("section", { class: "card" }, el("h3", { text: "Mistakes log" }), el("pre", { class: "md", text: mistakes })),
+    el("section", { class: "card" }, el("h3", { text: "PLAYBOOK.md" }), ed, el("div", { class: "row", style: "margin-top:10px" }, el("button", { class: "primary", text: "Save playbook", onclick: async () => { try { await desktop.fs.writeFile(p, ed.value, "utf8"); msg.textContent = "Saved."; } catch (e) { msg.textContent = "Couldn't save: " + e.message; } } }), msg)));
+}
+
+async function boot() {
+  desktop = await claude.use("desktop");
+  if (!desktop?.fs) {
+    const m = $("#main"); m.replaceChildren(el("div", { class: "card" }, el("h3", { text: "Install Video Studio as an app" }), el("p", { text: "It reads your job folders and shows each video's pipeline, so it only works as a desktop app." })));
+    if ((await desktop?.install.state()) === "available") m.firstChild.append(el("button", { class: "primary", text: "Install as app", onclick: () => desktop.install.request().catch(() => {}) }));
+    else m.firstChild.append(el("p", { class: "msg", text: "Open it in the Claude desktop app and choose Install as app." }));
+    return;
+  }
+  desktop.app.dock.setIcon(drawLogo()).catch(() => {});
+  desktop.window.setOptions({ width: 1280, height: 860, minWidth: 720, minHeight: 560 }).catch(() => {});
+  $("#newBtn").onclick = renderNew; $("#rulesBtn").onclick = renderRules; $("#refreshBtn").onclick = loadJobs;
+  const first = el("div", { class: "card" }, el("h3", { text: "Allow access to your work folder" }), el("p", { text: "Video Studio needs to read and write your job folders and show notifications." }), el("button", { class: "primary", text: "Allow and load jobs", onclick: async () => { try { await desktop.permissions.request(["full-access", "notifications"]); } catch {} start(); } }));
+  const ps = await desktop.permissions.state().catch(() => ({}));
+  if (ps["full-access"] === "granted") start(); else $("#main").replaceChildren(first);
+}
+async function start() { await loadJobs(); setInterval(() => { if (view === "job") loadJobs(); }, 8000); }
+drawLogo(); boot();
+}
+</script>
+</body>
+</html>
