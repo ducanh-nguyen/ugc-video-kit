@@ -11,7 +11,7 @@
 # It ends with a full check (kit doctor). DOCTOR_OK = ready to make videos.
 set -e
 [ "$(id -u)" = 0 ] || { echo "run as root"; exit 1; }
-CFG="${KIT_CONFIG:-/root/ugc-kit.env}"
+CFG="${KIT_CONFIG:-/root/ugc-kit.env}"; OLD=""
 TOKEN="${UGC_TOKEN:-}"; ACC_A="${UGC_ACCOUNT_A:-}"; ACC_B="${UGC_ACCOUNT_B:-}"; NAME="${UGC_NAME:-}"; INBOX="${UGC_INBOX:-}"
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -33,6 +33,7 @@ if [ -f "$CFG" ]; then
   [ -z "$INBOX" ] && INBOX="$(old KIT_SUGGEST_TOKEN)"
   ROLE="$(old KIT_ROLE)"
 fi
+if [ -z "$TOKEN" ] && [ -f /root/.useapi.env ]; then TOKEN="$( ( set -a; . /root/.useapi.env >/dev/null 2>&1; printf '%s' "$USEAPI_TOKEN" ) )"; fi
 # ask for anything missing, up front, so the rest can run unattended (only when a terminal is attached)
 if { [ -z "$TOKEN" ] || [ -z "$ACC_A" ] || [ -z "$NAME" ]; } && [ -r /dev/tty ] && ( : < /dev/tty ) 2>/dev/null; then
   echo "UGC video kit setup: 4 questions, then it installs by itself (~10 min)."
@@ -48,7 +49,12 @@ echo "Installing system packages..."
 apt-get update -qq
 apt-get install -y -qq ffmpeg python3-venv python3-pip git curl unzip >/dev/null
 KIT=/root/ugc-video-kit
+if [ -d "$KIT" ] && [ ! -d "$KIT/.git" ]; then
+  # an older copy of the kit (zip): keep it aside, bring its jobs, logs and models over
+  OLD="$KIT.old-$(date +%Y%m%d-%H%M)"; mv "$KIT" "$OLD"; echo "Old kit moved to $OLD (jobs, logs and models are carried over)"
+fi
 [ -d "$KIT/.git" ] || git clone -q https://github.com/ducanh-nguyen/ugc-video-kit.git "$KIT"
+if [ -n "$OLD" ]; then for d in jobs logs models; do [ -d "$OLD/$d" ] && [ ! -e "$KIT/$d" ] && mv "$OLD/$d" "$KIT/$d"; done; fi
 git config --global --add safe.directory "$KIT"
 echo "Installing Python libraries..."
 [ -x /opt/ugc-venv/bin/python ] || python3 -m venv /opt/ugc-venv
