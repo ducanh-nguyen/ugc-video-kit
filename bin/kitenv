@@ -19,6 +19,12 @@ kit_check_update() {
   return 0
 }
 kit_check_update
+# Lesson reminder (user, 2026-12-13): editor servers are told to send lessons with kit suggest.
+suggest_check() {   # $1 = what just finished
+  [ "${KIT_ROLE:-editor}" = owner ] && { echo "LESSON_CHECK: $1. Owner: put any new rule in tools/PLAYBOOK.md (Mistakes log + Revision history), then kit save."; return 0; }
+  local n; n=$(grep -c "^$(date +%Y-%m-%d)" "$KIT/suggestions.log" 2>/dev/null); n=${n:-0}
+  echo "SUGGEST_CHECK: $1. Before reporting, send every lesson from it that should hold for future videos with kit suggest, one per lesson: \"RULE: ... | WHY: ... | EXAMPLE: job, photo/clip, before -> after\" (corrections the editor made, problems you fixed that the playbook did not prevent, unclear or wrong rules; not one-off taste). Suggestions sent from this server today: $n."
+}
 needbatch() { [ -n "$BATCH" ] || { echo "No batch set: run  kit batch <YYYY-MM-DD>" >&2; exit 1; }; }
 jobdir() { needbatch; echo "jobs/$BATCH - $1"; }
 acct_email() { case "$1" in B|b) echo "$FLOW_ACCOUNT_B";; *) echo "$FLOW_ACCOUNT_A";; esac; }

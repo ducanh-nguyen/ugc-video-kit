@@ -8,4 +8,5 @@
 bash tools/reedit.sh "$BATCH - $s" > "logs/final_$s.log" 2>&1
 F=$(ls -t "$J"/final/*_1080p60_captions.mp4 2>/dev/null | head -1)
 r=$("$PY" tools/jumpcheck.py "$F" 2>&1 | tail -3); echo "$r" >> "logs/final_$s.log"
+suggest_check "video $s finished"
 if echo "$r" | grep -q "FLASHES (shot shorter than 0.4 s): \[\]" && echo "$r" | grep -q "FREEZES (picture still >= 0.3 s): \[\]"; then echo "$(date +%H:%M) FINAL_OK $s"; else echo "$(date +%H:%M) FINAL_BAD $s :: $r"; fi

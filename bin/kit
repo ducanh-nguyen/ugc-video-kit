@@ -37,7 +37,9 @@ update)
        git diff --quiet "$old" "$new" -- requirements.txt || "${KIT_PYTHON:-/opt/ugc-venv/bin/python}" -m pip install -q -r requirements.txt
        echo "Re-read tools/PLAYBOOK.md before continuing."; fi ;;
 version) git log -1 --format='%h %cd  %s' --date=format:'%Y-%m-%d %H:%M' ;;
-batch) [ -n "$1" ] || { echo "current batch: $(cat .batch 2>/dev/null || echo none)"; exit 0; }; echo "$1" > .batch; echo "batch = $1" ;;
+batch) [ -n "$1" ] || { echo "current batch: $(cat .batch 2>/dev/null || echo none)"; exit 0; }
+  prev=$(cat .batch 2>/dev/null); echo "$1" > .batch; echo "batch = $1"
+  if [ -n "$prev" ] && [ "$prev" != "$1" ]; then . bin/kitenv >/dev/null 2>&1; suggest_check "batch $prev is done (end-of-batch sweep: list its lessons and send any not sent yet)"; fi ;;
 account) . bin/kitenv; f="$(jobdir "$1")/input/account"; [ -d "$(dirname "$f")" ] || { echo "no job $1"; exit 1; }; echo "${2^^}" > "$f"; echo "$1 -> account ${2^^}" ;;
 status) exec bin/clipstatus ;;
 watchdog) exec bash tools/watchdog.sh ;;
