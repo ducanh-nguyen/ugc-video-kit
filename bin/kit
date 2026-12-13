@@ -80,7 +80,15 @@ doctor)
     for a in A B; do v="FLOW_ACCOUNT_$a"; [ -z "${!v}" ] && continue
       echo "$r" | grep -q "${!v}" && p "useapi has account $a" OK || { p "useapi has account $a" "NOT FOUND on useapi.net"; ok=0; }; done
   fi
-  [ -n "$KIT_SUGGEST_TOKEN" ] && p "suggestion inbox" "set" || p "suggestion inbox" "not set (suggestions shown as text)"
+  if [ -n "$KIT_SUGGEST_TOKEN" ]; then   # really ask GitHub (user, 2026-12-14: "set" hid a dead token)
+    c=$(curl -s -m 15 -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $KIT_SUGGEST_TOKEN" -H "Accept: application/vnd.github+json" \
+        "https://api.github.com/repos/ducanh-nguyen/ugc-video-kit/issues?per_page=1")
+    case "$c" in
+      200) p "suggestion inbox" "OK (token works, ${#KIT_SUGGEST_TOKEN} chars)" ;;
+      401) p "suggestion inbox" "REJECTED: bad or expired token (${#KIT_SUGGEST_TOKEN} chars; a fine-grained token is 93). Ask the owner for a new one" ;;
+      *)   p "suggestion inbox" "PROBLEM (GitHub answered $c): check the token has Issues read/write on ugc-video-kit" ;;
+    esac
+  else p "suggestion inbox" "not set (suggestions shown as text)"; fi
   p "kit version" "$(git log -1 --format='%h %cd' --date=short)"
   [ $ok = 1 ] && echo DOCTOR_OK || echo DOCTOR_PROBLEMS ;;
 *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;

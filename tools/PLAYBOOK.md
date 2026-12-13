@@ -363,6 +363,7 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 
 ### Mistakes log
 *(one line per lesson: date, what went wrong, why, new rule)*
+- **2026-12-14 · Trong's inbox test failed with 401 Bad credentials while `kit doctor` said "suggestion inbox set".** Why: doctor only checked that a token existed; the saved token was 192 characters (a fine-grained token is 93), so it was most likely pasted twice into the hidden prompt. Rule: `kit doctor` now asks GitHub and prints OK / REJECTED with the token length; a new token is entered with the hidden prompt and pasted ONCE.
 - **2026-12-13 · No editor suggestion ever reached the owner.** Why: Trong's server ran an old kit (718345c, before the inbox) until it updated, and after that his Claude never sent any lesson: the auto-suggest rule lived only in the playbook and was easy to forget. Rule: the kit itself reminds Claude: `SUGGEST_CHECK` after every `finalize` and on `kit batch <new>`; act on it before the report.
 - **2026-12-13 · Finals looked soft: clips were downloaded at 720p.** Why: since 2026-12-08 the edit used the 720p Flow clips (~2.4 Mbps) stretched to 1080x1920, because Flow's 1080p upscale had made skin look plastic before the Realism Lock fix. Rule (user: "download the videos as 1080p going forward"): every clip's chosen take is downloaded at 1080p from Flow before the edit (`finalize` does it; `flow_api.py upscale` now follows the pack's pinned `take`), and the edit runs with `--hd`. Exporting 4K from a 720p source adds nothing.
 - **2026-12-11 · Hand and glass out of proportion (Seifu tree-drink P3, 2nd redo: "the hand and cup are unproportionate and unrealistic").** Why: "10-12 cm, fills the frame" plus a hand pinching the sprig makes the wide lens blow up whatever is nearest. Rule: close-ups of a small object with a hand: about 20 cm, the object fills about two thirds of the width, one hand only when the action needs one, and a REAL-WORLD SCALE LOCK (true sizes, e.g. rocks glass about 8 cm = about a palm wide; hand at the same distance as the object, never nearer the lens).
@@ -730,6 +731,7 @@ Also fixed without being asked: script typos "In greek" → "In Greece", "have t
 |---|---|---|---|---|
 | 1 | 2026-12-13 | "Are you exporting 4K? Is it downloading 1080p from Flow?" then "download the videos as 1080p going forward" | Checked: clips were 720p, finals 1080x1920 60 fps ~18 Mbps (no 4K). Now `finalize` upscales each clip's chosen take to 1080p in Flow and `reedit.sh` runs `auto_edit.py --hd`; `flow_api.py upscale` follows the pinned take and skips clips already done | Finals looked soft: clips were downloaded at 720p |
 | 2 | 2026-12-13 | "Every day, will it auto-suggest?" then "Yes, add it" | `bin/kitenv` `suggest_check`: `finalize` and `kit batch <new>` print `SUGGEST_CHECK` (editor) / `LESSON_CHECK` (owner) with today's sent count | No editor suggestion ever reached the owner |
+| 3 | 2026-12-14 | Trong's inbox test: "Bad credentials" | `kit doctor` now tests the inbox token against GitHub (OK / REJECTED + length) | Doctor said "set" for a dead token |
 
 ---
 
