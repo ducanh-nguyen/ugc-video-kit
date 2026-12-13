@@ -506,8 +506,18 @@ def cmd_clips(job, a):
     cmd_status(job, a)
 
 
-def run_upscale(job, st, n, res):
+def take_for(job, pack, st, n):
+    """(file, Flow id) of the take the edit uses: the pack's pinned "take" if set, else the latest take."""
     c = st["clips"][str(n)]
+    pin = next((x.get("take") for x in pack.get("clips") or [] if int(x["n"]) == n), None)
+    if not pin: return c.get("file"), c.get("id")
+    if pin == "cta": return None, None   # CTA clip copied from the library: no Flow id in this job
+    f = f"clips/C{n:02d}.mp4" if pin == "r1" else f"clips/C{n:02d}_{pin}.mp4"
+    return f, (c.get("takes") or {}).get(f)
+
+
+def run_upscale(job, st, n, res, f, mid):
+    c = {"file": f, "id": mid}
     body = {"mediaGenerationId": c["id"], "resolution": res, "async": True}  # no email: the id already names the account
     r = call_retry("POST", "/videos/upscale", body)
     jid = r.get("jobid") or r.get("jobId")
@@ -521,18 +531,25 @@ def run_upscale(job, st, n, res):
 
 
 def cmd_upscale(job, a):
-    """Upscale every finished clip (its latest take) to 1080p (or 4K on Ultra) into clips_1080p/."""
-    st = load_state(job); sel = only(a.only); res = a.res
-    todo = [k for k, c in st["clips"].items() if c.get("state") == "done" and c.get("id")
-            and (not sel or int(k) in sel) and (a.force or (c.get("up") or {}).get(res) is None)]
+    """Upscale every finished clip (its pinned take, else its latest) to 1080p (or 4K on Ultra) into clips_1080p/."""
+    pack, st = load_pack(job), load_state(job); sel = only(a.only); res = a.res
+    todo = {}
+    for k, c in st["clips"].items():
+        if c.get("state") != "done" or (sel and int(k) not in sel): continue
+        f, mid = take_for(job, pack, st, int(k))
+        if not f or not mid: log(f"scene {k}: no Flow id for its take, skipped (the edit resizes it)"); continue
+        up = (c.get("up") or {}).get(res) or {}
+        done_f = os.path.join(job, "clips_" + res.lower(), os.path.basename(f))
+        if not a.force and up.get("src") == f and os.path.exists(done_f): continue   # already upscaled
+        todo[k] = (f, mid)
     log(f"upscaling {len(todo)} clip(s) to {res}")
     with cf.ThreadPoolExecutor(max_workers=max(1, int(a.parallel))) as ex:
-        futs = {ex.submit(run_upscale, job, st, int(k), res): k for k in todo}
+        futs = {ex.submit(run_upscale, job, st, int(k), res, *todo[k]): k for k in todo}
         for fu in cf.as_completed(futs):
             k = futs[fu]
             try:
                 f, mid = fu.result()
-                st["clips"][k].setdefault("up", {})[res] = {"file": f, "id": mid}; log(f"scene {k}: {res} -> {f}")
+                st["clips"][k].setdefault("up", {})[res] = {"file": f, "id": mid, "src": todo[k][0]}; log(f"scene {k}: {res} -> {f}")
             except Exception as e:
                 log(f"scene {k}: upscale FAILED {e}")
             save_state(job, st)

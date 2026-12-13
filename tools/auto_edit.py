@@ -11,7 +11,7 @@ Steps, all automatic:
   3. tight pacing: pauses over 0.25 s inside a talking clip are shortened to 0.18 s (joins: 0.16 s, 0.20 s after . ? !), and a cutaway always starts 3 frames before
      each one (a cue cutaway moved there, or a filler from the pool), so there is no jump cut
   4. every join between two talking clips made from the same photo is covered by a cutaway
-  5. render: 720p Flow clips, lanczos to 1080x1920, light grain, 60 fps (repeated frames, no AI frames), ~18 Mbps,
+  5. render: Flow's 1080p takes with --hd (default in reedit.sh / finalize; 720p take + lanczos for any clip Flow refused), 1080x1920, light grain, 60 fps (repeated frames, no AI frames), ~18 Mbps,
      loudness -14 LUFS, then a separate limiter pass (ceiling 0.66)
   6. QC report: length, loudness, true peak, pauses left, the words heard vs the script
   7. --captions: Cove captions (numbers as digits like the script; moved off the product by the caption zones),
