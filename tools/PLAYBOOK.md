@@ -92,6 +92,7 @@ Put each character's face photo, and optionally a short voice clip, in `{{WORK_D
 | AMERICAN 1 (= Seifu; the master prompt's "AMERICAN 1", outfit "OUTFIT AMERICA") | `american.jpg` (new face photo 2026-12-09) | none (Omni picks) |
 | AMERICAN 2 | `american-2.jpg` | |
 | GREEK GRANDMA | `greek-grandma.jpg` | none (Omni picks) |
+| AMERICAN 3 (durag + honey-blonde dreadlocks, olive ribbed tee; added 2026-12-14) | `american-3.jpg` (photo the user sent) | none (Omni picks) |
 | *(add a row per preset you use)* | | |
 
 ---
@@ -753,6 +754,11 @@ Also fixed without being asked: script typos "In greek" → "In Greece", "have t
 | 3 | 2026-12-14 | Trong's inbox test: "Bad credentials" | `kit doctor` now tests the inbox token against GitHub (OK / REJECTED + length) | Doctor said "set" for a dead token |
 | 4 | 2026-12-14 | "check suggestions": yes to #3-#8, #12, #15-#19, #21 ("full word is needed but still sharp, no dead space"; "zoom in to the prop or character speaking each shot"); #9, #10, #14 left open | Playbook: 11a end/closing-line rows, Appendix B camera default + NO MUSIC, interview-hook photo exception, approved-suggestions list; `bin/kit` + `install.sh` token cleanup and `kit version` fix | Editor lessons from Trong's 2026-12-13 jobs |
 | 5 | 2026-12-14 | #14: "you already check everything right? would this speed things up or slow things down" then "agreed"; then "add in and do if requested" | #9 link card, #10 Flow credit report, #14 clip preview added as on-request-only rules | Editor suggestions that are useful sometimes but would slow every job |
+
+#### 2026-12-14 · Batch (scripts 1-3 × AMERICAN 1, GREEK GRANDMA, MEXICAN GRANDMA, KOREAN CHEF + new AMERICAN 3): banana churro bites, cauliflower cheese, beef potato soup
+| # | Date | You asked | What changed | Rule added to PLAYBOOK log |
+|---|---|---|---|---|
+| 1 | 2026-12-14 | Three scripts + three reference videos for Seifu, Greek, Mexican, Korean and the new AMERICAN 3 (face photo sent) | 15 jobs `jobs/2026-12-14 - <churro|cauli-cheese|potato-soup>-<character>` built by `/root/mkpacks_1214.py` + `/root/setup1214.py`. AMERICAN 3 = the master prompt's AMERICAN 3 preset (marble/walnut kitchen + olive tree, OUTFIT AMERICA 3, durag + dreadlocks kept in OUTFIT, flag pin); face `assets/cast/american-3.jpg`; book = 99 Healthy Swaps (cover attached), CTA clips generated (no library yet; save after QC). Other characters reuse the 2026-12-11 tree-drink CTA + book clips (same three lines). Script 3's "(camera zoom down smoothly)" = the end of hook clip 1a, never spoken; the beef (not chicken) and a plain unbranded potato pouch as the script says. Every clip prompt: smooth zoom toward the props in use + NO MUSIC (suggestions #6/#19). Seifu's photos made first for review; the others follow with his approved shots as composition references | (none) |
 
 ---
 
