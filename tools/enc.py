@@ -90,8 +90,13 @@ FINAL_PRESET = os.environ.get("ENC_PRESET", "fast")   # fast = slow quality at 1
 
 
 
-def final_args(audio=True):
-    a = [FINAL_PRESET if x == "FINAL_PRESET" else x for x in FINAL[pick()]] + COMMON
+# 4K delivery (user, 2026-12-14): the same encoder settings at 38 Mbps average (peak 50, buffer 76) for the 2160x3840 file,
+# upscaled from Flow's 1080p clips. Higher bitrate so the platforms' 4K re-encode keeps grain and skin texture.
+UHD_RATES = {"18M": "38M", "24M": "50M", "36M": "76M"}
+
+
+def final_args(audio=True, uhd=False):
+    a = [FINAL_PRESET if x == "FINAL_PRESET" else (UHD_RATES.get(x, x) if uhd else x) for x in FINAL[pick()]] + COMMON
     if audio:
         a += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
     return a

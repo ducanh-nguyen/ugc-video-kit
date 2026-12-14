@@ -636,27 +636,39 @@ def main():
         fc.append(f"[{i}:v]trim=start={src - pre:.3f}:duration={(e0 - s0) / SLOW[j] + pre + 0.2:.3f},setpts=(PTS-STARTPTS)*{SLOW[j]}+{s0 - pre * SLOW[j]:.4f}/TB,fps=24,setsar=1,format=yuv420p[c{j}]")
         fc.append(f"[{prev}][c{j}]overlay=0:0:enable='between(t,{w0:.3f},{w1:.3f})':eof_action=repeat[base{j + 1}]")
         prev = f"base{j + 1}"
-    fc.append(f"[{prev}]scale=1080:1920:flags=lanczos+accurate_rnd+full_chroma_int"
-              + (f",noise=alls={a.grain:g}:allf=t" if a.grain else "") + ",fps=60,format=yuv420p[vbase]")
+    # 4K delivery (user, 2026-12-14): a 2160x3840 file from the same pass, upscaled (lanczos) from the 1080p clips BEFORE the
+    # grain and captions, so the captions are drawn at 4K (sharp) and the grain is fine. The 1080p file stays the working copy
+    # that jumpcheck, the QC sheets and the board previews read. UHD=0 skips the 4K file.
+    uhd = os.environ.get("UHD", "1") != "0"
+    grain = f",noise=alls={a.grain:g}:allf=t" if a.grain else ""
+    if uhd:
+        fc.append(f"[{prev}]split=2[pre1k][pre4k]"); prev = "pre1k"
+        fc.append(f"[pre4k]scale=2160:3840:flags=lanczos+accurate_rnd+full_chroma_int{grain},fps=60,format=yuv420p[v4k]")
+    fc.append(f"[{prev}]scale=1080:1920:flags=lanczos+accurate_rnd+full_chroma_int{grain},fps=60,format=yuv420p[vbase]")
+    out4k = out.replace("_1080p60", "_2160p60")
     targets = []
     if a.captions:
         if a.clean:
             fc.append("[vbase]split=2[vclean][vcap]"); fc.append(f"[vcap]null{ass_f},format=yuv420p[vout]")
-            targets = [("[vout]", cout), ("[vclean]", out)]
+            targets = [("[vout]", cout, False), ("[vclean]", out, False)]
         else:
-            fc.append(f"[vbase]null{ass_f},format=yuv420p[vout]"); targets = [("[vout]", cout)]
+            fc.append(f"[vbase]null{ass_f},format=yuv420p[vout]"); targets = [("[vout]", cout, False)]
+        if uhd:
+            fc.append(f"[v4k]null{ass_f},format=yuv420p[vout4k]"); targets.append(("[vout4k]", out4k[:-4] + "_captions.mp4", True))
     else:
-        targets = [("[vbase]", out)]
+        targets = [("[vbase]", out, False)] + ([("[v4k]", out4k, True)] if uhd else [])
     t0 = time.time()
     cmd = args + ["-i", aud, "-filter_complex", ";".join(fc)]
-    for lab, path in targets:
-        cmd += ["-map", lab, "-map", f"{len(ins)}:a", *enc.final_args(audio=False), "-r", "60",
+    for lab, path, big in targets:
+        cmd += ["-map", lab, "-map", f"{len(ins)}:a", *enc.final_args(audio=False, uhd=big), "-r", "60",
                 "-c:a", "aac", "-b:a", "192k", "-ar", "48000", path]
     sh(cmd, cwd=short)
     if short: shutil.rmtree(short, ignore_errors=True)
     if a.captions: rep["captions"] = cout
     print(f"final {rep['final']}  rendered in {time.time() - t0:.0f}s (one pass, {enc.pick()} {enc.FINAL_PRESET})")
     if a.captions: print("captions", cout)
+    for _, path, big in targets:
+        if big: print("4K", path); rep["final_4k"] = path
     json.dump(rep, open(os.path.join(E, "auto_report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 

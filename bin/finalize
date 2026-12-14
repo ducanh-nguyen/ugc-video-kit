@@ -9,6 +9,10 @@
 if "$PY" tools/check_1080p.py "$J" | tee -a "logs/upscale_$s.log" | grep -q "RESET \["; then "$PY" tools/flow_api.py upscale "$J" --res 1080p --parallel 1 >> "logs/upscale_$s.log" 2>&1; fi
 bash tools/reedit.sh "$BATCH - $s" > "logs/final_$s.log" 2>&1
 F=$(ls -t "$J"/final/*_1080p60_captions.mp4 2>/dev/null | head -1)
-r=$("$PY" tools/jumpcheck.py "$F" 2>&1 | tail -3); echo "$r" >> "logs/final_$s.log"
+# 4K delivery file (user, 2026-12-14): written by the same render; missing = the render did not finish
+[ -f "${F/_1080p60/_2160p60}" ] || echo "NO 4K FILE for $s" >> "logs/final_$s.log"
+# the call to action starts 2.5 s after the caption zone does (see auto_edit captions.zones); used by the long-hold check
+CTA=$("$PY" -c "import json,sys;z=json.load(open(sys.argv[1])).get('caption_zones') or '';print(float(z.split('-')[0])+2.5 if z else '')" "$J/edit/auto_report.json" 2>/dev/null)
+r=$("$PY" tools/jumpcheck.py "$F" ${CTA:+--cta $CTA} 2>&1 | tail -4); echo "$r" >> "logs/final_$s.log"
 suggest_check "video $s finished"
-if echo "$r" | grep -q "FLASHES (shot shorter than 0.4 s): \[\]" && echo "$r" | grep -q "FREEZES (picture still >= 0.3 s): \[\]"; then echo "$(date +%H:%M) FINAL_OK $s"; else echo "$(date +%H:%M) FINAL_BAD $s :: $r"; fi
+if echo "$r" | grep -q "FLASHES (shot shorter than 0.4 s): \[\]" && echo "$r" | grep -q "FREEZES (picture still >= 0.3 s): \[\]"; then echo "$(date +%H:%M) FINAL_OK $s $(echo "$r" | grep -q "LONG HOLDS.*: \[\]" || echo "(LONG HOLDS: see log)")"; else echo "$(date +%H:%M) FINAL_BAD $s :: $r"; fi

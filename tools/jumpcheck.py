@@ -3,7 +3,9 @@ Every frame is compared with the one before it (24 fps, grey, 270x480). A real s
 a jump cut (same shot, head/hands snap to a new place) scores in a middle band that normal motion never reaches.
 Prints every frame change above JUMP and says whether it is a planned cut. Exit 1 if an unplanned jump is found."""
 import sys, json, subprocess, numpy as np
-f = sys.argv[1]; planned = json.loads(sys.argv[2]) if len(sys.argv) > 2 else []
+args = sys.argv[1:]; cta = None
+if "--cta" in args: k = args.index("--cta"); cta = float(args[k + 1]); del args[k:k + 2]
+f = args[0]; planned = json.loads(args[1]) if len(args) > 1 else []
 W, H = 270, 480
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-vf", f"fps=60,scale={W}:{H},format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout
 fr = np.frombuffer(raw, np.uint8).reshape(-1, H, W).astype(np.int16)
@@ -39,4 +41,11 @@ print("FLASHES (shot shorter than 0.4 s):", fl)
 fz = [round(a, 2) for a, b in zip(ts, ts[1:]) if b - a >= 0.3]
 print("FREEZES (picture still >= 0.3 s):", fz)
 fl = fl + fz
+# long-hold check (user, 2026-12-14, from the 1214 references: one shot per 1-1.5 s while the recipe is shown): any shot
+# held over 2.5 s before the call to action (--cta = its start in seconds; without it the whole video) is reported.
+# Report only (it does not fail the video): the fix is more cutaways in the shot plan, made before the clips.
+cuts = [0.0] + iso + [ts[-1] + 1 / 60]
+end = cta if cta is not None else cuts[-1]
+lh = [(round(a, 2), round(min(b, end) - a, 2)) for a, b in zip(cuts, cuts[1:]) if a < end and min(b, end) - a > 2.5]
+print("LONG HOLDS (shot over 2.5 s before the CTA, start/length):", lh)
 sys.exit(1 if bad or fl else 0)
