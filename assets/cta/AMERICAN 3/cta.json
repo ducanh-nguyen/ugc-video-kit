@@ -1,0 +1,24 @@
+{
+ "preset": "AMERICAN 3",
+ "from": "jobs/2026-12-14 - churro-american-3",
+ "clips": [
+  {
+   "line": "If you want more recipes like this, my recipe cookbook has 99 recipes for you to try.",
+   "length": "8s",
+   "src": "jobs/2026-12-14 - churro-american-3/clips/C03.mp4",
+   "hd": false
+  },
+  {
+   "line": "You can find it through the link on my profile page, or if you are watching from Facebook the link is down in the captions below.",
+   "length": "10s",
+   "src": "jobs/2026-12-14 - churro-american-3/clips/C04.mp4",
+   "hd": false
+  },
+  {
+   "line": "Comment yes for more recipes like this, and follow me so you don't miss the next one.",
+   "length": "8s",
+   "src": "jobs/2026-12-14 - churro-american-3/clips/C05.mp4",
+   "hd": false
+  }
+ ]
+}
