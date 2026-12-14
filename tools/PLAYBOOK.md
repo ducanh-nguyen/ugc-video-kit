@@ -598,6 +598,10 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
   - **Hook delivery (#15):** the hook line is said naturally, like talking to a friend, never acted or over-dramatic.
   - **Closing lines (#21):** see 11a: last word heard in full, then 0.1–0.3 s, sharp, no dead space.
   - **Camera (#19):** see Appendix B clip prompts: smooth zoom toward the props (or the speaker) on every shot; a bracket note in the script overrides it.
+- **On request only (user, 2026-12-14: "add in and do if requested"; suggestions #9, #10, #14 from Trong):** do these ONLY when the user asks, never by default:
+  - **Credit report (#10):** read the Google Flow account balance before the first photo and after the last clip, log both in `credits.log`, and report the difference (e.g. 12,844 -> 12,820 = 24 credits); say so if the account is shared and the number may include other work.
+  - **Clip preview before the edit (#14):** put each rendered clip on the review page Videos tab and wait for the user's flags before the final edit. Not default: clip QC, glitch gates and the final Opus check already run, and waiting slows batches and overnight mode.
+  - **Cookbook link card (#9):** no link card unless the user asks (the old link no longer exists). When used: below the mouth (chin may be covered), above the captions, measured per video with `link_card.py --top`.
 
 ### Working rules for Claude (moved here from Claude's own memory, 2026-12-12; nothing is kept outside this playbook)
 - **Everything runs on the server** (user, 2026-12-12: "everything needs to be done on the VPS"): reference videos, frame sheets, ffmpeg, photos, clips, QC, edits. The editor's computer only relays files (upload attachments straight to the server; download small JPG sheets only to look at them). Long runs go in the background (`nohup … &`, two-step start) and are checked through their logs.
@@ -748,6 +752,7 @@ Also fixed without being asked: script typos "In greek" → "In Greece", "have t
 | 2 | 2026-12-13 | "Every day, will it auto-suggest?" then "Yes, add it" | `bin/kitenv` `suggest_check`: `finalize` and `kit batch <new>` print `SUGGEST_CHECK` (editor) / `LESSON_CHECK` (owner) with today's sent count | No editor suggestion ever reached the owner |
 | 3 | 2026-12-14 | Trong's inbox test: "Bad credentials" | `kit doctor` now tests the inbox token against GitHub (OK / REJECTED + length) | Doctor said "set" for a dead token |
 | 4 | 2026-12-14 | "check suggestions": yes to #3-#8, #12, #15-#19, #21 ("full word is needed but still sharp, no dead space"; "zoom in to the prop or character speaking each shot"); #9, #10, #14 left open | Playbook: 11a end/closing-line rows, Appendix B camera default + NO MUSIC, interview-hook photo exception, approved-suggestions list; `bin/kit` + `install.sh` token cleanup and `kit version` fix | Editor lessons from Trong's 2026-12-13 jobs |
+| 5 | 2026-12-14 | #14: "you already check everything right? would this speed things up or slow things down" then "agreed"; then "add in and do if requested" | #9 link card, #10 Flow credit report, #14 clip preview added as on-request-only rules | Editor suggestions that are useful sometimes but would slow every job |
 
 ---
 
