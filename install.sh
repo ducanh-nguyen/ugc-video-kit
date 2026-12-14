@@ -68,6 +68,7 @@ mkdir -p "$KIT/jobs" "$KIT/logs" /root/review
 
 umask 077
 { echo "# /root/ugc-kit.env : this server's own settings (written by install.sh). Never commit, never paste into chat."
+  INBOX="$(printf '%s' "$INBOX" | LC_ALL=C tr -cd 'A-Za-z0-9_')"   # drop a Windows BOM/CR (suggestion #17)
   printf 'USEAPI_TOKEN=%q\nFLOW_ACCOUNT_A=%q\nFLOW_ACCOUNT_B=%q\nUSEAPI_EMAIL=%q\nKIT_EDITOR_NAME=%q\nKIT_ROLE=%q\nKIT_REVIEW_DIR=/root/review\nKIT_SUGGEST_TOKEN=%q\n' \
     "$TOKEN" "$ACC_A" "$ACC_B" "$ACC_A" "${NAME:-$(hostname)}" "${ROLE:-editor}" "$INBOX"; } > "$CFG"
 chmod 600 "$CFG"

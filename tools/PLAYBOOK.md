@@ -231,6 +231,7 @@ Two ways to drive Flow; pick one in section 0 ("How Claude drives Flow"), or say
 - **Never attach reference-video stills**, even if the JSON says to.
 - Frames that don't show her (other people, prop-only shots): no character photo.
 - Hand-only POV shots: attach the character photo so the hand, skin tone and sleeve match her.
+- **Exception, interview hooks (user 2026-12-14, suggestion #18 from Trong):** the photos of ONE multi-person interview scene reference each other. Make the two-shot first (anchor), then every other angle of that scene (walk-up, close-ups, reverse angle, phone shot) attaches the anchor + the face crops under a SCENE LOCK line (same corner, outfits, bags, mic, light). A phone shown in the hook displays the body's first selfie photo (attach it with a PHONE SCREEN LOCK line).
 - Every photo: the face photo ONLY (user 2026-12-10: "all image prompts should use that structure. You don't need additional scene references"). No photo 1 / anchor attachment, no `SCENE REFERENCE:` block. Every prompt = IDENTITY, IMAGE QUALITY, OUTFIT, ENVIRONMENT, CAMERA + COMPOSITION; kitchen and outfit consistency comes from the OUTFIT and ENVIRONMENT text. `ref_gate` refuses any photo attachment.
 - Every clip (speaking or silent): the picked photo as the **first frame** (Chrome: Frames to Video / start frame), nothing else. No character photo, no voice reference: ingredients make Omni invent new shots, backgrounds and objects. The face is already locked in the photo.
 - Send frame and clip prompts from the JSON **verbatim**.
@@ -307,7 +308,8 @@ Tools: `tools\talking-clip-cut\` (full commands in Appendix F). Word timings com
 | Change of thought | 0.4–0.5 s allowed, with no noise inside |
 | Longest pause in the final | **never over 0.4 s** |
 | Hook (first ~10 s) | joins ≤ 0.25 s, the fastest part of the video |
-| Video end | 0.1–0.3 s after the last word (0.18 s) |
+| Video end | 0.1–0.3 s after the last word (0.18 s), measured from the REAL end of the word: the last word is heard in full (soft endings included, check by STT/ear), then cut sharp, no dead space (user 2026-12-14) |
+| Hook's closing line (mid-video) | same: last word in full, then 0.1–0.3 s, no 0.45 s air anywhere |
 | Sentence running across two clips (no full stop) | J-cut: the next clip's voice starts 0.15–0.25 s before the picture changes |
 
 - **Speed:** 1.0x by default. 1.1x (pitch kept) only for a clip slower than about 2.5 words/s. Never above 1.1x outside the hook; if the first 10 s are under about 3.7 words/s, ask before speeding the hook clips to 1.2–1.25x.
@@ -363,6 +365,7 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 
 ### Mistakes log
 *(one line per lesson: date, what went wrong, why, new rule)*
+- **2026-12-14 · Editor suggestions reviewed (Trong, #3-#21).** Lessons from his 2026-12-13 jobs (xmas-baked-oats-jgrandma, xmas-tree-drink-jgrandma, sephora-lv): closing word clipped at 0.18 s; still camera felt dead; interview hook photos came out with different people/outfits; ingredients appeared before the script added them; POV steps built as talking shots; CTA clips came back with music; mojibake in CTA captions; a whole-job retry wasted credits; acted hooks sounded fake; Windows added a BOM to the inbox token (401). Rules: in 11a, Appendix B clip prompts, 6B Ingredients and the "Approved editor suggestions" list in Standing rules. Code: `kit` strips BOM/CR/spaces from the inbox token; `kit version` also answers to --version/-v; the help text no longer prints a code line.
 - **2026-12-14 · Trong's inbox test failed with 401 Bad credentials while `kit doctor` said "suggestion inbox set".** Why: doctor only checked that a token existed; the saved token was 192 characters (a fine-grained token is 93), so it was most likely pasted twice into the hidden prompt. Rule: `kit doctor` now asks GitHub and prints OK / REJECTED with the token length; a new token is entered with the hidden prompt and pasted ONCE.
 - **2026-12-13 · No editor suggestion ever reached the owner.** Why: Trong's server ran an old kit (718345c, before the inbox) until it updated, and after that his Claude never sent any lesson: the auto-suggest rule lived only in the playbook and was easy to forget. Rule: the kit itself reminds Claude: `SUGGEST_CHECK` after every `finalize` and on `kit batch <new>`; act on it before the report.
 - **2026-12-13 · Finals looked soft: clips were downloaded at 720p.** Why: since 2026-12-08 the edit used the 720p Flow clips (~2.4 Mbps) stretched to 1080x1920, because Flow's 1080p upscale had made skin look plastic before the Realism Lock fix. Rule (user: "download the videos as 1080p going forward"): every clip's chosen take is downloaded at 1080p from Flow before the edit (`finalize` does it; `flow_api.py upscale` now follows the pack's pinned `take`), and the edit runs with `--hd`. Exporting 4K from a 720p source adds nothing.
@@ -584,6 +587,18 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 
 - **2026-12-12 · Headroom that survives every re-make (Greek pea P3, user):** fix it in the CLIP: the clip prompt opens with a quick ~20%% zoom-in toward the face so the top edge cuts the hair/headscarf, then holds. Builder: `CLIP_FIX` in setup1212.py. Korean pepper P3 greenish half: accepted by the user.
 
+- **Approved editor suggestions (user, 2026-12-14; all from Trong):**
+  - **Step photos (#3):** when a step photo attaches the previous step's photo, its prompt also says what is NOT in the glass/bowl yet (e.g. "NO CRANBERRIES YET: only the sprig and clear drink"); check every step photo against the script order before picking.
+  - **POV notes (#4):** a "POV" note in a script bracket = a hands-only cutaway with the character off frame, never a talking shot.
+  - **Hook example image (#5):** photo 1 copies the user's example image's framing and pose closely, and never adds an action that neither the image nor the recipe contains.
+  - **NO MUSIC (#6):** every clip prompt ends with "NO MUSIC" (talking, CTA and master-prompt packs too); after rendering, check the background level between words (music floor about -38 dB = re-render; clean about -50 dB).
+  - **CTA captions (#7):** never high in the frame; the CTA caption zone stays in the lower half, below the book title.
+  - **Mojibake (#8):** before the edit, scan pack.json for broken characters (â€™, â€œ, Ã) and replace them with plain ASCII quotes.
+  - **Retries (#12):** a retry after `flow_api.py clips` re-runs ONLY the clips whose Cnn.mp4 is missing (`--only <missing>`), never the whole job (a whole-job retry made _r2 takes of good clips, about 210 credits wasted).
+  - **Hook delivery (#15):** the hook line is said naturally, like talking to a friend, never acted or over-dramatic.
+  - **Closing lines (#21):** see 11a: last word heard in full, then 0.1–0.3 s, sharp, no dead space.
+  - **Camera (#19):** see Appendix B clip prompts: smooth zoom toward the props (or the speaker) on every shot; a bracket note in the script overrides it.
+
 ### Working rules for Claude (moved here from Claude's own memory, 2026-12-12; nothing is kept outside this playbook)
 - **Everything runs on the server** (user, 2026-12-12: "everything needs to be done on the VPS"): reference videos, frame sheets, ffmpeg, photos, clips, QC, edits. The editor's computer only relays files (upload attachments straight to the server; download small JPG sheets only to look at them). Long runs go in the background (`nohup … &`, two-step start) and are checked through their logs.
 - **"AMERICAN 1" = Seifu** (also spelled Sefu): Black man, early 40s, black blazer over an open black shirt, gold watch, Miami penthouse kitchen over a marina. Face and CTA clips are in `assets/`.
@@ -732,6 +747,7 @@ Also fixed without being asked: script typos "In greek" → "In Greece", "have t
 | 1 | 2026-12-13 | "Are you exporting 4K? Is it downloading 1080p from Flow?" then "download the videos as 1080p going forward" | Checked: clips were 720p, finals 1080x1920 60 fps ~18 Mbps (no 4K). Now `finalize` upscales each clip's chosen take to 1080p in Flow and `reedit.sh` runs `auto_edit.py --hd`; `flow_api.py upscale` follows the pinned take and skips clips already done | Finals looked soft: clips were downloaded at 720p |
 | 2 | 2026-12-13 | "Every day, will it auto-suggest?" then "Yes, add it" | `bin/kitenv` `suggest_check`: `finalize` and `kit batch <new>` print `SUGGEST_CHECK` (editor) / `LESSON_CHECK` (owner) with today's sent count | No editor suggestion ever reached the owner |
 | 3 | 2026-12-14 | Trong's inbox test: "Bad credentials" | `kit doctor` now tests the inbox token against GitHub (OK / REJECTED + length) | Doctor said "set" for a dead token |
+| 4 | 2026-12-14 | "check suggestions": yes to #3-#8, #12, #15-#19, #21 ("full word is needed but still sharp, no dead space"; "zoom in to the prop or character speaking each shot"); #9, #10, #14 left open | Playbook: 11a end/closing-line rows, Appendix B camera default + NO MUSIC, interview-hook photo exception, approved-suggestions list; `bin/kit` + `install.sh` token cleanup and `kit version` fix | Editor lessons from Trong's 2026-12-13 jobs |
 
 ---
 
@@ -1021,7 +1037,7 @@ Sections in order: shot line in CAPS → **CAMERA** (who holds the phone, cm dis
 #### Clip prompts (Omni Flash)
 - `Scene:` copies the reference motion only, then: "Nothing else happens: no extra glances, reactions, gestures or camera moves beyond what is written." Single-shot clips add "No cuts."; clips with short reference scenes list each hard cut as its own shot.
 - Dialogue: `She says: "..."` + "SHE SAYS ONLY THESE WORDS, NOTHING ELSE." Voice-over: `Voice-over (her voice, off-camera): "..."` + "VOICE-OVER ONLY. SHE DOES NOT SPEAK ON CAMERA, HER LIPS DO NOT MOVE." Silent PIP: "SHE DOES NOT SPEAK. HER LIPS STAY CLOSED."
-- One camera line: THE CAMERA HOLDS COMPLETELY STILL / ALMOST STILL WITH A VERY SLIGHT DRIFT / HANDHELD ... / PANS / ZOOMS. Then ambience, then "NO MUSIC. NO SUBTITLES. NO TEXT ON SCREEN."
+- One camera line. **Default for every clip (user 2026-12-14, replaces "shot by shot"/still camera):** "Camera: the camera zooms in smoothly toward <the props in use>" (toward the character speaking when there are no props); never a locked camera. A camera note in brackets inside a script line, e.g. "(camera zoom down smoothly)", overrides the default for that clip and is never spoken or captioned. Then ambience, then "NO MUSIC. NO SUBTITLES. NO TEXT ON SCREEN." on EVERY clip (talking and CTA clips too).
 - **Lengths: only 4, 6, 8 or 10 s** (model `omni-flash`), picked at 3.5 words/sec + 0.5 s. Lines over ~35–38 words are split into two clips (same image, part 1/2).
 
 #### JSON format (paste-ready, `v: 2`)

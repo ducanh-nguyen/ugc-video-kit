@@ -100,7 +100,7 @@ Sections in order: shot line in CAPS → **CAMERA** (who holds the phone, cm dis
 ## Clip prompts (Omni Flash)
 - `Scene:` copies the reference motion only, then: "Nothing else happens: no extra glances, reactions, gestures or camera moves beyond what is written." Single-shot clips add "No cuts."; clips with short reference scenes list each hard cut as its own shot.
 - Dialogue: `She says: "..."` + "SHE SAYS ONLY THESE WORDS, NOTHING ELSE." Voice-over: `Voice-over (her voice, off-camera): "..."` + "VOICE-OVER ONLY. SHE DOES NOT SPEAK ON CAMERA, HER LIPS DO NOT MOVE." Silent PIP: "SHE DOES NOT SPEAK. HER LIPS STAY CLOSED."
-- One camera line: THE CAMERA HOLDS COMPLETELY STILL / ALMOST STILL WITH A VERY SLIGHT DRIFT / HANDHELD ... / PANS / ZOOMS. Then ambience, then "NO MUSIC. NO SUBTITLES. NO TEXT ON SCREEN."
+- One camera line. **Default for every clip (user 2026-12-14, replaces "shot by shot"/still camera):** "Camera: the camera zooms in smoothly toward <the props in use>" (toward the character speaking when there are no props); never a locked camera. A camera note in brackets inside a script line, e.g. "(camera zoom down smoothly)", overrides the default for that clip and is never spoken or captioned. Then ambience, then "NO MUSIC. NO SUBTITLES. NO TEXT ON SCREEN." on EVERY clip (talking and CTA clips too).
 - **Lengths: only 4, 6, 8 or 10 s** (model `omni-flash`), picked at 3.5 words/sec + 0.5 s. Lines over ~35–38 words are split into two clips (same image, part 1/2).
 
 ## JSON format (paste-ready, `v: 2`)
