@@ -71,11 +71,32 @@ def dur(path):
 def snap(x): return round(round(x * FPS) / FPS, 4)
 
 
+def reuse_source(job, pack, c):
+    """(source job dir, source clip) for a clip with "reuse_from": a talking clip = the source clip with the same line word for word;
+    a silent cutaway = the source's tablet close-up cutaways in order (the k-th reused silent clip here = the k-th there)."""
+    jd = job.rstrip("/\\"); batch = os.path.basename(jd).split(" - ")[0]
+    sj = os.path.join(os.path.dirname(jd), f"{batch} - {c['reuse_from']}")
+    sp = json.load(open(os.path.join(sj, "input", "pack.json")))
+    if c.get("line"):
+        m = [x for x in sp["clips"] if x.get("line") == c["line"]]
+        if len(m) != 1: sys.exit(f"reuse: clip {c['n']}: {len(m)} clips in {sj} with the same line")
+        return sj, m[0]
+    cta_imgs = {x["image"] for x in sp["clips"] if x.get("line") and any(y.get("reuse_from") and y.get("line") == x["line"] for y in pack["clips"])}
+    tab = {f["n"] for f in sp.get("frames", []) if "tablet" in f.get("prompt", "")} - set(cta_imgs)
+    src = sorted([x for x in sp["clips"] if not x.get("line") and x["image"] in tab], key=lambda x: x["n"])
+    mine = sorted([x for x in pack["clips"] if x.get("reuse_from") and not x.get("line")], key=lambda x: x["n"])
+    if len(src) != len(mine): sys.exit(f"reuse: {len(mine)} silent reused clips here, {len(src)} tablet cutaways in {sj}")
+    return sj, src[[x["n"] for x in mine].index(c["n"])]
+
+
 # ---------- 1. takes ----------
 def collect_takes(job, pack, hd=False):
     d = os.path.join(job, "takes"); os.makedirs(d, exist_ok=True)
     for c in pack["clips"]:
-        n = int(c["n"]); base = os.path.join(job, "clips", f"C{n:02d}")
+        n = int(c["n"]); base = os.path.join(job, "clips", f"C{n:02d}"); cj = job
+        if c.get("reuse_from"):  # 2026-12-15: CTA/iPad clips made once in another job of the same batch (setup1215 "reuse_from")
+            cj, sc = reuse_source(job, pack, c); n_src = int(sc["n"]); base = os.path.join(cj, "clips", f"C{n_src:02d}")
+            c = dict(c, take=sc.get("take")); print(f"  reuse: clip {n} = {os.path.basename(cj)} C{n_src:02d}")
         if c.get("take"): src = f"{base}_{c['take']}.mp4" if c["take"] != "r1" else base + ".mp4"
         else:
             cands = [base + ".mp4"] + sorted(glob.glob(base + "_r*.mp4"), key=lambda f: int(re.search(r"_r(\d+)", f).group(1)))
@@ -83,7 +104,7 @@ def collect_takes(job, pack, hd=False):
             if not cands: sys.exit(f"clip {n} has no take in clips\\")
             src = cands[-1]
         if hd:  # --hd: the same take, upscaled by Flow to 1080p (flow_api.py upscale -> clips_1080p/)
-            up = os.path.join(job, "clips_1080p", os.path.basename(src))
+            up = os.path.join(cj, "clips_1080p", os.path.basename(src))
             if os.path.exists(up) and os.path.getmtime(up) >= os.path.getmtime(src): src = up
             else:
                 print(f"  --hd: clip {n} has no 1080p upscale of {os.path.basename(src)} (Flow refused it): 720p take, lanczos to 1080x1920")
