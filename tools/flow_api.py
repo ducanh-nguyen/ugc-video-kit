@@ -135,6 +135,22 @@ def download(url, dest):
     return dest
 
 
+def download_media(url, mid, dest):
+    """2026-12-15: the link in a generate reply can answer 403. Then ask /assets/<id> for a fresh link (or the bytes)."""
+    try:
+        return download(url, dest)
+    except Exception as e:
+        if not mid: raise ApiError(0, f"download failed: {e}")
+        log(f"  download refused ({str(e)[:60]}), fetching a fresh link")
+        r = call_retry("GET", "/assets/" + urllib.parse.quote(mid, safe=""))
+        if r.get("encodedImage"):
+            open(dest, "wb").write(base64.b64decode(r["encodedImage"])); return dest
+        u = r.get("url") or r.get("videoUrl")
+        if not u: raise ApiError(0, f"download failed and no fresh link: {e}")
+        try: return download(u, dest)
+        except Exception as e2: raise ApiError(0, f"download failed twice: {e2}")
+
+
 # ------------------------------------------------------------------ job state
 def load_pack(job):
     p = os.path.join(job, "input", "pack.json")
@@ -245,7 +261,8 @@ def save_image(item, dest):
         if not url and r.get("encodedImage"):
             open(dest, "wb").write(base64.b64decode(r["encodedImage"])); return g.get("mediaGenerationId")
     if not url: raise ApiError(0, "image has no URL yet")
-    download(url, dest); return g.get("mediaGenerationId")
+    download_media(url, g.get("mediaGenerationId"), dest)
+    return g.get("mediaGenerationId")
 
 
 
@@ -469,7 +486,7 @@ def run_clip(job, pack, st, c, model, res, start_frame):
         k = 2
         while os.path.exists(os.path.join(job, "clips", f"C{n:02d}_r{k}.mp4")): k += 1
         dest = os.path.join(job, "clips", f"C{n:02d}_r{k}.mp4")
-    download(m[0]["videoUrl"], dest)
+    download_media(m[0]["videoUrl"], m[0].get("mediaGenerationId"), dest)
     return n, os.path.relpath(dest, job), m[0].get("mediaGenerationId")
 
 
@@ -532,7 +549,7 @@ def run_upscale(job, st, n, res, f, mid):
     if not m: raise ApiError(0, f"no upscaled video in response: {resp}")
     base = os.path.splitext(os.path.basename(c["file"]))[0]
     dest = os.path.join(job, "clips_" + res.lower(), base + ".mp4")
-    download(m[0]["videoUrl"], dest)
+    download_media(m[0]["videoUrl"], m[0].get("mediaGenerationId"), dest)
     return os.path.relpath(dest, job), m[0].get("mediaGenerationId")
 
 
