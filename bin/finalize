@@ -4,7 +4,8 @@
 . "$(dirname "$0")/kitenv"; s="$1"; J="$(jobdir "$s")"
 "$KIT/bin/idle_wait" "$s"; mkdir -p "$J/edit"
 # 1080p from Flow (user, 2026-12-13): upscale every clip's chosen take before the edit; skips ones already done
-"$PY" tools/flow_api.py upscale "$J" --res 1080p --parallel 1 > "logs/upscale_$s.log" 2>&1
+# 4 at a time: the upscale gate in flow_api.py spaces every start on this server 15 s apart (2026-12-16)
+"$PY" tools/flow_api.py upscale "$J" --res 1080p --parallel 4 > "logs/upscale_$s.log" 2>&1
 # a download cut off part way leaves an unreadable file (2026-12-14): reset it and fetch it once more
 if "$PY" tools/check_1080p.py "$J" | tee -a "logs/upscale_$s.log" | grep -q "RESET \["; then "$PY" tools/flow_api.py upscale "$J" --res 1080p --parallel 1 >> "logs/upscale_$s.log" 2>&1; fi
 # at most 2 renders at once (2026-12-15: three 4K renders at ~6.5 GB each ran the 23 GB server out of memory and two were killed)

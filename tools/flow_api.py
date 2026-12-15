@@ -553,6 +553,56 @@ def run_upscale(job, st, n, res, f, mid):
     return os.path.relpath(dest, job), m[0].get("mediaGenerationId")
 
 
+# ---- spaced-out upscales (user, 2026-12-16: "space out the apis") ----
+# 2026-12-10: 12 upscales started in the same second (3 jobs x 4) got 403 UNUSUAL_ACTIVITY captchas. The cause was the
+# burst, not the parallel count: every upscale start on this server now goes through one gate (a file lock shared by
+# all jobs and processes) that keeps FLOW_UP_GAP seconds (default 15) between starts. A captcha refusal doubles the gap
+# (up to 120 s) for everyone and the clip is retried after the wait; each success eases the gap back toward the default.
+GATE = os.environ.get("FLOW_UP_GATE", "/root/flow_upscale_gate.json")
+GAP0 = float(os.environ.get("FLOW_UP_GAP", "15"))
+
+
+def _gate(update):
+    import fcntl
+    with open(GATE + ".lock", "a") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        try: g = json.load(open(GATE))
+        except Exception: g = {}
+        g.setdefault("gap", GAP0); g.setdefault("last", 0.0)
+        r = update(g)
+        json.dump(g, open(GATE, "w"))
+        return r
+
+
+def upscale_gate_wait():
+    def u(g):
+        w = g["last"] + g["gap"] - time.time()
+        if w > 0: time.sleep(w)
+        g["last"] = time.time(); return g["gap"]
+    return _gate(u)
+
+
+def upscale_gate_result(ok):
+    def u(g):
+        g["gap"] = max(GAP0, g["gap"] * 0.8) if ok else min(120.0, g["gap"] * 2); return g["gap"]
+    return _gate(u)
+
+
+def run_upscale_spaced(job, st, n, res, f, mid):
+    for i in range(3):
+        upscale_gate_wait()
+        try:
+            r = run_upscale(job, st, n, res, f, mid); upscale_gate_result(True); return r
+        except ApiError as e:
+            if i == 2 or ("UNUSUAL_ACTIVITY" not in str(e) and "captcha" not in str(e).lower() and e.code != 403): raise
+            gap = upscale_gate_result(False)
+            log(f"scene {n}: captcha refused, gap now {gap:.0f}s, retrying"); _gate_log(job, "refused")
+
+
+def _gate_log(job, what):
+    with open(os.path.join(job, "logs_upscale_gate.txt"), "a") as f: f.write(f"{time.strftime('%H:%M:%S')} {what}\n")
+
+
 def cmd_upscale(job, a):
     """Upscale every finished clip (its pinned take, else its latest) to 1080p (or 4K on Ultra) into clips_1080p/."""
     pack, st = load_pack(job), load_state(job); sel = only(a.only); res = a.res
@@ -567,7 +617,7 @@ def cmd_upscale(job, a):
         todo[k] = (f, mid)
     log(f"upscaling {len(todo)} clip(s) to {res}")
     with cf.ThreadPoolExecutor(max_workers=max(1, int(a.parallel))) as ex:
-        futs = {ex.submit(run_upscale, job, st, int(k), res, *todo[k]): k for k in todo}
+        futs = {ex.submit(run_upscale_spaced, job, st, int(k), res, *todo[k]): k for k in todo}
         for fu in cf.as_completed(futs):
             k = futs[fu]
             try:
