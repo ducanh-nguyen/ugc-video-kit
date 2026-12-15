@@ -6,4 +6,6 @@
 USEAPI_EMAIL="$(acct_email "$(job_acct "$1")")" "$PY" tools/flow_api.py view "$j" $2 >/dev/null
 USEAPI_EMAIL="$(acct_email "$(job_acct "$1")")" "$PY" tools/flow_api.py pick "$j" $2 $3 --hands "$4" --flow "$5" 2>&1 | tail -4
 f="$j/frames/F$(printf %02d $2)"
+if [ ! -f "$f.png" ] || [ ! -f "${f}_$3.png" ]; then echo "PICK_FAILED $1 P$2 (no such photo: check the slug and number)"; exit 1; fi
+# 2026-12-15: two missing files hash the same, so a wrong slug used to print a false PICK_OK
 if [ "$(md5sum < "$f.png")" = "$(md5sum < "${f}_$3.png")" ]; then echo "PICK_OK $1 P$2=$3"; else echo "PICK_FAILED $1 P$2 (photo not replaced; checks probably too short)"; exit 1; fi
