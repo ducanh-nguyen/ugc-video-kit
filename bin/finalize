@@ -7,7 +7,8 @@
 "$PY" tools/flow_api.py upscale "$J" --res 1080p --parallel 1 > "logs/upscale_$s.log" 2>&1
 # a download cut off part way leaves an unreadable file (2026-12-14): reset it and fetch it once more
 if "$PY" tools/check_1080p.py "$J" | tee -a "logs/upscale_$s.log" | grep -q "RESET \["; then "$PY" tools/flow_api.py upscale "$J" --res 1080p --parallel 1 >> "logs/upscale_$s.log" 2>&1; fi
-bash tools/reedit.sh "$BATCH - $s" > "logs/final_$s.log" 2>&1
+# at most 2 renders at once (2026-12-15: three 4K renders at ~6.5 GB each ran the 23 GB server out of memory and two were killed)
+until flock -n -E 75 /root/render1.lock bash tools/reedit.sh "$BATCH - $s" > "logs/final_$s.log" 2>&1 || [ $? -ne 75 ] && break; flock -n -E 75 /root/render2.lock bash tools/reedit.sh "$BATCH - $s" > "logs/final_$s.log" 2>&1 || [ $? -ne 75 ] && break; do sleep 20; done
 F=$(ls -t "$J"/final/*_1080p60_captions.mp4 2>/dev/null | head -1)
 # 4K delivery file (user, 2026-12-14): written by the same render; missing = the render did not finish
 [ -f "${F/_1080p60/_2160p60}" ] || echo "NO 4K FILE for $s" >> "logs/final_$s.log"
