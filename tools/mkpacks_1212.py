@@ -68,7 +68,7 @@ def build(key, ch):
     G = lambda t: gender(t, ch["g"])
     props = lambda t: (t.replace("marble island", ch["island"]).replace("marble counter", ch["counter"])
                         .replace("black induction cooktop", ch["stove"]).replace("stainless steel wall oven", ch["oven"]))
-    HEAD = G("His head sits near the top edge of the frame: zero dead space above his head (the top of his head is just inside or slightly cropped by the top edge). Vertical 9:16.")
+    HEAD = G("SELFIE-TOO-CLOSE FRAMING (user 2026-12-16): framed like a phone held a little too close to the face: his forehead is cut off by the top edge of the frame, so the top of his head and anything worn on it is outside the picture; his eyes sit in the top quarter of the frame. Never a gap or any wall above his head. Vertical 9:16.")
     # user 2026-12-10: hand shots = MACRO POV CLOSE-UP; never "camera at his own eyes", "phone at his chest" or the whole kitchen
     HANDS = G(f"TRUE FIRST-PERSON VIEW: he is the one holding the phone, so his face, chest, torso, apron and shoulders are NOT in the picture. "
               f"Only his two hands and sleeve cuffs show ({ch['sleeves']}, skin tone and age exactly as the person in the attached reference), BOTH entering from the BOTTOM edge of the frame. "
