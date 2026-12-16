@@ -344,11 +344,14 @@ def cmd_photos(job, a):
                     attempt = 0; continue
                 log(f"  photo {n} {'FAILED' if attempt >= 2 else 'refused, retrying'}: {str(e)[:200]}")
                 if attempt >= 2: return
+            except (OSError, ValueError) as e:   # 2026-12-16: a read timeout here used to kill the whole run (all later photos lost)
+                log(f"  photo {n} NETWORK ERROR, not retried (Flow may still have made it): {type(e).__name__}: {str(e)[:150]}. Re-run --only {n}.")
+                return
         opts = []
         for k, item in enumerate(r.get("media") or [], 1):
             dest = os.path.join(job, "frames", f"F{n:02d}_{k}.png")
             try: opts.append({"file": os.path.relpath(dest, job), "id": save_image(item, dest)})
-            except ApiError as e: log(f"  option {k}: {e}")
+            except (ApiError, OSError, ValueError) as e: log(f"  option {k}: {e}")
         with LOCK:
             st["photos"][str(n)] = opts; save_state(job, st)
         log(f"  photo {n}: {len(opts)} option(s) in frames/")
@@ -368,6 +371,8 @@ def cmd_photos(job, a):
                 sys.exit(f"photo {f['n']}: attach photo {d} has no picked photo yet. Make and pick it first.")
     with cf.ThreadPoolExecutor(max_workers=max(1, int(a.parallel))) as ex:
         list(ex.map(one, todo))
+    miss = [int(f["n"]) for f in todo if not (st["photos"].get(str(f["n"])) or [])]
+    if miss: log("PHOTOS_MISSING " + ",".join(map(str, miss)) + " (re-run with --only)")
 
 
 def pick(job, st, n, k):
