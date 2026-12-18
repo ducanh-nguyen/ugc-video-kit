@@ -1552,3 +1552,8 @@ Lessons from the Jiyu kit: a 0.6–0.9 s join with room tone or breath (~−28 d
 - Review artifact hit its 256 MB cap: remove the superseded preview files in the same publish.
 - Greek mousse P5 follow-up (user: "look at arm position"): the bowl hand came up from the bottom middle with the wrist turned, so it read as a crossed arm. Fix that worked first try: "RIGHT forearm from the BOTTOM-RIGHT CORNER, hand holds the bowl from the right side; LEFT forearm from the BOTTOM-LEFT CORNER on the handle; arms never cross the middle; knuckles face right, not up at the lens." Put the corner-by-corner arm layout in every two-handed pour from the start.
 - finalize prints FINAL_OK to stdout only; when running it by hand, read logs/final_<slug>.log for the FLASHES/FREEZES lines.
+
+#### 2026-12-17/18 · Multilogin phone Library (pot pie upload)
+| # | Date | You asked | What changed | Rule added to PLAYBOOK log |
+|---|---|---|---|---|
+| 1 | 2026-12-18 | "is the upload only 100mb max? try upload the whole thing" / "Yes, delete them" / "lmk when youre able to upload" | Full 4K (274 MB) refused by Cloudflare 413: 100 MB is a hard cap, so phones get the ~92 MB 1080p60 copy. The Library holds about 1 GB in total: delete old files first (user OK each time) via POST /mobile_profiles/files/delete {"ids":[...]} (ids from files/list). "503 EXT_CONN_ERROR backend is temporarily unavailable" on files over ~300 KB = Multilogin outage (lasted ~2 h on 12-18): retry every 10 min (/root/ml_potpie_retry.sh pattern); ml_library stops at the first failure, so later files are not shrunk until it gets through | Delivery |
