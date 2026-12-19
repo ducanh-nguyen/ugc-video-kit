@@ -48,5 +48,19 @@
   "country": "America",
   "cuisine": "American",
   "pace": 3.0
+ },
+ "AMERICAN 10": {
+  "face": "american-10.jpg",
+  "gender": "m",
+  "country": "America",
+  "cuisine": "American",
+  "pace": 3.0
+ },
+ "JAPANESE GRANDMA": {
+  "face": "japanese-grandma.jpg",
+  "gender": "f",
+  "country": "Japan",
+  "cuisine": "Japanese",
+  "pace": 3.0
  }
 }
