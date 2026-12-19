@@ -22,6 +22,7 @@ Same steps, same order, every batch. This section wins over any other workflow, 
 | **6. STOP 2: finished videos** | **User** | All finished videos in one list; the user sends every fix as one list; Claude fixes them in one pass and delivers |
 
 - **Two stops only.** Between them Claude asks nothing unless something truly blocks the job (an account needs a sign-in, a face photo is missing, a claim would be false). One blocked character never holds up the others.
+- **Posting (owner, 2026-12-19):** at stop 2, show each video's title + caption next to it. When the user approves the finished videos, post them automatically for every character connected to Upload-Post (section 12b). No extra stop.
 - **Push notification** at stop 1, at stop 2 and when blocked.
 - **A new character** needs one approved master photo before its first batch. That is done once per character, outside this workflow.
 - Steps overlap where they can: the other characters' packs are built while the user reviews the first one.
@@ -384,13 +385,22 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 
 ### 12b. Posting through Upload-Post (optional; user, 2026-12-19: "just build it, and then I'll just test one account or two accounts or three accounts")
 
-`tools/social_post.py` posts finished videos to Instagram, Facebook Pages, Threads, TikTok and YouTube through upload-post.com. It is a test on new accounts, separate from THE FIXED WORKFLOW: it runs only when the user asks, after STOP 2.
+`tools/social_post.py` posts finished videos to Instagram, Facebook Pages, Threads, TikTok and YouTube through upload-post.com. It is a test on new accounts. It runs automatically after STOP 2 (user, 2026-12-19: "for the videos to be automatically posted").
+
+**Automatic posting, in order:**
+1. Before STOP 2, write each video's `final/post.json` and run `social_post.py plan`. Show the title, caption and accounts together with the finished videos.
+2. The user's OK on the finished videos, with those words shown, is the OK to post them. A video with an open fix is not approved. No OK = nothing is posted.
+3. Run `social_post.py check`. Post only characters whose accounts are connected; list the others as "not connected, post on the phone".
+4. Post only videos from the batch just approved, never older finals (they may already be out from the phones).
+5. One video per character: `post <job> --yes`. Several for one character: `--at <a few minutes from now> --tz <zone> --every 2`, so they go out 2 hours apart.
+6. Run `status` a few minutes later (for scheduled ones, after their time) and report links and failures.
+
 
 - **Key:** the user runs `tools/uploadpost_key.sh` and pastes it (hidden) into `/root/.uploadpost.env`. Never ask for it in chat. TikTok needs a paid plan.
 - **Connect:** `social_post.py connect <character>` prints a 48 h link. The user opens it in the browser on that character's own cloud phone and approves each platform. Anyone holding the link can link accounts, so it goes only to the user. A character is "on" once connected; leave the others unconnected. Instagram must be Business or Creator.
 - **Facebook (user, 2026-12-19: "add Facebook because I have Facebook pages"):** Pages only, as Reels, 90 s at most. `social_post.py page <character>` lists the login's Pages; with several, the user picks one and `page <character> <PAGE_ID>` fixes it. The tool refuses to post until one is chosen, because Upload-Post would otherwise take the first Page it finds.
-- **Words:** write `<job>/final/post.json` (`title`, `caption`, optional `threads`), show it with `social_post.py plan <job>`, and get the user's OK.
-- **Post:** `social_post.py post <job> --yes` only after the user's OK in chat for those videos. `--at "YYYY-MM-DD HH:MM" --tz <zone>` schedules; `--every 2` spaces videos of the same character. `cancel <job> --yes` stops a scheduled one.
+- **Words:** write `<job>/final/post.json` (`title`, `caption`, optional `threads`), and show it with `social_post.py plan <job>`. No health claims in the words.
+- **Post:** `social_post.py post <job> --yes` only after the user's OK in chat for those videos (their STOP 2 approval counts). `--at "YYYY-MM-DD HH:MM" --tz <zone>` schedules; `--every 2` spaces videos of the same character. `cancel <job> --yes` stops a scheduled one.
 - **Files:** YouTube + TikTok get the 4K final; Instagram, Facebook + Threads the full 1080p60 final (4K is over Instagram's and Threads' limits; Facebook recommends 1080x1920). Never the `_ml.mp4` copy.
 - **Report:** `social_post.py status <job>` gives the links and, when Upload-Post says so, whether it re-encoded the video. Tell the user which.
 - **Never double-post:** `final/posted.json` records every send. "NO CLEAR ANSWER" means check status and the account itself; do not delete the file to force a resend.
