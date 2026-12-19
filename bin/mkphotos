@@ -3,5 +3,5 @@
 # Account: the 3rd argument, else the job's input/account file, else A.
 . "$(dirname "$0")/kitenv"; j="$(jobdir "$1")"; a="${3:-$(job_acct "$1")}"
 "$KIT/bin/idle_wait" "$1"
-USEAPI_EMAIL="$(acct_email "$a")" "$PY" tools/flow_api.py photos "$j" --only $2 --parallel 2 2>&1 | grep -v "MODEL SWITCH" | tail -8
+USEAPI_EMAIL="$(acct_email "$a")" "$PY" tools/flow_api.py photos "$j" --only $2 --parallel 2 2>&1 | cut -c1-260 | tail -${MKTAIL:-40}
 for n in ${2//,/ }; do "$KIT/bin/sheet" "$1" $n; done
