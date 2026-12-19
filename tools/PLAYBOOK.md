@@ -390,7 +390,7 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 **Automatic posting, in order:**
 1. Before STOP 2, write each video's `final/post.json` and run `social_post.py plan`. Show the title, caption and accounts together with the finished videos.
 2. The user's OK on the finished videos, with those words shown, is the OK to post them. A video with an open fix is not approved. No OK = nothing is posted.
-3. Run `social_post.py check`. Post only characters whose accounts are connected; list the others as "not connected, post on the phone".
+3. Run `social_post.py check`. Post only characters whose accounts are connected; list the others as "not connected, post on the phone". If a character is missing only some platforms, post to the connected ones with `--platforms` and name the missing ones in the report (user, 2026-12-19: Japanese Grandma's YouTube is not connected yet, so use `--platforms instagram,facebook,threads,tiktok` for her until `check` shows it).
 4. Post only videos from the batch just approved, never older finals (they may already be out from the phones).
 5. One video per character: `post <job> --yes`. Several for one character: `--at <a few minutes from now> --tz <zone> --every 2`, so they go out 2 hours apart.
 6. Run `status` a few minutes later (for scheduled ones, after their time) and report links and failures.
