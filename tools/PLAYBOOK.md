@@ -90,7 +90,9 @@ Put each character's face photo, and optionally a short voice clip, in `{{WORK_D
 | Preset | Face photo | Voice: **none by default (Omni 1.2 picks the voice itself; never attach or prompt a voice).** Only if the user asks: an audio file for `chrome`; for `useapi`, a built-in voice name or a useapi voice reference |
 |---|---|---|
 | AMERICAN 1 (= Seifu; the master prompt's "AMERICAN 1", outfit "OUTFIT AMERICA") | `american.jpg` (new face photo 2026-12-09) | none (Omni picks) |
-| AMERICAN 2 | `american-2.jpg` | |
+| AMERICAN 2 (white, red beard, long red dreadlocks, red NY Yankees cap) | `american-2.jpg` | none (Omni picks) |
+| AMERICAN 10 (Black, long black dreadlocks, beige polo, gold watch; added 2026-12-19) | `american-10.jpg` | none (Omni picks) |
+| JAPANESE GRANDMA (added 2026-12-19) | `japanese-grandma.jpg` | none (Omni picks) |
 | GREEK GRANDMA | `greek-grandma.jpg` | none (Omni picks) |
 | AMERICAN 3 (durag + honey-blonde dreadlocks, olive ribbed tee; added 2026-12-14) | `american-3.jpg` (photo the user sent) | none (Omni picks) |
 | *(add a row per preset you use)* | | |
@@ -560,7 +562,30 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 - **No jumps, ever (user rule 2026-12-09, final):** never cut while he is on camera. (1) Every script line has its own matching action shot, planned in the pack BEFORE any clip is made (read the script line by line: "pinch of salt" = a salt shot, "vanilla" = a vanilla shot). (2) Silences are cut only under an overlay (Filmora-style rule: >0.5 s, 0.1 s kept each side), never on camera. (3) Two takes of the same photo never meet on camera: an overlay sits on one side of every such join (auto_edit prints `UNCOVERED SAME-PHOTO JOIN`; fix every one before rendering). (4) The CTA joins are covered by the character's book close-up (library: assets/cta/<PRESET>/book_closeup_1080p.mp4; AMERICAN 1 made 2026-12-09). (5) Cutaway overlays start at 0.3 s (the first frames are the still photo). (6) No dissolves, no zoom steps, no filler/random overlays unless the user asks. (7) Before delivery run tools/jumpcheck.py on the final (frame-by-frame spike detector): unplanned = must fix. (8) Ask the user before changing an editing style decision.
 - **Edit = plain (user rule 2026-12-09, overrides the 2026-12-08 pause-cutting pacing):** pack `edit.plain: true`. Every clip plays whole: NO cuts inside a clip, NO filler/pool overlays, ever. Overlays go ONLY on the words they show (pack `edit.cuts` cue words). Tight pacing comes only from trimming dead space at each clip's start and end. Captions centred everywhere, EXCEPT the call to action (user, 2026-12-11: "move them off the title just a bit"): from 2.5 s before the first CTA clip to the end, the captions move to the nearest height above or below the held book's title, measured per video from the CTA clips (pack `captions.zones`: one zone, `start` = first CTA clip with offset -2.5, `end` = "end", `y` = line-1 baseline; default 1320 of 1920; the caption block runs from y-75 to y+118, so keep ~40 px clear of the title).
 - **Remaking a photo (user rule 2026-12-09):** attach the face (master image) + the CURRENT video's book image + the current video's FIRST photo. Never attach the last photo made in the video (chaining photo to photo is where quality deteriorates). Keep the kit's hero framing block when rewriting a composition (the 2026-12-09 remakes of banana P1/P2 and Costco P1 lost it and came out softer and wider; shipped as is by the user's choice).
-- **Reusable CTA clips per character (user rule 2026-12-09):** the 3 CTA lines are the same in every script, so each preset's 3 book clips are made and glitch-checked ONCE and reused. New video with a preset that has a library: `python tools/cta_lib.py use "<PRESET>" "jobs/<job>" <cta clip numbers>` (refuses any line that differs by a word), then make only the other clips with the `--only` list it prints. First video with a new preset: make its CTA clips as usual, QC them, then `python tools/cta_lib.py save "<PRESET>" "jobs/<job>" <numbers>`. Library: `assets/cta/<PRESET>/`. `list` shows which presets have one.
+- **CTA: Claude adds it, the user never sends it (user rule 2026-12-19; replaces the 3-line book CTA as the default).** Scripts arrive WITHOUT a call to action. Identify the character and add this ending after the last script line of every video, word for word, changing only `<word>`:
+  1. "That is what my cookbook is built around."
+  2. "99 simple `<word>` recipes made with real ingredients, gut friendly dishes that boost your health in ways nobody ever taught you."
+  3. "You can find the link on my profile page with a Christmas discount for the first 99 people."
+  4. "Comment YES for more recipes like this, and follow me so you don't miss the next one."
+
+  | Character | `<word>` in line 2 | Their place in "In <place>, we..." lines |
+  |---|---|---|
+  | AMERICAN 1 (Seifu) | Caribbean | the Caribbean |
+  | AMERICAN 10 | Caribbean | the Caribbean |
+  | AMERICAN 2 | Hawaiian | Hawaii |
+  | AMERICAN 3 | old school (no place chosen yet) | ask |
+  | GREEK GRANDMA | Greek | Greece |
+  | MEXICAN GRANDMA | Mexican | Mexico |
+  | KOREAN CHEF | Korean | Korea |
+  | JAPANESE GRANDMA | Japanese | Japan |
+
+  - Visual: the character holds an iPad and scrolls the cookbook (4 talking clips on one iPad photo + 2 iPad close-up cutaways over the joins; the screen shows the character's current book cover).
+  - The word follows the CHARACTER, not the script's hook or dish (AMERICAN 2 says "Hawaiian" even when the hook is "Michelin chefs will never tell you").
+  - If a script does arrive with a CTA, the user's message wins; if it is only an old copy with another cuisine word ("Japanese"), swap the word.
+  - Line 3 says "Christmas discount": when the season is over, ask the user once what replaces it, then update this rule.
+  - A character not in the table: ask for their place once, then add the row here.
+  - Reuse: QC-passed CTA clips are reused only when the line matches word for word. AMERICAN 1's old "old school" line 2 no longer matches and is re-made once.
+- **Reusable CTA clips per character (user rule 2026-12-09; the lines are now the 4 in the rule above):** the CTA lines are the same in every script, so each preset's 3 book clips are made and glitch-checked ONCE and reused. New video with a preset that has a library: `python tools/cta_lib.py use "<PRESET>" "jobs/<job>" <cta clip numbers>` (refuses any line that differs by a word), then make only the other clips with the `--only` list it prints. First video with a new preset: make its CTA clips as usual, QC them, then `python tools/cta_lib.py save "<PRESET>" "jobs/<job>" <numbers>`. Library: `assets/cta/<PRESET>/`. `list` shows which presets have one.
 - **Speed (user, 2026-12-09):** more Flow accounts on useapi.net (Google's captcha throttles one account under load). Decide 1080p before the clips and upscale only after every re-roll is done, never at the same time as a re-roll (both write `flow_api.json`; one overwrote the other). `auto_edit.py --hd` uses the 1080p takes and falls back to the 720p take for any clip Flow refuses to upscale.
 - **Filler pool:** give the edit 3–4 cutaways that pass QC for their whole length (`edit.pool`), never one: a one-clip pool is reused at every pause and stretched into slow motion past its glitch point.
 - **The book (user rule 2026-12-09):** any time a character holds a book it is the "99 Healthy Swaps" book (`assets/brand/book-99-healthy-swaps.jpg`, attached to the photo), large and close to the camera, about half the frame. Never an invented cover or title.
@@ -1557,3 +1582,9 @@ Lessons from the Jiyu kit: a 0.6–0.9 s join with room tone or breath (~−28 d
 | # | Date | You asked | What changed | Rule added to PLAYBOOK log |
 |---|---|---|---|---|
 | 1 | 2026-12-18 | "is the upload only 100mb max? try upload the whole thing" / "Yes, delete them" / "lmk when youre able to upload" | Full 4K (274 MB) refused by Cloudflare 413: 100 MB is a hard cap, so phones get the ~92 MB 1080p60 copy. The Library holds about 1 GB in total: delete old files first (user OK each time) via POST /mobile_profiles/files/delete {"ids":[...]} (ids from files/list). "503 EXT_CONN_ERROR backend is temporarily unavailable" on files over ~300 KB = Multilogin outage (lasted ~2 h on 12-18): retry every 10 min (/root/ml_potpie_retry.sh pattern); ml_library stops at the first failure, so later files are not shrunk until it gets through | Delivery |
+
+#### 2026-12-19 · Batch (2 scripts x AMERICAN 1, AMERICAN 2, AMERICAN 10, GREEK, MEXICAN, KOREAN, JAPANESE GRANDMA): night-before Christmas breakfast, chicken in milk
+| # | Date | You asked | What changed | Rule added to PLAYBOOK log |
+|---|---|---|---|---|
+| 1 | 2026-12-19 | Native place per character: AMERICAN 1 + 10 = Caribbean, AMERICAN 2 = Hawaii ("In America" is boring for American viewers); chicken hook: "Caribbean people / Michelin chefs / Greeks... will never tell you" | Scripts adapted per character, each with a dish from their place | Place per character (table in the CTA rule) |
+| 2 | 2026-12-19 | "each CTA needs to go to their native countries, and we need to put the CTAs in the playbook. In the future, I'm not going to put in a CTA anymore. You just identify what character it is and put it in there." | CTA text + word per character written as a standing rule | CTA: Claude adds it, the user never sends it |
