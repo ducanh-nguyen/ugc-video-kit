@@ -382,6 +382,21 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 
 ---
 
+### 12b. Posting through Upload-Post (optional; user, 2026-12-19: "just build it, and then I'll just test one account or two accounts or three accounts")
+
+`tools/social_post.py` posts finished videos to Instagram, Threads, TikTok and YouTube through upload-post.com. It is a test on new accounts, separate from THE FIXED WORKFLOW: it runs only when the user asks, after STOP 2.
+
+- **Key:** the user runs `tools/uploadpost_key.sh` and pastes it (hidden) into `/root/.uploadpost.env`. Never ask for it in chat. TikTok needs a paid plan.
+- **Connect:** `social_post.py connect <character>` prints a 48 h link. The user opens it in the browser on that character's own cloud phone and approves each platform. Anyone holding the link can link accounts, so it goes only to the user. A character is "on" once connected; leave the others unconnected. Instagram must be Business or Creator.
+- **Words:** write `<job>/final/post.json` (`title`, `caption`, optional `threads`), show it with `social_post.py plan <job>`, and get the user's OK.
+- **Post:** `social_post.py post <job> --yes` only after the user's OK in chat for those videos. `--at "YYYY-MM-DD HH:MM" --tz <zone>` schedules; `--every 2` spaces videos of the same character. `cancel <job> --yes` stops a scheduled one.
+- **Files:** YouTube + TikTok get the 4K final; Instagram + Threads the full 1080p60 final (4K is over their limits). Never the `_ml.mp4` copy.
+- **Report:** `social_post.py status <job>` gives the links and, when Upload-Post says so, whether it re-encoded the video. Tell the user which.
+- **Never double-post:** `final/posted.json` records every send. "NO CLEAR ANSWER" means check status and the account itself; do not delete the file to force a resend.
+- The AI-generated label is always on. No Instagram trending sounds, product tags or stickers: post those on the phone.
+- **Known risk (user accepted it for new accounts, 2026-12-19):** posts leave from Upload-Post's servers, not from the phones, and all characters sit in one Upload-Post account. This weakens the separation the cloud phones give. Ask again before connecting an established account.
+- The Multilogin Library's 100 MB cap applies to API uploads only; the user can upload the full file by hand (user, 2026-12-19).
+
 ## 13. Learning from mistakes
 
 - When you say something is bad or wrong, **or ask for any revision**: Claude fixes it, then adds **the mistake + root cause + the new rule** to the log below in the same session, and a row to the Revision history below. **This playbook is the single source of truth** (it goes to the editor too): no rule or revision lives anywhere else. If it came from the prompt engine, Claude also proposes the matching skill edit.

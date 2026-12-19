@@ -1,0 +1,316 @@
+#!/opt/ugc-venv/bin/python
+"""Post finished videos to Instagram, Threads, TikTok and YouTube through upload-post.com.
+
+  social_post.py check                     test the key, show each character's connected accounts
+  social_post.py connect CHARACTER         make a 48 h link; the user opens it in that character's phone browser
+  social_post.py plan JOB [JOB...]         show exactly what would be sent. Posts nothing
+  social_post.py post JOB [JOB...] --yes   post for real (only after the user's OK in chat)
+  social_post.py status JOB                live / failed per platform, the links, and whether it was re-encoded
+  social_post.py cancel JOB --yes          cancel a scheduled post that has not gone out
+
+Options for plan/post:
+  --platforms instagram,threads,tiktok,youtube     default: all four
+  --at "2026-12-20 18:00" --tz America/New_York    schedule instead of posting now
+  --every 2                                        hours between two videos of the SAME character (needs --at)
+
+JOB is a job folder name or its slug (potpie-korean-chef). The words come from <job>/final/post.json:
+  {"title": "YouTube title, up to 100 characters", "caption": "text + #hashtags", "threads": "optional, up to 500"}
+
+Files: YouTube + TikTok get the 4K final, Instagram + Threads the full 1080p60 final (4K is over their limits).
+Never the ~92 MB *_ml.mp4 copy. The AI-generated label is always on. A platform that was already sent is
+never sent again; only one that clearly failed can be.
+The key comes only from /root/.uploadpost.env (the user runs tools/uploadpost_key.sh).
+"""
+import argparse, datetime as dt, glob, json, os, subprocess, sys, uuid
+from zoneinfo import ZoneInfo
+import requests
+
+KIT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+API = os.environ.get("UPLOADPOST_API", "https://api.upload-post.com")
+ENV = os.environ.get("UPLOADPOST_ENV", "/root/.uploadpost.env")
+CAST = f"{KIT}/assets/cast/social_profiles.json"
+ALL = ["instagram", "threads", "tiktok", "youtube"]
+GROUPS = [("4K", ["youtube", "tiktok"]), ("1080p60", ["instagram", "threads"])]
+MB = 1e6
+# size MB, Mbps, width px, seconds (docs.upload-post.com/api/video-requirements, 2026-12-19)
+LIMITS = {"instagram": (300, 25, 1920, 900), "threads": (1000, 100, 1920, 300),
+          "tiktok": (3000, None, 4096, 600), "youtube": (4000, None, None, None)}
+
+
+def key():
+    try:
+        for line in open(ENV):
+            if line.startswith("UPLOADPOST_KEY="):
+                k = line.split("=", 1)[1].strip()
+                if k: return k
+    except FileNotFoundError: pass
+    sys.exit("No Upload-Post key yet: the user runs tools/uploadpost_key.sh and pastes it there.")
+
+
+def call(method, path, **kw):
+    r = requests.request(method, API + path, headers={"Authorization": "Apikey " + key()}, timeout=60, **kw)
+    try: return r.status_code, r.json()
+    except ValueError: return r.status_code, {"message": r.text[:200]}
+
+
+def need(res, what):
+    code, j = res
+    if code >= 400 or j.get("success") is False:
+        sys.exit(f"{what} failed: HTTP {code} {j.get('message') or j.get('error') or j}")
+    return j
+
+
+def cast(): return json.load(open(CAST))
+
+
+def profiles():
+    j = need(call("GET", "/api/uploadposts/users"), "list profiles")
+    return {p["username"]: p.get("social_accounts") or {} for p in j.get("profiles", [])}
+
+
+def account(accts, pf):
+    """(state, name) of one connected account."""
+    a = accts.get(pf)
+    if not a: return "missing", ""
+    if not isinstance(a, dict): return "ok", str(a)
+    return ("reconnect" if a.get("reauth_required") else "ok"), a.get("handle") or a.get("display_name") or "connected"
+
+
+def find_job(name):
+    name = name.rstrip("/")
+    if os.path.isdir(name): return os.path.abspath(name)
+    hits = [d for d in glob.glob(f"{KIT}/jobs/*") if os.path.isdir(d)
+            and (os.path.basename(d) == name or os.path.basename(d).split(" - ", 1)[-1] == name)]
+    if len(hits) != 1:
+        sys.exit(f"{name}: " + ("no such job" if not hits else "several jobs match, use the full folder name: "
+                                + ", ".join(map(os.path.basename, hits))))
+    return hits[0]
+
+
+def character(job):
+    slug = os.path.basename(job)
+    for c in sorted(cast(), key=len, reverse=True):
+        if slug.endswith("-" + c): return c
+    sys.exit(f"{slug}: the folder name does not end in a character from {os.path.basename(CAST)} ({', '.join(cast())})")
+
+
+def one(job, pattern):
+    fs = [f for f in glob.glob(glob.escape(job) + "/final/" + pattern) if not f.endswith("_ml.mp4")]
+    if len(fs) > 1: sys.exit(f"{os.path.basename(job)}: several files match {pattern}; keep only the approved one")
+    return fs[0] if fs else None
+
+
+def probe(f):
+    j = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+        "stream=width,height:format=duration,size,bit_rate", "-of", "json", f]))
+    s, m = j["streams"][0], j["format"]
+    return dict(w=s["width"], h=s["height"], sec=float(m["duration"]), mb=int(m["size"]) / MB, mbps=int(m["bit_rate"]) / MB)
+
+
+def words(job):
+    p = f"{job}/final/post.json"
+    if not os.path.exists(p): sys.exit(f"{os.path.basename(job)}: no final/post.json (title + caption) yet")
+    w = json.load(open(p, encoding="utf-8"))
+    title, cap = (w.get("title") or "").strip(), (w.get("caption") or "").strip()
+    th = (w.get("threads") or cap).strip()
+    bad = [m for c, m in [(not title or not cap, "title and caption are both needed"),
+        (len(title) > 100, f"title is {len(title)} characters (YouTube max 100)"),
+        ("<" in title + cap or ">" in title + cap, "YouTube refuses < and >"),
+        (len(cap) > 2200, f"caption is {len(cap)} characters (max 2200)"),
+        (cap.count("#") > 30, "more than 30 hashtags (Instagram max)"),
+        (len(th) > 500, f"Threads text is {len(th)} characters (max 500): add a shorter \"threads\" text")] if c]
+    if bad: sys.exit(f"{os.path.basename(job)}/final/post.json: " + "; ".join(bad))
+    return title, cap, th
+
+
+def ledger_path(job): return f"{job}/final/posted.json"
+
+
+def ledger(job):
+    try: return json.load(open(ledger_path(job)))
+    except FileNotFoundError: return {}
+
+
+def save(job, led):
+    tmp = ledger_path(job) + ".tmp"
+    with open(tmp, "w") as f: json.dump(led, f, indent=1)
+    os.replace(tmp, ledger_path(job))
+
+
+def build(job, want, when):
+    """The requests for one job, checked against every limit. Sends nothing."""
+    title, cap, th = words(job)
+    hd, uhd, led, out = one(job, "*_1080p60_captions.mp4"), one(job, "*_2160p60_captions.mp4"), ledger(job), []
+    for label, pfs in GROUPS:
+        pfs = [p for p in pfs if p in want and led.get(p, {}).get("state") in (None, "failed", "cancelled")]
+        if not pfs: continue
+        f = (uhd or hd) if label == "4K" else hd
+        if not f: sys.exit(f"{os.path.basename(job)}: no 1080p60 final found")
+        m = probe(f)
+        for p in pfs:
+            smb, br, wid, sec = LIMITS[p]
+            over = [t for c, t in [(m["mb"] > smb, f"{m['mb']:.0f} MB (max {smb})"),
+                (br and m["mbps"] > br, f"{m['mbps']:.0f} Mbps (max {br})"),
+                (wid and m["w"] > wid, f"{m['w']} px wide (max {wid})"),
+                (sec and m["sec"] > sec, f"{m['sec']:.0f} s (max {sec})")] if c]
+            if over: sys.exit(f"{os.path.basename(f)} is over {p}'s limit: " + ", ".join(over))
+        d = [("user", cast()[character(job)])] + [("platform[]", p) for p in pfs]
+        d += [("title", title), ("async_upload", "true"), ("is_ai_generated", "true"),
+              ("external_id", os.path.basename(job)[:255])]
+        if "youtube" in pfs: d += [("youtube_title", title), ("youtube_description", cap), ("privacyStatus", "public")]
+        if "tiktok" in pfs: d += [("tiktok_title", cap), ("post_mode", "DIRECT_POST"),
+                                  ("privacy_level", "PUBLIC_TO_EVERYONE"), ("disable_inbox_fallback", "true")]
+        if "instagram" in pfs: d += [("instagram_description", cap), ("media_type", "REELS")]
+        if "threads" in pfs: d += [("threads_title", th)]
+        if when: d += [("scheduled_date", when[0]), ("timezone", when[1])]
+        out.append((pfs, f, m, d))
+    return out
+
+
+def send(f, data, rid):
+    """Stream the file with curl; the key goes in through stdin so it never shows in the process list."""
+    cmd = ["curl", "-sS", "--max-time", "1800", "-K", "-", "-w", "\n%{http_code}"]
+    for k, v in data + [("request_id", rid)]: cmd += ["--form-string", f"{k}={v}"]
+    cmd += ["-F", f'video=@"{f}";type=video/mp4', API + "/api/upload"]
+    r = subprocess.run(cmd, input=f'header = "Authorization: Apikey {key()}"\nheader = "Idempotency-Key: {rid}"\n',
+                       capture_output=True, text=True)
+    if r.returncode: return 0, {"message": r.stderr.strip()[:200]}
+    body, _, code = r.stdout.rpartition("\n")
+    try: return int(code), json.loads(body)
+    except ValueError: return int(code), {"message": body[:200]}
+
+
+def times(jobs, a):
+    if not a.at:
+        if a.every is not None: sys.exit("--every needs --at")
+        return [None] * len(jobs)
+    if not a.tz: sys.exit("--at needs --tz, e.g. --tz America/New_York")
+    start, n, out = dt.datetime.strptime(a.at, "%Y-%m-%d %H:%M"), {}, []
+    for j in jobs:
+        c = character(j); i = n.get(c, 0); n[c] = i + 1
+        if i and a.every is None: sys.exit("two videos of one character need --every HOURS")
+        t = start + dt.timedelta(hours=i * (a.every or 0))
+        if t.replace(tzinfo=ZoneInfo(a.tz)) <= dt.datetime.now(dt.timezone.utc): sys.exit(f"{t} {a.tz} is in the past")
+        out.append((t.strftime("%Y-%m-%dT%H:%M:%S"), a.tz))
+    return out
+
+
+def plan_or_post(a):
+    want = a.platforms.split(",") if a.platforms else ALL
+    if set(want) - set(ALL): sys.exit("unknown platform: " + ", ".join(sorted(set(want) - set(ALL))))
+    jobs = [find_job(j) for j in a.jobs]
+    if len(set(jobs)) != len(jobs): sys.exit("the same job is listed twice")
+    real = a.cmd == "post"
+    if real and not a.yes: sys.exit("post needs --yes, and only after the user's OK in chat. Use plan to look first.")
+    work = [(j, w, build(j, want, w)) for j, w in zip(jobs, times(jobs, a))]   # check everything before sending anything
+    if real:
+        have = profiles(); bad = []
+        for j, _, reqs in work:
+            c = character(j)
+            for pfs, *_ in reqs:
+                for p in pfs:
+                    s, _n = account(have.get(cast()[c], {}), p)
+                    if s != "ok": bad.append(f"{c} {p}: " + ("not connected" if s == "missing" else "must be reconnected"))
+        if bad: sys.exit("Nothing sent. " + "; ".join(sorted(set(bad))))
+    failed = False
+    for j, w, reqs in work:
+        print(f"\n{os.path.basename(j)}  ->  {character(j)}  " + (f"at {w[0]} {w[1]}" if w else "now"))
+        led = ledger(j)
+        for p in want:
+            s = led.get(p, {}).get("state")
+            if s not in (None, "failed", "cancelled"): print(f"  {p}: skipped, already {s}")
+        for pfs, f, m, d in reqs:
+            print(f"  {' + '.join(pfs)}: {os.path.basename(f)}  {m['w']}x{m['h']}  {m['mbps']:.0f} Mbps  {m['mb']:.0f} MB  {m['sec']:.0f} s")
+            if not real: continue
+            rid = str(uuid.uuid4())
+            for p in pfs: led[p] = {"state": "sending", "request_id": rid, "file": os.path.basename(f),
+                                    "sent": dt.datetime.now().isoformat(timespec="seconds")}
+            save(j, led)      # written first: a lost reply must never lead to a double post
+            code, r = send(f, d, rid)
+            if code in (200, 202) and r.get("success") is not False:
+                for p in pfs: led[p].update(state="scheduled" if w else "sent", job_id=r.get("job_id"),
+                                            request_id=r.get("request_id") or rid)
+                print("    accepted; run status in a few minutes")
+            elif 400 <= code < 500 and code != 408:
+                for p in pfs: led[p].update(state="failed", error=str(r.get("message") or r.get("error")))
+                print(f"    REFUSED: HTTP {code} {r.get('message') or r.get('error')}"); failed = True
+            else:
+                print(f"    NO CLEAR ANSWER (HTTP {code} {r.get('message') or r.get('error')}). It may still go out: run status, do not resend"); failed = True
+            save(j, led)
+        if not real:
+            t, c, th = words(j)
+            print(f"  YouTube title: {t}\n  Caption: {c}" + (f"\n  Threads: {th}" if th != c else ""))
+            print("  AI-generated label: on")
+    if not real: print("\nPLAN ONLY, nothing was posted.")
+    if failed: sys.exit(1)
+
+
+def status(a):
+    for name in a.jobs:
+        j = find_job(name); led = ledger(j); print(os.path.basename(j))
+        if not led: print("  nothing sent yet"); continue
+        for p, e in led.items():
+            if e["state"] not in ("sending", "sent", "scheduled"): continue
+            q = {"job_id": e["job_id"]} if e.get("job_id") else {"request_id": e["request_id"]}
+            code, r = call("GET", "/api/uploadposts/status", params=q)
+            if code == 404:
+                e["note"] = "Upload-Post has no record of it yet: check the account itself before sending again"; continue
+            if code >= 400: e["note"] = f"status check failed: HTTP {code} {r.get('message') or ''}"; continue
+            e.pop("note", None)
+            x = next((x for x in r.get("results") or [] if x.get("platform") == p), None)
+            done = r.get("status") in ("completed", "failed", "retryable")
+            if x is None:
+                if done: e["note"] = f"request {r['status']} with no result for this platform: check the account itself"
+                continue
+            if x.get("skipped") or x.get("status") == "skipped": e.update(state="failed", error="account not connected")
+            elif x.get("success") is False and (done or x.get("status") == "failed"):
+                e.update(state="failed", error=str(x.get("error") or x.get("error_message") or x.get("message")))
+            elif x.get("success") and (done or x.get("post_url") or x.get("url")):
+                e.update(state="live", url=x.get("post_url") or x.get("url"), warnings=x.get("warnings") or [])
+                if "video_was_transcoded" in x: e["reencoded"] = x["video_was_transcoded"]
+        save(j, led)
+        for p, e in led.items():
+            q = {True: " | RE-ENCODED by Upload-Post", False: " | not re-encoded"}.get(e.get("reencoded"), "")
+            print(f"  {p}: {e['state']}  {e.get('url') or (e.get('error') if e['state'] == 'failed' else '') or ''}{q}"
+                  + (f"  ({e['note']})" if e.get("note") else "") + "".join(f"\n    warning: {w}" for w in e.get("warnings") or []))
+
+
+def cancel(a):
+    if not a.yes: sys.exit("cancel needs --yes")
+    for name in a.jobs:
+        j = find_job(name); led = ledger(j)
+        for jid in {e["job_id"] for e in led.values() if e["state"] == "scheduled" and e.get("job_id")}:
+            need(call("DELETE", f"/api/uploadposts/schedule/{jid}"), "cancel")
+            for e in led.values():
+                if e.get("job_id") == jid: e["state"] = "cancelled"
+            save(j, led); print(f"cancelled {jid}")
+
+
+def check():
+    me = need(call("GET", "/api/uploadposts/me"), "key check"); u = me.get("api_usage") or {}
+    print(f"key OK, plan {me.get('plan')}, uploads used {u.get('used', '?')} of {u.get('limit', '?')}")
+    have = profiles()
+    for c, prof in cast().items():
+        print(f"{c}: " + ", ".join(f"{p} " + {"ok": n, "missing": "-", "reconnect": f"{n} RECONNECT"}[s]
+                                  for p in ALL for s, n in [account(have.get(prof, {}), p)]))
+
+
+def connect(c):
+    if c not in cast(): sys.exit(f"unknown character; known: {', '.join(cast())} (add new ones to {os.path.basename(CAST)})")
+    prof = cast()[c]
+    if prof not in profiles():
+        need(call("POST", "/api/uploadposts/users", json={"username": prof}), "create profile")
+    r = need(call("POST", "/api/uploadposts/users/generate-jwt", json={"username": prof, "platforms": ALL}), "connect link")
+    print(f"{c}: open this in the browser ON THE {c.upper()} PHONE only (works 48 h, anyone with it can link accounts):\n{r['access_url']}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=["check", "connect", "plan", "post", "status", "cancel"])
+    ap.add_argument("jobs", nargs="*")
+    ap.add_argument("--platforms"); ap.add_argument("--at"); ap.add_argument("--tz")
+    ap.add_argument("--every", type=float); ap.add_argument("--yes", action="store_true")
+    a = ap.parse_args()
+    if a.cmd != "check" and not a.jobs: ap.error(a.cmd + " needs a name")
+    {"check": lambda: check(), "connect": lambda: [connect(c) for c in a.jobs], "plan": lambda: plan_or_post(a),
+     "post": lambda: plan_or_post(a), "status": lambda: status(a), "cancel": lambda: cancel(a)}[a.cmd]()
