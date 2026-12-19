@@ -1,22 +1,24 @@
 #!/opt/ugc-venv/bin/python
-"""Post finished videos to Instagram, Threads, TikTok and YouTube through upload-post.com.
+"""Post finished videos to Instagram, Facebook Pages, Threads, TikTok and YouTube through upload-post.com.
 
   social_post.py check                     test the key, show each character's connected accounts
   social_post.py connect CHARACTER         make a 48 h link; the user opens it in that character's phone browser
+  social_post.py page CHARACTER [PAGE_ID]  show the Facebook Pages of that login, or fix the one to post to
   social_post.py plan JOB [JOB...]         show exactly what would be sent. Posts nothing
   social_post.py post JOB [JOB...] --yes   post for real (only after the user's OK in chat)
   social_post.py status JOB                live / failed per platform, the links, and whether it was re-encoded
   social_post.py cancel JOB --yes          cancel a scheduled post that has not gone out
 
 Options for plan/post:
-  --platforms instagram,threads,tiktok,youtube     default: all four
+  --platforms instagram,facebook,threads,tiktok,youtube     default: all five
   --at "2026-12-20 18:00" --tz America/New_York    schedule instead of posting now
   --every 2                                        hours between two videos of the SAME character (needs --at)
 
 JOB is a job folder name or its slug (potpie-korean-chef). The words come from <job>/final/post.json:
   {"title": "YouTube title, up to 100 characters", "caption": "text + #hashtags", "threads": "optional, up to 500"}
 
-Files: YouTube + TikTok get the 4K final, Instagram + Threads the full 1080p60 final (4K is over their limits).
+Files: YouTube + TikTok get the 4K final, Instagram, Facebook + Threads the full
+1080p60 final (4K is over Instagram's and Threads' limits; Facebook recommends 1080x1920).
 Never the ~92 MB *_ml.mp4 copy. The AI-generated label is always on. A platform that was already sent is
 never sent again; only one that clearly failed can be.
 The key comes only from /root/.uploadpost.env (the user runs tools/uploadpost_key.sh).
@@ -29,11 +31,12 @@ KIT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 API = os.environ.get("UPLOADPOST_API", "https://api.upload-post.com")
 ENV = os.environ.get("UPLOADPOST_ENV", "/root/.uploadpost.env")
 CAST = f"{KIT}/assets/cast/social_profiles.json"
-ALL = ["instagram", "threads", "tiktok", "youtube"]
-GROUPS = [("4K", ["youtube", "tiktok"]), ("1080p60", ["instagram", "threads"])]
+ALL = ["instagram", "facebook", "threads", "tiktok", "youtube"]
+GROUPS = [("4K", ["youtube", "tiktok"]), ("1080p60", ["instagram", "facebook", "threads"])]
 MB = 1e6
 # size MB, Mbps, width px, seconds (docs.upload-post.com/api/video-requirements, 2026-12-19)
 LIMITS = {"instagram": (300, 25, 1920, 900), "threads": (1000, 100, 1920, 300),
+          "facebook": (4000, None, None, 90),   # over 90 s it stops being a Reel and loses the AI label
           "tiktok": (3000, None, 4096, 600), "youtube": (4000, None, None, None)}
 
 
@@ -74,6 +77,28 @@ def account(accts, pf):
     if not a: return "missing", ""
     if not isinstance(a, dict): return "ok", str(a)
     return ("reconnect" if a.get("reauth_required") else "ok"), a.get("handle") or a.get("display_name") or "connected"
+
+
+def fb_page(prof):
+    """(page, all pages). page is None when several exist and none is pinned: Upload-Post would silently take the first."""
+    j = need(call("GET", "/api/uploadposts/users/facebook-page", params={"profile_username": prof}), "Facebook Pages")
+    pages = j.get("pages") or []; pin = j.get("selected_page_id")
+    if pin: return next((p for p in pages if p["id"] == pin), {"id": pin, "name": j.get("selected_page_name")}), pages
+    return (pages[0] if len(pages) == 1 else None), pages
+
+
+def page(args):
+    c = args[0]
+    if c not in cast(): sys.exit(f"unknown character; known: {', '.join(cast())}")
+    prof = cast()[c]
+    if len(args) > 1:
+        r = need(call("POST", "/api/uploadposts/users/facebook-page",
+                      json={"profile_username": prof, "facebook_page_id": args[1]}), "set Page")
+        print(f"{c} now posts to the Page: {r.get('facebook_page_name')}"); return
+    use, pages = fb_page(prof)
+    for p in pages: print(f"  {p['id']}  {p['name']}" + ("   <- posts go here" if use and p["id"] == use["id"] else ""))
+    if not pages: print("  no Pages on this login")
+    elif not use: print(f"Several Pages: ask the user which, then: social_post.py page {c} PAGE_ID")
 
 
 def find_job(name):
@@ -161,6 +186,8 @@ def build(job, want, when):
         if "tiktok" in pfs: d += [("tiktok_title", cap), ("post_mode", "DIRECT_POST"),
                                   ("privacy_level", "PUBLIC_TO_EVERYONE"), ("disable_inbox_fallback", "true")]
         if "instagram" in pfs: d += [("instagram_description", cap), ("media_type", "REELS")]
+        if "facebook" in pfs: d += [("facebook_title", title), ("facebook_description", cap),
+                                    ("facebook_media_type", "REELS"), ("facebook_is_ai_generated", "true")]
         if "threads" in pfs: d += [("threads_title", th)]
         if when: d += [("scheduled_date", when[0]), ("timezone", when[1])]
         out.append((pfs, f, m, d))
@@ -204,13 +231,17 @@ def plan_or_post(a):
     if real and not a.yes: sys.exit("post needs --yes, and only after the user's OK in chat. Use plan to look first.")
     work = [(j, w, build(j, want, w)) for j, w in zip(jobs, times(jobs, a))]   # check everything before sending anything
     if real:
-        have = profiles(); bad = []
+        have = profiles(); bad = []; pages = {}
         for j, _, reqs in work:
             c = character(j)
             for pfs, *_ in reqs:
                 for p in pfs:
                     s, _n = account(have.get(cast()[c], {}), p)
                     if s != "ok": bad.append(f"{c} {p}: " + ("not connected" if s == "missing" else "must be reconnected"))
+                    elif p == "facebook" and c not in pages:
+                        pages[c], every = fb_page(cast()[c])
+                        if not pages[c]: bad.append(f"{c} facebook: " + (f"{len(every)} Pages and none chosen, run: page {c}"
+                                                                        if every else "this login has no Page"))
         if bad: sys.exit("Nothing sent. " + "; ".join(sorted(set(bad))))
     failed = False
     for j, w, reqs in work:
@@ -222,6 +253,8 @@ def plan_or_post(a):
         for pfs, f, m, d in reqs:
             print(f"  {' + '.join(pfs)}: {os.path.basename(f)}  {m['w']}x{m['h']}  {m['mbps']:.0f} Mbps  {m['mb']:.0f} MB  {m['sec']:.0f} s")
             if not real: continue
+            if "facebook" in pfs:
+                pg = pages[character(j)]; d = d + [("facebook_page_id", pg["id"])]; print(f"    Facebook Page: {pg['name']}")
             rid = str(uuid.uuid4())
             for p in pfs: led[p] = {"state": "sending", "request_id": rid, "file": os.path.basename(f),
                                     "sent": dt.datetime.now().isoformat(timespec="seconds")}
@@ -293,6 +326,9 @@ def check():
     for c, prof in cast().items():
         print(f"{c}: " + ", ".join(f"{p} " + {"ok": n, "missing": "-", "reconnect": f"{n} RECONNECT"}[s]
                                   for p in ALL for s, n in [account(have.get(prof, {}), p)]))
+        if account(have.get(prof, {}), "facebook")[0] == "ok":
+            use, every = fb_page(prof)
+            print(f"    Facebook Page: {use['name']}" if use else f"    Facebook Page: {len(every)} found, NONE CHOSEN (run: page {c})")
 
 
 def connect(c):
@@ -306,11 +342,12 @@ def connect(c):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["check", "connect", "plan", "post", "status", "cancel"])
+    ap.add_argument("cmd", choices=["check", "connect", "page", "plan", "post", "status", "cancel"])
     ap.add_argument("jobs", nargs="*")
     ap.add_argument("--platforms"); ap.add_argument("--at"); ap.add_argument("--tz")
     ap.add_argument("--every", type=float); ap.add_argument("--yes", action="store_true")
     a = ap.parse_args()
     if a.cmd != "check" and not a.jobs: ap.error(a.cmd + " needs a name")
-    {"check": lambda: check(), "connect": lambda: [connect(c) for c in a.jobs], "plan": lambda: plan_or_post(a),
+    {"check": lambda: check(), "connect": lambda: [connect(c) for c in a.jobs], "page": lambda: page(a.jobs),
+     "plan": lambda: plan_or_post(a),
      "post": lambda: plan_or_post(a), "status": lambda: status(a), "cancel": lambda: cancel(a)}[a.cmd]()
