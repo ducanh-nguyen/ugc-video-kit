@@ -45,6 +45,10 @@ VMODELS = {"omni 1.2": "omni-flash-1.2", "omni flash 1.2": "omni-flash-1.2", "om
 IMG_CHAIN = ["nano-banana-3", "nano-banana-pro", "nano-banana-2"]   # user 2026-12-10: never below Nano Banana 2
 VID_CHAIN = ["omni-flash-1.2"]   # user 2026-12-10: video always Omni 1.2, never switch down; on its limit the item stops
 CUR_MODEL = {}
+# Slow mode (user 2026-12-19, "Carry on slower"): FLOW_IMG_START = first photo model to use (skip one whose daily limit is
+# already out, so no refused request is sent first); FLOW_NO_RETRY=1 = no automatic retry after a refusal (the caller stops).
+if os.environ.get("FLOW_IMG_START") in IMG_CHAIN: CUR_MODEL["image"] = os.environ["FLOW_IMG_START"]
+NO_RETRY = os.environ.get("FLOW_NO_RETRY") == "1"
 
 def is_quota(e):
     t = str(e).upper()
@@ -350,8 +354,8 @@ def cmd_photos(job, a):
                     body["model"] = nxt; body.pop("resolution", None)
                     if nxt == "nano-banana-3": body["resolution"] = s.get("iresolution") or "2k"
                     attempt = 0; continue
-                log(f"  photo {n} {'FAILED' if attempt >= 2 else 'refused, retrying'}: {str(e)[:200]}")
-                if attempt >= 2: return
+                log(f"  photo {n} {'FAILED' if attempt >= 2 or NO_RETRY else 'refused, retrying'}: {str(e)[:200]}")
+                if attempt >= 2 or NO_RETRY: return
             except (OSError, ValueError) as e:   # 2026-12-16: a read timeout here used to kill the whole run (all later photos lost)
                 log(f"  photo {n} NETWORK ERROR, not retried (Flow may still have made it): {type(e).__name__}: {str(e)[:150]}. Re-run --only {n}.")
                 return
@@ -521,7 +525,7 @@ def cmd_clips(job, a):
                 if is_quota(e):
                     if not model_down("video", m_, VID_CHAIN, job, st, e): raise
                     continue
-                if tried_captcha or ("captcha" not in str(e).lower() and "UNUSUAL_ACTIVITY" not in str(e)): raise
+                if NO_RETRY or tried_captcha or ("captcha" not in str(e).lower() and "UNUSUAL_ACTIVITY" not in str(e)): raise
                 tried_captcha = True
                 log(f"scene {c['n']}: captcha refused, retrying once"); time.sleep(20)
     with cf.ThreadPoolExecutor(max_workers=max(1, int(a.parallel))) as ex:
