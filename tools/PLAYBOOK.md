@@ -6,6 +6,26 @@
 
 ---
 
+## THE FIXED WORKFLOW (user, 2026-12-19: "Stick to that structure every single time, and do not, every day, come up with a new workflow")
+
+Same steps, same order, every batch. This section wins over any other workflow, gate or review order in this file. Claude never changes it or proposes another one; only the owner changes it.
+
+**The user sends:** scripts (no CTA) + reference videos + the character names. Nothing else.
+
+| Step | Who | What |
+|---|---|---|
+| 1. Scripts | Claude | Adapt each script to each character's place, add the CTA (table in Standing rules), build all packs. No stop: the adapted lines are shown on the board in step 3 |
+| 2. First character | Claude | Make ALL photos of every script for ONE character: the first one the user names. Strict QC first; photos that fail are re-made before the user sees them |
+| **3. STOP 1: photos** | **User** | One review board for that one character: picks options, writes redo notes, sends them as one list |
+| 4. The rest | Claude | Fix the prompts from the notes in every pack, re-make that character's redos, then make all the other characters' photos at once. Helper picks, strict QC. Picks go on the board preselected; no waiting |
+| 5. Clips + edits | Claude | Clips for all characters, clip QC, re-rolls, edits, `finalize` |
+| **6. STOP 2: finished videos** | **User** | All finished videos in one list; the user sends every fix as one list; Claude fixes them in one pass and delivers |
+
+- **Two stops only.** Between them Claude asks nothing unless something truly blocks the job (an account needs a sign-in, a face photo is missing, a claim would be false). One blocked character never holds up the others.
+- **Push notification** at stop 1, at stop 2 and when blocked.
+- **A new character** needs one approved master photo before its first batch. That is done once per character, outside this workflow.
+- Steps overlap where they can: the other characters' packs are built while the user reviews the first one.
+
 ## START HERE: how this kit is shared (read first in every chat; 2026-12-12)
 
 This kit is one public GitHub repo (github.com/ducanh-nguyen/ugc-video-kit; user, 2026-12-12: "I want it simply as possible" / "Yes, make it public"). Tokens, Flow accounts and server addresses are never in it. The owner's server holds the master copy; every editor's server holds a copy that updates from it. **This playbook is the only rule file.** Claude keeps no rules anywhere else: no memory files, no notes on the computer, no job notes. Whatever computer the editor uses, Claude connects to the editor's server and works from this file.
@@ -1588,3 +1608,4 @@ Lessons from the Jiyu kit: a 0.6–0.9 s join with room tone or breath (~−28 d
 |---|---|---|---|---|
 | 1 | 2026-12-19 | Native place per character: AMERICAN 1 + 10 = Caribbean, AMERICAN 2 = Hawaii ("In America" is boring for American viewers); chicken hook: "Caribbean people / Michelin chefs / Greeks... will never tell you" | Scripts adapted per character, each with a dish from their place | Place per character (table in the CTA rule) |
 | 2 | 2026-12-19 | "each CTA needs to go to their native countries, and we need to put the CTAs in the playbook. In the future, I'm not going to put in a CTA anymore. You just identify what character it is and put it in there." | CTA text + word per character written as a standing rule | CTA: Claude adds it, the user never sends it |
+| 3 | 2026-12-19 | "Should we just test it with one character, and then I choose the images, and then you go and create the rest? ... Stick to that structure every single time, and do not, every day, come up with a new workflow." | One fixed workflow with two stops (photos of the first character, finished videos), placed at the top of the playbook; it wins over the older gate and review rules | THE FIXED WORKFLOW |
