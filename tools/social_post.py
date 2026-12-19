@@ -17,8 +17,8 @@ Options for plan/post:
 JOB is a job folder name or its slug (potpie-korean-chef). The words come from <job>/final/post.json:
   {"title": "YouTube title, up to 100 characters", "caption": "text + #hashtags", "threads": "optional, up to 500"}
 
-Files: YouTube, TikTok + Facebook get the 4K final, Instagram + Threads the full
-1080p60 final (4K is over their limit of 1920 px wide). The title is for YouTube only.
+Files: YouTube + TikTok get the 4K final, Instagram, Facebook + Threads the full
+1080p60 final (4K is over Instagram's and Threads' limits; for Facebook Upload-Post shrinks 4K to 1080p itself). The title is for YouTube only.
 Never the ~92 MB *_ml.mp4 copy. The AI-generated label is always on. A platform that was already sent is
 never sent again; only one that clearly failed can be.
 The key comes only from /root/.uploadpost.env (the user runs tools/uploadpost_key.sh).
@@ -32,7 +32,7 @@ API = os.environ.get("UPLOADPOST_API", "https://api.upload-post.com")
 ENV = os.environ.get("UPLOADPOST_ENV", "/root/.uploadpost.env")
 CAST = f"{KIT}/assets/cast/social_profiles.json"
 ALL = ["instagram", "facebook", "threads", "tiktok", "youtube"]
-GROUPS = [("4K", ["youtube", "tiktok", "facebook"]), ("1080p60", ["instagram", "threads"])]
+GROUPS = [("4K", ["youtube", "tiktok"]), ("1080p60", ["instagram", "facebook", "threads"])]
 MB = 1e6
 # size MB, Mbps, width px, seconds (docs.upload-post.com/api/video-requirements, 2026-12-19)
 LIMITS = {"instagram": (300, 25, 1920, 900), "threads": (1000, 100, 1920, 300),
