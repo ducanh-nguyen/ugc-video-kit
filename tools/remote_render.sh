@@ -1,0 +1,12 @@
+#!/bin/bash
+# remote_render.sh "<job folder name>": render one job on the render-only server (RENDER_HOST in the settings file), copy edit/ + final/ back.
+# The render server has its own folder /root/render (kit copy + render_job.sh); it needs no token and no Flow account. (user, 2026-12-19)
+. "$(dirname "$0")/../bin/kitenv"; J="$1"; R=/root/render/ugc-video-kit
+[ -n "$RENDER_HOST" ] || { echo "no RENDER_HOST"; exit 1; }
+S="ssh -i /root/.ssh/render_key -o BatchMode=yes -o ServerAliveInterval=30"
+cd "$KIT" || exit 1
+rsync -a -e "$S" tools assets "$RENDER_HOST:$R/" || { echo REMOTE_COPY_FAILED; exit 1; }
+rsync -a --exclude final --exclude edit/cache --exclude edit/qcgrid -e "$S" "jobs/$J" "$RENDER_HOST:$R/jobs/" || { echo REMOTE_COPY_FAILED; exit 1; }
+$S "$RENDER_HOST" "/root/render/render_job.sh '$J'" || { echo REMOTE_RENDER_FAILED; exit 1; }
+mkdir -p "jobs/$J/final"
+rsync -a --exclude cache -e "$S" "$RENDER_HOST:$R/jobs/$J/edit/" "jobs/$J/edit/" && rsync -a -e "$S" "$RENDER_HOST:$R/jobs/$J/final/" "jobs/$J/final/" && echo REMOTE_RENDER_DONE
