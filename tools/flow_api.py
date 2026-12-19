@@ -266,9 +266,9 @@ def save_image(item, dest):
 
 
 
-def ref_gate(pack):
+def ref_gate(pack, job=None):
     """User rule 2026-12-09/10 (hard, enforced here so no pack can break it):
-    every photo attaches ONLY the face photo (user 2026-12-10: no scene references, no photo 1);
+    every photo attaches the face photo; a talking shot after photo 1 also attaches THIS video's photo 1 (user 2026-12-19);
     the book cover only on a photo that shows the book. Never a library/CTA photo, a photo from another job,
     or any other photo of this job, EXCEPT (user 2026-12-12) an ingredient step's `chain` photo: the previous step. Raises before anything is sent."""
     files = pack.get("files") or {}
@@ -298,6 +298,14 @@ def ref_gate(pack):
             errs.append(f"photo 1 attaches {att}: photo 1 attaches the face photo ONLY")
         if not any("face" in a.lower() for a in att):
             errs.append(f"photo {n} has no face photo attached")
+    jb = re.match(r"(\d{4}-\d\d-\d\d) - ([a-z0-9-]+?)-(american-\d+|greek-grandma|mexican-grandma|korean-chef|japanese-grandma)$", os.path.basename(str(job or "").rstrip("/\\")))
+    if jb and jb[1] >= "2026-12-19":   # user 2026-12-19: talking shots attach THIS video's photo 1; nothing from another video
+        for f in pack.get("frames") or []:
+            if f.get("kind") == "talking" and int(f["n"]) > 1 and not f.get("manual") and "photo 1" not in (f.get("attach") or []):
+                errs.append(f"photo {f['n']} is a talking shot without this video's photo 1 (run tools/p1scene.py)")
+        for label, path in files.items():
+            if str(label).startswith("comp ") and not str(path).replace("\\", "/").startswith((f"jobs/{jb[1]} - {jb[2]}-american-1/", "batches/")):
+                errs.append(f"files[{label!r}] = {path}: the framing reference must come from this batch's same script")
     if errs:
         raise SystemExit("REFERENCE GATE FAILED (PLAYBOOK rule 2026-12-10):\n  " + "\n  ".join(errs))
 
@@ -305,7 +313,7 @@ def cmd_photos(job, a):
     """All photos at once (--parallel, default 4): about the time of one photo instead of one after another.
     Photos that attach another photo (the anchor) wait until that photo has a pick."""
     pack, st = load_pack(job), load_state(job)
-    ref_gate(pack)
+    ref_gate(pack, job)
     s = pack.get("settings") or {}
     model = norm_model(s.get("imodel"), IMODELS, "nano-banana-pro")
     count = int(a.count or s.get("framesPerPrompt") or 4)
