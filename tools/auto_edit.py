@@ -643,7 +643,8 @@ def main():
         fade[k] = False
         if k and spec.get("plain"):
             pc = segs[k - 1]["clip"]; same = clips[int(pc[1:])].get("image") == clips[int(g["clip"][1:])].get("image")
-            hid = any(c0 <= g["o"] - 0.02 < c1 for _, c0, c1, _ in CUT) or any(c0 <= g["o"] + 0.02 < c1 for _, c0, c1, _ in CUT)   # an overlay on either side: no talking-to-talking cut is seen
+            cov = lambda t: any(c0 <= t < c1 for _, c0, c1, _ in CUT)
+            hid = cov(g["o"] + 0.005) and cov(g["o"] + 0.1)   # an overlay must lie ON the join and run past it: one that ends at the join is drawn a frame short and flashes the jump (milk-greek-grandma 23.0 s, 2026-12-20)
             if same and not hid and pc == g["clip"]: seen.append(int(pc[1:]))
             if same and not hid: print(f"  !! UNCOVERED SAME-PHOTO JOIN at {g['o']:.2f}s ({pc} -> {g['clip']}): put a matching overlay on it")
             fade[k] = bool(spec.get("dissolve")) and same and not hid and segs[k]["e"] - segs[k]["s"] > XF + 0.1
