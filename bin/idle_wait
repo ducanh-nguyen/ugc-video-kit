@@ -1,3 +1,5 @@
 #!/bin/bash
 # idle_wait <slug>: block until no flow_api run is working on that job (never two runs on one job)
+# IDLE_SKIP=1: the caller already holds the job's .lane.lock (picks.sh, 2026-12-20); 1080p downloads work in their own copy under /root/dl
+[ -n "$IDLE_SKIP" ] && exit 0
 while pgrep -af "tools/flow_api.py" | grep -v idle_wait | grep -q -- "$1"; do sleep 15; done

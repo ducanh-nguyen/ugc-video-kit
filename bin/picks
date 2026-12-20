@@ -1,2 +1,4 @@
-# picks.sh: reads "slug|n|opt|hands|flow" lines from stdin file $1
-cd /root/ugc-video-kit; while IFS='|' read -r s n o h f; do [ -z "$s" ] && continue; bin/pickit "$s" "$n" "$o" "$h" "FRAME: $f" </dev/null | tail -1; done < "$1"
+# picks.sh: reads "slug|n|opt|hands|flow" lines from file $1; each video's picks wait for that video's lane lock, videos run side by side
+cd /root/ugc-video-kit
+one(){ j=$(ls -d jobs/*"- $1" | tail -1); IDLE_SKIP=1 flock "$j/.lane.lock" bin/pickit "$1" "$2" "$3" "$4" "FRAME: $5" </dev/null | tail -1; }
+for v in $(cut -d'|' -f1 "$1" | sort -u); do (grep "^$v|" "$1" | while IFS='|' read -r s n o h f; do one "$s" "$n" "$o" "$h" "$f" </dev/null; done) & done; wait
