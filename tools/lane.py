@@ -7,7 +7,7 @@ with the same line ("keep going until i say stop"). Two other failures of a line
 3 bad lines in a row end the lane. Stop: touch /root/lanes/NAME.stop"""
 import argparse, fcntl, glob, os, re, subprocess, sys, time
 a = argparse.ArgumentParser(); a.add_argument("name"); a.add_argument("var"); a.add_argument("--gap", type=int, default=60)
-a.add_argument("--rest", type=int, default=10800); a = a.parse_args()
+a.add_argument("--no-u", action="store_true", help="leave the U lines to tools/dl_lane.py"); a.add_argument("--rest", type=int, default=10800); a = a.parse_args()
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.environ.get("LANE_DIR", "/root/lanes"); B = f"{D}/{a.name}"
 TOOL = os.environ.get("LANE_TOOL"); PY = sys.executable
 def say(*x): print(time.strftime("%m-%d %H:%M:%S"), *x, flush=True)
@@ -39,7 +39,7 @@ def queue_u(l):
 fails, badrow, waiting = {}, 0, {}
 while not os.path.exists(f"{B}.stop"):
     skip = set(rd(f"{B}.done")) | set(rd(f"{B}.bad")); now = time.time()
-    l = next((x for x in rd(f"{B}.txt") if x not in skip and waiting.get(x, 0) < now), None)
+    l = next((x for x in rd(f"{B}.txt") if x not in skip and waiting.get(x, 0) < now and not (a.no_u and x[0] == "U")), None)
     if not l: time.sleep(5); continue
     say("START", l); o, rc = run(l); U = o.upper()
     if re.search(r"EVERY CAPTCHA KEY|NO CAPTCHA PROVIDER|NO FUNDS|CAPTCHA SERVICE FAILED|ZERO_BALANCE", U): say("LANE_END captcha service has no working key", l, o[-300:]); break
