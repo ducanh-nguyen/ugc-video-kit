@@ -414,6 +414,7 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 - Claude reads this log before writing prompts and before picking photos, and applies every rule in it.
 
 ### Mistakes log
+- 2026-12-20: American 10 chicken in milk: the caption It sounds crazy touched the top of the chicken on the platter shot (clip 9). Before the edit, measure where the food starts in every talking clip; when it starts above y 1120, give that clip its own captions.zones entry between chin and food (second line sits 60 lower).
 - 2026-12-20: Captions over the book title in the closing shots of Korean Chef and Japanese Grandma (light book held high, white captions unreadable). Rule: their packs always get captions.zones from the word That of the cookbook clip to the end: Korean Chef y 860, Japanese Grandma y 830 (below the chin, above the book). The other characters keep y 1040. Check the closing shots of every final for this.
 - 2026-12-20: clip requests can hang too (two took 6 and 8 min, normal is 43 s, slowest healthy 112 s). lane.py cancels a clip after 4 min and tries it again 5 min later.
 - 2026-12-20: the speech recogniser can write a word twice (a thick Thick Mexican crema) and it showed twice in the captions. cove_subs.py now drops a doubled word the script has once. Read the caption words of every finished video (bin/capwords <slug>) before it goes on the board.
