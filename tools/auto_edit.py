@@ -361,7 +361,8 @@ def main():
     first_clip = p["plan"][0]["clip"]
     for s in p["plan"]:
         vo = voiced(os.path.join(V, s["clip"] + ".mp4"), s["s"], s["e"], [w0 - s["s"] for w0, _ in wspan.get(s["clip"], [])])
-        if int(s["clip"][1:]) in spec.get("keep_pauses", []): continue
+        auto_keep = [int(x) for x in os.environ.get("AE_KEEP", "").split(",") if x].count(int(s["clip"][1:]))   # see the re-plan before the render
+        if int(s["clip"][1:]) in spec.get("keep_pauses", []) or auto_keep > 1: continue
         if spec.get("plain"):   # plain: a pause is cut ONLY where a matching overlay sits on top of it (invisible cut, tighter pacing)
             ok = [sp for sp in USPAN.get(s["clip"], [])]
             # Filmora-style silence removal (user 2026-12-09): silences over 0.5 s go, 0.1 s of air kept each side of speech.
@@ -369,6 +370,7 @@ def main():
             for p0, p1 in pauses(vo, 0.4):
                 under = any(u0 + 0.1 <= s["s"] + p0 and s["s"] + p1 <= u1 - 0.1 for u0, u1 in ok)
                 a0 = s["s"] + p0 + 0.1; b0 = s["s"] + p1 - 0.1
+                if not under and auto_keep: continue
                 if not under:
                     # user 2026-12-11: "with the pauses, we just need to trim it": a pause over 0.4 s on camera is cut
                     # down to ~0.24 s of air (0.12 s each side of speech), a plain cut in the middle of the silence
@@ -636,14 +638,21 @@ def main():
     fc, vl = [], []
     # plain: two takes of the same photo meeting with no overlay on top get a short dissolve instead of a jump cut (user 2026-12-09)
     XF = 0.2
-    fade = {}
+    fade = {}; seen = []
     for k, g in enumerate(segs):
         fade[k] = False
         if k and spec.get("plain"):
             pc = segs[k - 1]["clip"]; same = clips[int(pc[1:])].get("image") == clips[int(g["clip"][1:])].get("image")
             hid = any(c0 <= g["o"] - 0.02 < c1 for _, c0, c1, _ in CUT) or any(c0 <= g["o"] + 0.02 < c1 for _, c0, c1, _ in CUT)   # an overlay on either side: no talking-to-talking cut is seen
+            if same and not hid and pc == g["clip"]: seen.append(int(pc[1:]))
             if same and not hid: print(f"  !! UNCOVERED SAME-PHOTO JOIN at {g['o']:.2f}s ({pc} -> {g['clip']}): put a matching overlay on it")
             fade[k] = bool(spec.get("dissolve")) and same and not hid and segs[k]["e"] - segs[k]["s"] > XF + 0.1
+    # "No jumps, ever" (user): a trimmed pause that ended up visible is planned again with that pause left natural, before any rendering (2026-12-20)
+    seen = [n for n in seen if os.environ.get("AE_KEEP", "").split(",").count(str(n)) < 2]
+    if seen:
+        os.environ["AE_KEEP"] = ",".join([x for x in os.environ.get("AE_KEEP", "").split(",") if x] + [str(n) for n in sorted(set(seen))])
+        print("  RE-PLAN: pauses kept natural in clips", os.environ["AE_KEEP"].replace("UNCOVERED", "")); sys.stdout.flush()
+        os.execv(sys.executable, [sys.executable, "-u", os.path.abspath(__file__)] + sys.argv[1:])
     if any(fade.values()): print("  dissolve on same-photo joins at:", [round(segs[k]["o"], 2) for k in fade if fade[k]])
     for k, g in enumerate(segs): print(f"  SEG {g['clip']} {g['s']:.2f}-{g['e']:.2f} at {g['o']:.2f} len {g['e']-g['s']:.2f}{' DISSOLVE-IN' if fade[k] else ''}")
     if os.environ.get("DRYRUN"): sys.exit(0)

@@ -1,0 +1,4 @@
+#!/bin/bash
+# uncovered <slug>: visible same-photo cuts left in the final edit (lines after the last RE-PLAN). Prints "0 uncovered" when clean.
+. "$(dirname "$0")/kitenv"; L="$(jobdir "$1")/edit/auto_edit.log"
+awk '/RE-PLAN/{n=0;next} /UNCOVERED/{l[n++]=$0} END{for(i=0;i<n;i++)print l[i]; print n+0" uncovered"}' "$L"
