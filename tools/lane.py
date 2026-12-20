@@ -37,7 +37,7 @@ while not os.path.exists(f"{B}.stop"):
     if not l: time.sleep(5); continue
     say("START", l); o, rc = run(l); U = o.upper()
     if re.search(r"EVERY CAPTCHA KEY|NO CAPTCHA PROVIDER|NO FUNDS|CAPTCHA SERVICE FAILED|ZERO_BALANCE", U): say("LANE_END captcha service has no working key", l, o[-300:]); break
-    if "NOT_MOVED" in o or "has no pick yet" in o: waiting[l] = time.time() + 60; say("WAIT", l); time.sleep(0.2); continue
+    if "NOT_MOVED" in o or "has no pick yet" in o or "has no picked photo yet" in o: waiting[l] = time.time() + 60; say("WAIT", l); time.sleep(0.2); continue
     if "UNUSUAL_ACTIVITY" in U or "CAPTCHA" in U or "HTTP 403" in U:
         say("REFUSED", l, "rest until", time.strftime("%H:%M", time.localtime(time.time() + a.rest)))
         t = time.time() + a.rest
