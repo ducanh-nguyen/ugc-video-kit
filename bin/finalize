@@ -14,7 +14,7 @@ if "$PY" tools/check_1080p.py "$J" | tee -a "logs/upscale_$s.log" | grep -q "RES
 # slots: 2 renders here + 2 on the render-only server when RENDER_HOST is set (user, 2026-12-19); a failed remote render falls back to this server
 done_=0
 while [ $done_ = 0 ]; do
-  for l in render1 render2 ${RENDER_HOST:+remote1 remote2}; do
+  for l in ${RENDER_HOST:+remote1 remote2} render1 render2; do
     case $l in
       render*) flock -n -E 75 /root/$l.lock bash tools/reedit.sh "$BATCH - $s" > "logs/final_$s.log" 2>&1; [ $? -ne 75 ] && { done_=1; break; } ;;
       remote*) flock -n -E 75 /root/$l.lock bash tools/remote_render.sh "$BATCH - $s" > "logs/final_$s.log" 2>&1; rc=$?
