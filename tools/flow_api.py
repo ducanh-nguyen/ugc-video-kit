@@ -216,6 +216,28 @@ def only(arg):
     return {int(x) for x in arg.split(",") if x.strip()} if arg else None
 
 
+def load_moved(job):
+    """Photos copied to another Flow account as Google's own 2K file (tools/move2k.py; user, 2026-12-20). Kept apart from
+    flow_api.json, because a running clip job rewrites that file when it ends."""
+    p = os.path.join(job, "flow_moved.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def save_moved(job, m):
+    p = os.path.join(job, "flow_moved.json"); json.dump(m, open(p + ".tmp", "w", encoding="utf-8"), indent=1); os.replace(p + ".tmp", p)
+
+
+def on_account(job, n, pid):
+    """The id to use for a picked photo on the account in use (USEAPI_EMAIL): its own id, or its 2K copy's id there.
+    FLOW_STRICT_ACCOUNT=1: a photo that lives on another account and has no copy here stops the item (NOT_MOVED)."""
+    e = os.environ.get("USEAPI_EMAIL", "").strip().lower()
+    if not e or id_email(pid).lower() == e: return pid
+    m = (load_moved(job).get(e) or {}).get(str(n))
+    if m and m.get("src") == pid: return m["id"]
+    if os.environ.get("FLOW_STRICT_ACCOUNT") == "1": raise RuntimeError(f"NOT_MOVED photo {n} is not on the account in use (run tools/move2k.py)")
+    return pid
+
+
 def id_email(mid):
     """The Google account a Flow media id belongs to (ids look like user:NNNN-email:<hex of the email>-image:...)."""
     import re
@@ -467,7 +489,7 @@ def photo_id(job, st, pack, n):
     pk = (st.get("picks") or {}).get(str(n)) or {}
     opt = [o for o in (st.get("photos") or {}).get(str(n)) or [] if o.get("id") and o.get("id") == pk.get("id")]
     if opt and os.path.exists(f) and os.path.exists(os.path.join(job, opt[0]["file"])) and             open(f, "rb").read() == open(os.path.join(job, opt[0]["file"]), "rb").read():
-        return pk["id"]   # Fnn.png is still the Flow option that was picked
+        return on_account(job, n, pk["id"])   # Fnn.png is still the Flow option that was picked
     if (st.get("photos") or {}).get(str(n)):   # user rule 2026-12-10: a Flow photo is NEVER downloaded and re-uploaded
         raise RuntimeError(f"photo {n} was made in Flow but its picked Flow id does not match frames/F{n:02d}.png: re-run `pick JOB {n} OPTION`; never re-upload a Flow photo")
     if os.path.exists(f): return upload(job, st, f)   # only a photo dropped in by hand
@@ -611,7 +633,7 @@ def run_upscale_spaced(job, st, n, res, f, mid):
         try:
             r = run_upscale(job, st, n, res, f, mid); upscale_gate_result(True); return r
         except ApiError as e:
-            if i == 2 or ("UNUSUAL_ACTIVITY" not in str(e) and "captcha" not in str(e).lower() and e.code != 403): raise
+            if NO_RETRY or i == 2 or ("UNUSUAL_ACTIVITY" not in str(e) and "captcha" not in str(e).lower() and e.code != 403): raise
             gap = upscale_gate_result(False)
             log(f"scene {n}: captcha refused, gap now {gap:.0f}s, retrying"); _gate_log(job, "refused")
 

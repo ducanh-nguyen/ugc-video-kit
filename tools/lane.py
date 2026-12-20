@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""lane.py NAME ACCOUNT_VAR [--gap 60] [--rest 10800] : one Flow request at a time on ONE account (user, 2026-12-19/20).
+Queue /root/lanes/NAME.txt, one item per line (add lines any time); finished lines go to NAME.done, log NAME.log.
+  P slug n  make photo n   |  C slug n  make clip n  |  U slug n  1080p download of clip n  |  M slug n VAR  copy picked photo n (2K) to account VAR
+The first line that can run is run; a line whose photo is not here yet (NOT_MOVED / no pick) waits. A refusal = rest, then go on
+with the same line ("keep going until i say stop"). Two other failures of a line = it goes to NAME.bad and the lane goes on;
+3 bad lines in a row end the lane. Stop: touch /root/lanes/NAME.stop"""
+import argparse, fcntl, glob, os, re, subprocess, sys, time
+a = argparse.ArgumentParser(); a.add_argument("name"); a.add_argument("var"); a.add_argument("--gap", type=int, default=60)
+a.add_argument("--rest", type=int, default=10800); a = a.parse_args()
+KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.environ.get("LANE_DIR", "/root/lanes"); B = f"{D}/{a.name}"
+TOOL = os.environ.get("LANE_TOOL"); PY = sys.executable
+def say(*x): print(time.strftime("%m-%d %H:%M:%S"), *x, flush=True)
+def rd(f): return [l.strip() for l in open(f) if l.strip()] if os.path.exists(f) else []
+def add(f, l): open(f, "a").write(l + "\n")
+def job(s): return sorted(glob.glob(f"{KIT}/jobs/*- {s}"))[-1]
+def run(l):
+    p = l.split(); j = job(p[1]); env = dict(os.environ, USEAPI_EMAIL=os.environ[a.var], FLOW_STRICT_ACCOUNT="1", FLOW_NO_RETRY="1")
+    env.pop("FLOW_IMG_START", None)
+    if os.path.exists(f"{B}.nb3out.{time.strftime('%Y-%m-%d')}"): env["FLOW_IMG_START"] = "nano-banana-pro"
+    fa = [PY, TOOL or f"{KIT}/tools/flow_api.py"]
+    cmd = {"P": fa + ["photos", j, "--only", p[2], "--parallel", "1"], "C": fa + ["clips", j, "--only", p[2], "--parallel", "1"],
+           "U": fa + ["upscale", j, "--res", "1080p", "--only", p[2], "--parallel", "1"],
+           "M": [PY, TOOL or f"{KIT}/tools/move2k.py", j, p[2], "--to", os.environ.get(p[3], "") if len(p) > 3 else ""]}[p[0]]
+    lock = open(f"{j}/.lane.lock", "w")
+    if p[0] != "M": fcntl.flock(lock, fcntl.LOCK_EX)   # two lanes never write one job's flow_api.json at the same time
+    r = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, cwd=KIT); o = r.stdout + r.stderr; lock.close()
+    if "MODEL SWITCH" in o: open(f"{B}.nb3out.{time.strftime('%Y-%m-%d')}", "w").close()
+    if p[0] == "P" and "option(s)" in o and not TOOL: subprocess.run(["bin/sheet", p[1], p[2]], cwd=KIT, capture_output=True)
+    return re.sub(r"[A-Za-z0-9._-]+@[A-Za-z0-9.-]+", "ACCOUNT", o), r.returncode
+fails, badrow, waiting = {}, 0, {}
+while not os.path.exists(f"{B}.stop"):
+    skip = set(rd(f"{B}.done")) | set(rd(f"{B}.bad")); now = time.time()
+    l = next((x for x in rd(f"{B}.txt") if x not in skip and waiting.get(x, 0) < now), None)
+    if not l: time.sleep(5); continue
+    say("START", l); o, rc = run(l); U = o.upper()
+    if "NOT_MOVED" in o or "has no pick yet" in o: waiting[l] = time.time() + 60; say("WAIT", l); time.sleep(0.2); continue
+    if "UNUSUAL_ACTIVITY" in U or "CAPTCHA" in U or "HTTP 403" in U:
+        say("REFUSED", l, "rest until", time.strftime("%H:%M", time.localtime(time.time() + a.rest)))
+        t = time.time() + a.rest
+        while time.time() < t and not os.path.exists(f"{B}.stop"): time.sleep(min(5, a.rest))
+        continue
+    if rc or re.search(r"FAILED|NETWORK ERROR|MISSING|hit its limit and there is no model|Traceback|: failed|skipped \(the edit", o):
+        fails[l] = fails.get(l, 0) + 1; say("FAIL", l, fails[l], "|", " / ".join(x for x in o.splitlines() if x.strip())[-500:])
+        if fails[l] >= 2:
+            add(f"{B}.bad", l); badrow += 1
+            if badrow >= 3: say("LANE_END 3 bad lines in a row"); break
+    else: add(f"{B}.done", l); badrow = 0; say("DONE", l, "| model switch" if "MODEL SWITCH" in o else "")
+    time.sleep(a.gap)
+else: say("LANE_END stop file")
