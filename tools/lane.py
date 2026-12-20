@@ -6,7 +6,7 @@ The first line that can run is run; a line whose photo is not here yet (NOT_MOVE
 with the same line ("keep going until i say stop"). Two other failures of a line = it goes to NAME.bad and the lane goes on;
 3 bad lines in a row end the lane. Stop: touch /root/lanes/NAME.stop"""
 import argparse, fcntl, glob, os, re, signal, subprocess, sys, time
-LIMIT = {"P": 180}
+LIMIT = {"P": 180, "C": 240}
 a = argparse.ArgumentParser(); a.add_argument("name"); a.add_argument("var"); a.add_argument("--gap", type=int, default=60)
 a.add_argument("--no-u", action="store_true", help="leave the U lines to tools/dl_lane.py"); a.add_argument("--rest", type=int, default=10800); a = a.parse_args()
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.environ.get("LANE_DIR", "/root/lanes"); B = f"{D}/{a.name}"
@@ -25,7 +25,7 @@ def run(l):
            "M": [PY, TOOL or f"{KIT}/tools/move2k.py", j, p[2], "--to", os.environ.get(p[3], "") if len(p) > 3 else ""]}[p[0]]
     lock = open(f"{j}/.lane.lock", "w")
     if p[0] != "M": fcntl.flock(lock, fcntl.LOCK_EX)   # two lanes never write one job's flow_api.json at the same time
-    # a photo takes 30-60 s; a request that hangs is cancelled after 3 min and tried again later, clips go on meanwhile (2026-12-20: 7 min lost)
+    # a photo takes 30-60 s, a clip 43 s (slowest 112 s); a hung request is cancelled after 3 or 4 min and tried again later, clips go on meanwhile (2026-12-20: 7 min lost)
     r = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=KIT, start_new_session=True)
     try: o = r.communicate(timeout=LIMIT.get(p[0], 900))[0]
     except subprocess.TimeoutExpired:

@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+# capwords <slug>...: the caption words of a finished edit next to its script
+import glob,re,sys
+for s in sys.argv[1:]:
+    f=glob.glob('/root/ugc-video-kit/jobs/*- '+s+'/edit/captions/cove.ass')[0]; last='';out=[]
+    ev={}
+    for l in open(f,encoding='utf-8'):
+        if not l.startswith('Dialogue: 1'): continue
+        p=l.split(',',9); t=re.sub(r'\{[^}]*\}','',p[9]).strip(); y=re.search(r'pos\([\d.]+,(\d+)',p[9]); ev.setdefault(p[1],[]).append(t)
+    txt=open(glob.glob('/root/ugc-video-kit/jobs/*- '+s+'/edit/script.txt')[0],encoding='utf-8').read()
+    v=[' / '.join(x) for _,x in sorted(ev.items())]
+    # keep only the fullest line of each growing caption
+    for i,x in enumerate(v):
+        if i+1==len(v) or not v[i+1].startswith(x[:4]): out.append(x)
+    print('==',s); print('CAPS',' | '.join(out)[:1500]); print('SCRIPT',txt[:700]); print('DUP in script:',re.findall(r'\b(\w+)[ ,]+\1\b',txt,re.I))

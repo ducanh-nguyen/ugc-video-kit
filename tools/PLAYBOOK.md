@@ -414,6 +414,8 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 - Claude reads this log before writing prompts and before picking photos, and applies every rule in it.
 
 ### Mistakes log
+- 2026-12-20: clip requests can hang too (two took 6 and 8 min, normal is 43 s, slowest healthy 112 s). lane.py cancels a clip after 4 min and tries it again 5 min later.
+- 2026-12-20: the speech recogniser can write a word twice (a thick Thick Mexican crema) and it showed twice in the captions. cove_subs.py now drops a doubled word the script has once. Read the caption words of every finished video (bin/capwords <slug>) before it goes on the board.
 - 2026-12-20: a photo request sometimes hangs in Flow (7 min lost). tools/lane.py cancels a photo after 3 min, goes on with clips and tries the photo again 5 min later; no hand work needed.
 - 2026-12-20: an overlay that ENDS exactly at a trimmed pause shows two frames of the old pose, then the jump (the finalize check prints it under FLASHES and says FINAL_BAD). auto_edit now counts such a join as visible and keeps that pause natural. A video with FINAL_BAD never goes on the board.
 - 2026-12-20 **auto_edit plans again by itself when a trimmed pause would be a visible cut** (American 10 casserole, 3.3 s, inside the opening line): it prints `RE-PLAN: pauses kept natural in clips ...` and leaves that pause natural. An `UNCOVERED` line BEFORE the last RE-PLAN is solved; one AFTER it is a fault, the video does not go on the board. `bin/uncovered <slug>` prints only the real ones.

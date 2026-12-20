@@ -63,6 +63,9 @@ if len(sys.argv) > 6:
             for k in range(a2 - a1):
                 inserts.append((b1, {"w": sw[a1 + k], "t": t0 + (t1 - t0) * (k + 1) / (a2 - a1 + 1),
                                      "last": t0, "end": t1, "serif": norm(sw[a1 + k]) in serif_set}))
+        if op == "insert":     # the ASR wrote a word twice ("a thick Thick Mexican crema") that the script has once: show it once (2026-12-20)
+            for b in range(b1, b2):
+                if norm(words[b]["w"]) in {norm(words[x]["w"]) for x in (b - 1, b + 1) if 0 <= x < len(words)}: words[b]["dup"] = True
         if op == "equal" or (op == "replace" and a2 - a1 == b2 - b1):
             for k in range(b2 - b1):
                 src = sw[a1 + k]      # script spelling wins, also for mis-heard words ("bacon" -> "baking", "Toped" -> "topped")
@@ -73,6 +76,7 @@ if len(sys.argv) > 6:
                     punct = asr_p      # script forgot the full stop ("maple syrup Bake until golden")
                 words[b1 + k]["w"] = core + punct
     for pos, w in sorted(inserts, key=lambda x: -x[0]): words.insert(pos, w)
+    words[:] = [w for w in words if not w.get("dup")]
     PROPER = {"thanksgiving": "Thanksgiving", "christmas": "Christmas", "halloween": "Halloween", "easter": "Easter"}
     for i, w in enumerate(words):           # sentence case: capitalise after . ? ! even when the script did not
         core = re.sub(r"[.,?!;:]+$", "", w["w"])
