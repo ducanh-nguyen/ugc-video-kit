@@ -30,6 +30,12 @@ def run(l):
     if "MODEL SWITCH" in o: open(f"{B}.nb3out.{time.strftime('%Y-%m-%d')}", "w").close()
     if p[0] == "P" and "option(s)" in o and not TOOL: subprocess.run(["bin/sheet", p[1], p[2]], cwd=KIT, capture_output=True)
     return re.sub(r"[A-Za-z0-9._-]+@[A-Za-z0-9.-]+", "ACCOUNT", o), r.returncode
+def queue_u(l):
+    """A new clip gets its 1080p download next, on the same account (user, 2026-12-20: done by the evening). A re-made clip is downloaded again."""
+    u = "U" + l[1:]; d = rd(f"{B}.done"); t = rd(f"{B}.txt")
+    if u in d: open(f"{B}.done", "w").write("".join(x + "\n" for x in d if x != u))
+    if u not in t:
+        t.insert(t.index(l) + 1 if l in t else len(t), u); open(f"{B}.txt", "w").write("".join(x + "\n" for x in t))
 fails, badrow, waiting = {}, 0, {}
 while not os.path.exists(f"{B}.stop"):
     skip = set(rd(f"{B}.done")) | set(rd(f"{B}.bad")); now = time.time()
@@ -48,6 +54,8 @@ while not os.path.exists(f"{B}.stop"):
         if fails[l] >= 2:
             add(f"{B}.bad", l); badrow += 1
             if badrow >= 3: say("LANE_END 3 bad lines in a row"); break
-    else: add(f"{B}.done", l); badrow = 0; say("DONE", l, "| model switch" if "MODEL SWITCH" in o else "")
+    else:
+        add(f"{B}.done", l); badrow = 0; say("DONE", l, "| model switch" if "MODEL SWITCH" in o else "")
+        if l[0] == "C": queue_u(l)
     time.sleep(a.gap)
 else: say("LANE_END stop file")
