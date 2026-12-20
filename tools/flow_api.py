@@ -428,7 +428,7 @@ PICK_RULES = """PICK GATE (PLAYBOOK, user 2026-12-10): look at the option at FUL
            Also: no glitch, seam, hard edge, warped object or second image pasted in.
            FRAME (user 2026-12-14): --flow must also contain "FRAME:" and say how close the shot is.
            Talking shot: the top edge cuts the hair/headscarf and the food or prop fills the lower half (no pot shown small).
-           Silent cooking shot with the face: framed like a talking shot, eyes on the food, mouth closed, hands doing the step.
+           Talking while preparing: framed like a talking shot, hands already mid-step, food large at the lens; for a super zoom, face, food and container in one line below each other.
            Hands-only shot: the container fills the frame edge to edge; no counter beyond a thin sliver, no rim with space around it.
            Too wide = reject and re-roll, before any clip is made from it."""
 
