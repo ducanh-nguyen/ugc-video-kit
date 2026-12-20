@@ -5,7 +5,8 @@ Queue /root/lanes/NAME.txt, one item per line (add lines any time); finished lin
 The first line that can run is run; a line whose photo is not here yet (NOT_MOVED / no pick) waits. A refusal = rest, then go on
 with the same line ("keep going until i say stop"). Two other failures of a line = it goes to NAME.bad and the lane goes on;
 3 bad lines in a row end the lane. Stop: touch /root/lanes/NAME.stop"""
-import argparse, fcntl, glob, os, re, subprocess, sys, time
+import argparse, fcntl, glob, os, re, signal, subprocess, sys, time
+LIMIT = {"P": 180}
 a = argparse.ArgumentParser(); a.add_argument("name"); a.add_argument("var"); a.add_argument("--gap", type=int, default=60)
 a.add_argument("--no-u", action="store_true", help="leave the U lines to tools/dl_lane.py"); a.add_argument("--rest", type=int, default=10800); a = a.parse_args()
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.environ.get("LANE_DIR", "/root/lanes"); B = f"{D}/{a.name}"
@@ -24,7 +25,12 @@ def run(l):
            "M": [PY, TOOL or f"{KIT}/tools/move2k.py", j, p[2], "--to", os.environ.get(p[3], "") if len(p) > 3 else ""]}[p[0]]
     lock = open(f"{j}/.lane.lock", "w")
     if p[0] != "M": fcntl.flock(lock, fcntl.LOCK_EX)   # two lanes never write one job's flow_api.json at the same time
-    r = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, cwd=KIT); o = r.stdout + r.stderr; lock.close()
+    # a photo takes 30-60 s; a request that hangs is cancelled after 3 min and tried again later, clips go on meanwhile (2026-12-20: 7 min lost)
+    r = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=KIT, start_new_session=True)
+    try: o = r.communicate(timeout=LIMIT.get(p[0], 900))[0]
+    except subprocess.TimeoutExpired:
+        os.killpg(r.pid, signal.SIGKILL); r.communicate(); lock.close(); return "HUNG", 1
+    lock.close()
     # flow_api.py ends with a status list of the WHOLE job (old errors of other items too): only judge what this run did
     o = re.split(r"(?m)^uploads \d+, photos", o)[0]
     if "MODEL SWITCH" in o: open(f"{B}.nb3out.{time.strftime('%Y-%m-%d')}", "w").close()
@@ -43,6 +49,7 @@ while not os.path.exists(f"{B}.stop"):
     if not l: time.sleep(5); continue
     say("START", l); o, rc = run(l); U = o.upper()
     if re.search(r"EVERY CAPTCHA KEY|NO CAPTCHA PROVIDER|NO FUNDS|CAPTCHA SERVICE FAILED|ZERO_BALANCE", U): say("LANE_END captcha service has no working key", l, o[-300:]); break
+    if o == "HUNG": waiting[l] = time.time() + 300; say("HUNG", l, "tried again in 5 min"); time.sleep(a.gap); continue
     if "NOT_MOVED" in o or "has no pick yet" in o or "has no picked photo yet" in o or "its picked Flow id does not match" in o: waiting[l] = time.time() + 60; say("WAIT", l); time.sleep(0.2); continue
     if "UNUSUAL_ACTIVITY" in U or "CAPTCHA" in U or "HTTP 403" in U:
         say("REFUSED", l, "rest until", time.strftime("%H:%M", time.localtime(time.time() + a.rest)))
