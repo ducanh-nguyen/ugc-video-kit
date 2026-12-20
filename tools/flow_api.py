@@ -424,9 +424,11 @@ PICK_RULES = """PICK GATE (PLAYBOOK, user 2026-12-10): look at the option at FUL
            which hand it is, what it holds. Watch on his LEFT wrist: POV shot -> watch hand on the left; facing camera -> watch hand on camera-right.
            Reject: arms crossing, a hand with no arm or an arm entering from the far side in a POV shot, a hand through glass, 3+ hands, bent fingers.
   --flow:  compare with the photo before and after it: same food shape (tray-shaped bake stays that shape), same pan/bowl/board, same stage of cooking.
+           FOOD LOCK (user 2026-12-20): same shape, size, colour and number of pieces as in every other shot from pan to plate (no round toast between square ones).
            Also: no glitch, seam, hard edge, warped object or second image pasted in.
            FRAME (user 2026-12-14): --flow must also contain "FRAME:" and say how close the shot is.
            Talking shot: the top edge cuts the hair/headscarf and the food or prop fills the lower half (no pot shown small).
+           Silent cooking shot with the face: framed like a talking shot, eyes on the food, mouth closed, hands doing the step.
            Hands-only shot: the container fills the frame edge to edge; no counter beyond a thin sliver, no rim with space around it.
            Too wide = reject and re-roll, before any clip is made from it."""
 

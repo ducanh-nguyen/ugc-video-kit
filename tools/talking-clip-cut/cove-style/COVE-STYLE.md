@@ -56,17 +56,17 @@ Calibrated values (matched side by side against the user's Cove render `12.11.20
 
 | Setting | Value |
 |---|---|
-| Font size (sans line 1 / sans line 2 / serif) | 96 / 82 / 120 px |
+| Font size (sans line 1 / sans line 2 / serif) | 56 / 54 / 70 px (2026-12-20; the original Cove render was 96 / 92 / 120) |
 | Tracking (sans) | −0.045 em |
-| Max line width | 780 px; wider lines shrink, never below 72 % |
-| Line 1 baseline | y 1320 |
-| Line gap | 96 px, +22 px when line 2 has a serif word |
+| Max line width | 560 px; wider lines shrink, never below 72 % |
+| Line 1 baseline | y 1040, chest height (was 1320) |
+| Line gap | 60 px, +13 px when line 2 has a serif word |
 | Line 1 limit | 3 words, or 4 words when ≤15 characters; ≤19 characters |
 | Line 2 limit | 4 words, ≤20 characters |
 | Phrase-closing word (`,` `.`) | may stretch a line to 21 characters |
 | Word appears | 0.06 s after the ASR token start; Cove does not lead the voice (measured frame by frame) |
 | Fade-in per word | 80 ms |
-| Shadow | black copy with blur 7, offset (2, 5), about 56 % opacity |
+| Shadow | black copy with blur 6, 2 px spread, offset (2, 4), about 81 % opacity |
 
 Block placement: centred on the page's FINAL width and fixed from the first word; lines are left-aligned inside it. Measured: "Reese's" alone already sits at x≈306, the left edge of the final "Reese's with / three ingredients".
 
@@ -103,7 +103,7 @@ Changes in this round:
 Known limits:
 - Cove's own AI chooses the serif words, and it is not consistent: "two" is serif in "Take two sweet" but sans in "Grate two apples". The auto list therefore matches about 2/3 of the choices. Hand-pick the keywords when it matters.
 - Cove's ASR adds commas the script does not have ("ingredients,"), which changes its paging. Captions follow Script.txt.
-- Cove moves the caption block vertically per page (baseline at about y 1275–1350). Here it is fixed at 1320.
+- Cove moves the caption block vertically per page (baseline at about y 1275–1350). Here it is fixed at 1040 (chest height, user 2026-12-20).
 
 ## Implementation notes for later
 - libass (ASS) can do it:

@@ -42,10 +42,10 @@ fz = [round(a, 2) for a, b in zip(ts, ts[1:]) if b - a >= 0.3]
 print("FREEZES (picture still >= 0.3 s):", fz)
 fl = fl + fz
 # long-hold check (user, 2026-12-14, from the 1214 references: one shot per 1-1.5 s while the recipe is shown): any shot
-# held over 2.5 s before the call to action (--cta = its start in seconds; without it the whole video) is reported.
+# held over 4 s (2.5 s until the 2026-12-20 shot mix) before the call to action (--cta = its start in seconds; without it the whole video) is reported.
 # Report only (it does not fail the video): the fix is more cutaways in the shot plan, made before the clips.
 cuts = [0.0] + iso + [ts[-1] + 1 / 60]
 end = cta if cta is not None else cuts[-1]
-lh = [(round(a, 2), round(min(b, end) - a, 2)) for a, b in zip(cuts, cuts[1:]) if a < end and min(b, end) - a > 2.5]
-print("LONG HOLDS (shot over 2.5 s before the CTA, start/length):", lh)
+lh = [(round(a, 2), round(min(b, end) - a, 2)) for a, b in zip(cuts, cuts[1:]) if a < end and min(b, end) - a > 4.0]
+print("LONG HOLDS (shot over 4 s before the CTA, start/length):", lh)
 sys.exit(1 if bad or fl else 0)

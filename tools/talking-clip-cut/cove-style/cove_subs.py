@@ -10,10 +10,10 @@ ASR, KEY, OUT, FD, SERIF = sys.argv[1:6]
 W, H = 1080, 1920
 SANS_F = os.path.join(FD, "InterTight-SemiBold.ttf"); SANS_N = "Inter Tight SemiBold"
 SER_F = os.path.join(FD, "InstrumentSerif-Italic.ttf"); SER_N = "Instrument Serif"
-EM1, EM2, EMS = 96, 92, 120          # sans line 1, sans line 2, serif (any line)
+EM1, EM2, EMS = 56, 54, 70           # sans line 1, sans line 2, serif (any line); smaller since 2026-12-20 (user; was 96, 92, 120)
 TRACK = -0.045                        # sans tracking, em
-MAXW = 780                            # max line width px
-BASE1, LINEGAP = 1320, 96             # baseline of line 1, baseline distance line 1 -> 2
+MAXW = 560                            # max line width px (was 780)
+BASE1, LINEGAP = 1040, 60             # baseline of line 1 = chest height (user 2026-12-20; was 1320, over the food), baseline distance line 1 -> 2 (was 96)
 # COVE_BASE="t0-t1:y,..." moves the captions' line-1 baseline to y for pages that start between t0 and t1 (seconds),
 # e.g. to keep them off a product title the character holds. Default: BASE1 everywhere.
 BASE_RANGES = [(float(r.split(":")[0].split("-")[0]), float(r.split(":")[0].split("-")[1]), float(r.split(":")[1]))
@@ -164,7 +164,7 @@ def run(ws, line, newest, white=True):
         p, em, tr = style(w, line)
         fn = SER_N if w["serif"] else SANS_N
         tag = f"\\fn{fn}\\fs{ass_fs(p, em)}\\fsp{tr * em:.1f}\\i{1 if w['serif'] else 0}\\b0"
-        a1 = "00" if white else "70"
+        a1 = "00" if white else "30"
         if w is newest: tag += f"\\alpha&HFF&\\t(0,{FADE},\\alpha&H{a1}&)"
         else: tag += f"\\alpha&H{a1}&"
         out.append("{" + tag + "}" + w["w"])
@@ -191,13 +191,13 @@ for pi, pg in enumerate(pages):
         center2 = len(pg) > 1 and (closes(pg[1][-1]) or w2_final >= 0.85 * w1_final)
         for li, lw in enumerate([l1, l2]):
             if not lw: continue
-            gap2 = LINEGAP + (22 if len(pg) > 1 and any(x["serif"] for x in pg[1]) else 0)   # serif line 2 is taller
+            gap2 = LINEGAP + (13 if len(pg) > 1 and any(x["serif"] for x in pg[1]) else 0)   # serif line 2 is taller
             yb = base_for(flat[0]["t"]) + gap2 * li + line_desc(lw, li)
             xl = x0 + (max(w1_final, w2_final) - w2_final) / 2 if (li == 1 and center2) else x0
             for layer, white in ((0, False), (1, True)):
                 txt = run(lw, li, w, white)
                 if layer == 0:
-                    pos = f"\\an1\\pos({xl + 2:.0f},{yb + 5:.0f})\\1c&H000000&\\blur7\\bord0\\shad0"
+                    pos = f"\\an1\\pos({xl + 2:.0f},{yb + 4:.0f})\\1c&H000000&\\blur6\\bord2\\3c&H000000&\\shad0"
                 else:
                     pos = f"\\an1\\pos({xl:.0f},{yb:.0f})\\1c&HFFFFFF&\\bord0\\shad0"
                 ev.append(f"Dialogue: {layer},{ts(st)},{ts(en)},Cove,,0,0,0,,{{{pos}}}{txt}")
