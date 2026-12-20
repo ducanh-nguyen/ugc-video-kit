@@ -414,6 +414,7 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 - Claude reads this log before writing prompts and before picking photos, and applies every rule in it.
 
 ### Mistakes log
+- - **Last word before a cut counts too (2026-12-20):** a caption can stay up for a moment after the cut, so when the next shot has food or a book title at caption height, start its zone at the LAST word of the clip before (`{"clip":8,"word":"protein","offset":-0.08}`), not at the first word of the new clip. Check it on a close look of the cut.
 - 2026-12-20: American 10 chicken in milk: the caption It sounds crazy touched the top of the chicken on the platter shot (clip 9). Before the edit, measure where the food starts in every talking clip; when it starts above y 1120, give that clip its own captions.zones entry between chin and food (second line sits 60 lower).
 - 2026-12-20: Captions over the book title in the closing shots of Korean Chef and Japanese Grandma (light book held high, white captions unreadable). Rule: their packs always get captions.zones from the word That of the cookbook clip to the end: Korean Chef y 860, Japanese Grandma y 830 (below the chin, above the book). The other characters keep y 1040. Check the closing shots of every final for this.
 - 2026-12-20: clip requests can hang too (two took 6 and 8 min, normal is 43 s, slowest healthy 112 s). lane.py cancels a clip after 4 min and tries it again 5 min later.
