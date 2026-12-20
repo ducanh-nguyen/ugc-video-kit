@@ -3,6 +3,7 @@
 
   social_post.py check                     test the key, show each character's connected accounts
   social_post.py connect CHARACTER         make a 48 h link; the user opens it in that character's phone browser
+  social_post.py direct CHARACTER PLATFORM  15-minute sign-in link for ONE platform, when the connect page itself fails
   social_post.py page CHARACTER [PAGE_ID]  show the Facebook Pages of that login, or fix the one to post to
   social_post.py plan JOB [JOB...]         show exactly what would be sent. Posts nothing
   social_post.py post JOB [JOB...] --yes   post for real (only after the user's OK in chat)
@@ -340,14 +341,25 @@ def connect(c):
     print(f"{c}: open this in the browser ON THE {c.upper()} PHONE only (works 48 h, anyone with it can link accounts):\n{r['access_url']}")
 
 
+def direct(args):
+    if len(args) != 2 or args[0] not in cast() or args[1] not in ALL:
+        sys.exit(f"use: direct CHARACTER PLATFORM  (characters: {', '.join(cast())}; platforms: {', '.join(ALL)})")
+    prof = cast()[args[0]]
+    if prof not in profiles(): sys.exit(f"{args[0]} has no profile yet, run: connect {args[0]}")
+    r = need(call("POST", f"/api/uploadposts/oauth/{args[1]}/start",
+                  json={"profile": prof, "redirect_url": "https://example.com/"}), "direct link")
+    print(f"{args[0]} {args[1]}: open ON THAT PHONE within 15 minutes, works once. It ends on example.com with "
+          f"connect_status=success:\n{r['authorize_url']}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["check", "connect", "page", "plan", "post", "status", "cancel"])
+    ap.add_argument("cmd", choices=["check", "connect", "direct", "page", "plan", "post", "status", "cancel"])
     ap.add_argument("jobs", nargs="*")
     ap.add_argument("--platforms"); ap.add_argument("--at"); ap.add_argument("--tz")
     ap.add_argument("--every", type=float); ap.add_argument("--yes", action="store_true")
     a = ap.parse_args()
     if a.cmd != "check" and not a.jobs: ap.error(a.cmd + " needs a name")
-    {"check": lambda: check(), "connect": lambda: [connect(c) for c in a.jobs], "page": lambda: page(a.jobs),
+    {"check": lambda: check(), "connect": lambda: [connect(c) for c in a.jobs], "page": lambda: page(a.jobs), "direct": lambda: direct(a.jobs),
      "plan": lambda: plan_or_post(a),
      "post": lambda: plan_or_post(a), "status": lambda: status(a), "cancel": lambda: cancel(a)}[a.cmd]()
