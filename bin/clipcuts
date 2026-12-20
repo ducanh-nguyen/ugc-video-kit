@@ -1,0 +1,6 @@
+#!/bin/bash
+# clipcuts <slug>... : find cuts hidden inside single Flow clips (one clip = one shot). Prints JUMP slug clip time; look at the frames around each hit
+# (small camera moves also hit) and remake the clip when the framing really jumps. (2026-12-20)
+. "$(dirname "$0")/kitenv"
+for s in "$@"; do ls "$(jobdir "$s")"/clips/C*.mp4 2>/dev/null; done | xargs -d '\n' -P 4 -I{} sh -c 't=$(nice -n 5 ffmpeg -hide_banner -nostats -threads 1 -i "$1" -an -vf "scale=270:-2,select=gt(scene\,0.05),showinfo" -f null - 2>&1 | grep -o "pts_time:[0-9.]*" | tr "\n" " "); [ -n "$t" ] && echo "JUMP $1 $t" | sed "s#/.*/jobs/##"' _ {}
+echo SCAN_DONE
