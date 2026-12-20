@@ -1,0 +1,2 @@
+# picks.sh: reads "slug|n|opt|hands|flow" lines from stdin file $1
+cd /root/ugc-video-kit; while IFS='|' read -r s n o h f; do [ -z "$s" ] && continue; bin/pickit "$s" "$n" "$o" "$h" "FRAME: $f" </dev/null | tail -1; done < "$1"
