@@ -25,6 +25,8 @@ def run(l):
     lock = open(f"{j}/.lane.lock", "w")
     if p[0] != "M": fcntl.flock(lock, fcntl.LOCK_EX)   # two lanes never write one job's flow_api.json at the same time
     r = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, cwd=KIT); o = r.stdout + r.stderr; lock.close()
+    # flow_api.py ends with a status list of the WHOLE job (old errors of other items too): only judge what this run did
+    o = re.split(r"(?m)^uploads \d+, photos", o)[0]
     if "MODEL SWITCH" in o: open(f"{B}.nb3out.{time.strftime('%Y-%m-%d')}", "w").close()
     if p[0] == "P" and "option(s)" in o and not TOOL: subprocess.run(["bin/sheet", p[1], p[2]], cwd=KIT, capture_output=True)
     return re.sub(r"[A-Za-z0-9._-]+@[A-Za-z0-9.-]+", "ACCOUNT", o), r.returncode
@@ -34,6 +36,7 @@ while not os.path.exists(f"{B}.stop"):
     l = next((x for x in rd(f"{B}.txt") if x not in skip and waiting.get(x, 0) < now), None)
     if not l: time.sleep(5); continue
     say("START", l); o, rc = run(l); U = o.upper()
+    if re.search(r"EVERY CAPTCHA KEY|NO CAPTCHA PROVIDER|NO FUNDS|CAPTCHA SERVICE FAILED|ZERO_BALANCE", U): say("LANE_END captcha service has no working key", l, o[-300:]); break
     if "NOT_MOVED" in o or "has no pick yet" in o: waiting[l] = time.time() + 60; say("WAIT", l); time.sleep(0.2); continue
     if "UNUSUAL_ACTIVITY" in U or "CAPTCHA" in U or "HTTP 403" in U:
         say("REFUSED", l, "rest until", time.strftime("%H:%M", time.localtime(time.time() + a.rest)))
