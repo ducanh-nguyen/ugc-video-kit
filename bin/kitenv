@@ -27,5 +27,5 @@ suggest_check() {   # $1 = what just finished
 }
 needbatch() { [ -n "$BATCH" ] || { echo "No batch set: run  kit batch <YYYY-MM-DD>" >&2; exit 1; }; }
 jobdir() { needbatch; echo "jobs/$BATCH - $1"; }
-acct_email() { case "$1" in B|b) echo "$FLOW_ACCOUNT_B";; *) echo "$FLOW_ACCOUNT_A";; esac; }
+acct_email() { case "$1" in B|b) echo "$FLOW_ACCOUNT_B";; C|c) echo "$FLOW_ACCOUNT_C";; *) echo "$FLOW_ACCOUNT_A";; esac; }
 job_acct() { local f="$(jobdir "$1")/input/account"; cat "$f" 2>/dev/null || echo A; }
