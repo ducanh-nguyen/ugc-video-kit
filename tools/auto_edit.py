@@ -513,6 +513,11 @@ def main():
         MINVIS = 0.6
         CUT.sort(key=lambda x: x[1])
         cuts_t = sorted({round(g["o"], 3) for g in segs} | {round(TOTAL, 3)})
+        # 2026-12-20: a cut between two takes of the same photo shortly before an overlay is hidden by starting that overlay just before the cut
+        for j in range(len(CUT)):
+            c, s0, e0, src = CUT[j]; prv_e = CUT[j - 1][2] if j else 0.0
+            early = [t for t in cuts_t if 0 < t and prv_e < t - 0.6 and t - 0.05 < s0 <= t + 1.2]
+            if early: CUT[j] = (c, min(early) - 0.05, e0, src)
         for j in range(len(CUT)):
             c, s0, e0, src = CUT[j]
             nxt_s = CUT[j + 1][1] if j + 1 < len(CUT) else TOTAL
@@ -533,7 +538,12 @@ def main():
         sl = max(1.0, (e0 - s0) / max(0.1, D - src))
         if spec.get("plain") and sl > 1.3:   # user 2026-12-09: never freeze a shot. Footage runs out -> back to the talking shot
             cap = 1.3 * (D - src)            # if that leaves at least 0.6 s of him; a shorter remainder is absorbed by a little more slow-down
-            if (e0 - s0) - cap >= 0.6: e0 = snap(s0 + cap); sl = 1.3
+            if (e0 - s0) - cap >= 0.6:
+                # 2026-12-20: the overlay hides a cut near its end: start it later instead of ending it early (that left the cut on camera)
+                hide = [t for t in cuts_t if s0 + cap - 0.2 < t < e0 + 1e-3 and t < TOTAL - 0.1]
+                if hide and not [t for t in cuts_t if s0 + 1e-3 < t <= e0 - cap + 0.05]: s0 = snap(e0 - cap)
+                else: e0 = snap(s0 + cap)
+                sl = 1.3
         SLOW.append(round(sl, 3)); CUT[j] = (c, s0, e0, src)
         if SLOW[-1] > 1.005: print(f"  {c} {s0:.2f}-{e0:.2f}s: clip too short, played {SLOW[-1]:.2f}x slower")
     unc = [J for J in JOINS if not any(s0 <= J - LEAD + 0.01 and e0 >= J + 0.2 for _, s0, e0, _ in CUT)]
