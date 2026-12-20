@@ -8,6 +8,7 @@ d, s, n, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
 S = Image.new("RGB", (1080, 1920), "white")
 for k in range(1, 5):
     f = f"{d}/F{n:02d}_{k}.png"
-    if os.path.exists(f): S.paste(Image.open(f).convert("RGB").resize((540, 960)), ((k - 1) % 2 * 540, (k - 1) // 2 * 960))
+    try: S.paste(Image.open(f).convert("RGB").resize((540, 960)), ((k - 1) % 2 * 540, (k - 1) // 2 * 960))
+    except OSError as e: print(f"option {k} missing or damaged, left white: never pick it")
 os.makedirs(out, exist_ok=True); o = f"{out}/{s}_P{n:02d}.jpg"; S.save(o, quality=85); print("sheet", o)
 P
