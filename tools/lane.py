@@ -2,13 +2,13 @@
 """lane.py NAME ACCOUNT_VAR [--gap 60] [--rest 10800] : one Flow request at a time on ONE account (user, 2026-12-19/20).
 Queue /root/lanes/NAME.txt, one item per line (add lines any time); finished lines go to NAME.done, log NAME.log.
   P slug n  make photo n   |  C slug n  make clip n  |  U slug n  1080p download of clip n  |  M slug n VAR  copy picked photo n (2K) to account VAR
-The first line that can run is run; a line whose photo is not here yet (NOT_MOVED / no pick) waits. A refusal = rest, then go on
-with the same line ("keep going until i say stop"). Two other failures of a line = it goes to NAME.bad and the lane goes on;
+The first line that can run is run; a line whose photo is not here yet (NOT_MOVED / no pick) waits. A refusal ends the lane at once
+and the owner is told and decides (user, 2026-12-21; --rest N seconds = the old rest-and-go-on, only when the owner asks). Two other failures of a line = it goes to NAME.bad and the lane goes on;
 3 bad lines in a row end the lane. Stop: touch /root/lanes/NAME.stop"""
 import argparse, fcntl, glob, os, re, signal, subprocess, sys, time
 LIMIT = {"P": 180, "C": 240}
 a = argparse.ArgumentParser(); a.add_argument("name"); a.add_argument("var"); a.add_argument("--gap", type=int, default=60)
-a.add_argument("--no-u", action="store_true", help="leave the U lines to tools/dl_lane.py"); a.add_argument("--rest", type=int, default=10800); a = a.parse_args()
+a.add_argument("--no-u", action="store_true", help="leave the U lines to tools/dl_lane.py"); a.add_argument("--rest", type=int, default=0); a = a.parse_args()
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.environ.get("LANE_DIR", "/root/lanes"); B = f"{D}/{a.name}"
 TOOL = os.environ.get("LANE_TOOL"); PY = sys.executable
 def say(*x): print(time.strftime("%m-%d %H:%M:%S"), *x, flush=True)
@@ -52,6 +52,7 @@ while not os.path.exists(f"{B}.stop"):
     if o == "HUNG": waiting[l] = time.time() + 300; say("HUNG", l, "tried again in 5 min"); time.sleep(a.gap); continue
     if "NOT_MOVED" in o or "has no pick yet" in o or "has no picked photo yet" in o or "its picked Flow id does not match" in o: waiting[l] = time.time() + 60; say("WAIT", l); time.sleep(0.2); continue
     if "UNUSUAL_ACTIVITY" in U or "CAPTCHA" in U or "HTTP 403" in U:
+        if a.rest <= 0: say("REFUSED", l, "lane stopped, the owner decides"); say("LANE_END refused"); break
         say("REFUSED", l, "rest until", time.strftime("%H:%M", time.localtime(time.time() + a.rest)))
         t = time.time() + a.rest
         while time.time() < t and not os.path.exists(f"{B}.stop"): time.sleep(min(5, a.rest))
