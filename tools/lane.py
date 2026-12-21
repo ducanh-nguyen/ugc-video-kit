@@ -3,7 +3,8 @@
 Queue /root/lanes/NAME.txt, one item per line (add lines any time); finished lines go to NAME.done, log NAME.log.
   P slug n  make photo n   |  C slug n  make clip n  |  U slug n  1080p download of clip n  |  M slug n VAR  copy picked photo n (2K) to account VAR
 The first line that can run is run; a line whose photo is not here yet (NOT_MOVED / no pick) waits. A refusal ends the lane at once
-and the owner is told and decides (user, 2026-12-21; --rest N seconds = the old rest-and-go-on, only when the owner asks). Two other failures of a line = it goes to NAME.bad and the lane goes on;
+and the owner is told; --rest N seconds = rest, then go on by itself (user, 2026-12-21 later: "dont wait for me on these things, go ahead": start lanes with --rest 1800).
+A clip quota (USER_QUOTA_REACHED) pauses only the clips, 35 min. Two other failures of a line = it goes to NAME.bad and the lane goes on;
 3 bad lines in a row end the lane. Stop: touch /root/lanes/NAME.stop"""
 import argparse, fcntl, glob, os, re, signal, subprocess, sys, time
 LIMIT = {"P": 180, "C": 240}
@@ -42,10 +43,10 @@ def queue_u(l):
     if u in d: open(f"{B}.done", "w").write("".join(x + "\n" for x in d if x != u))
     if u not in t:
         t.insert(t.index(l) + 1 if l in t else len(t), u); open(f"{B}.txt", "w").write("".join(x + "\n" for x in t))
-fails, badrow, waiting = {}, 0, {}
+fails, badrow, waiting, noclip = {}, 0, {}, 0
 while not os.path.exists(f"{B}.stop"):
     skip = set(rd(f"{B}.done")) | set(rd(f"{B}.bad")); now = time.time()
-    l = next((x for x in rd(f"{B}.txt") if x not in skip and waiting.get(x, 0) < now and not (a.no_u and x[0] == "U")), None)
+    l = next((x for x in rd(f"{B}.txt") if x not in skip and waiting.get(x, 0) < now and not (a.no_u and x[0] == "U") and not (x[0] == "C" and noclip > now)), None)
     if not l: time.sleep(5); continue
     say("START", l); o, rc = run(l); U = o.upper()
     if re.search(r"EVERY CAPTCHA KEY|NO CAPTCHA PROVIDER|NO FUNDS|CAPTCHA SERVICE FAILED|ZERO_BALANCE", U): say("LANE_END captcha service has no working key", l, o[-300:]); break
@@ -57,6 +58,8 @@ while not os.path.exists(f"{B}.stop"):
         t = time.time() + a.rest
         while time.time() < t and not os.path.exists(f"{B}.stop"): time.sleep(min(5, a.rest))
         continue
+    if l[0] == "C" and "QUOTA_REACHED" in U:   # 2026-12-21: Google's short clip limit (its reply says try again in 30 min): photos go on, clips try again by themselves
+        noclip = time.time() + 2100; say("QUOTA", l, "clips on this account try again at", time.strftime("%H:%M", time.localtime(noclip))); time.sleep(a.gap); continue
     if rc or re.search(r"FAILED|NETWORK ERROR|MISSING|hit its limit and there is no model|Traceback|: failed|skipped \(the edit", o):
         fails[l] = fails.get(l, 0) + 1; say("FAIL", l, fails[l], "|", " / ".join(x for x in o.splitlines() if x.strip())[-500:])
         if fails[l] >= 2:
