@@ -130,13 +130,18 @@ def call_retry(method, path, body=None, tries=6, **kw):
 
 def download(url, dest):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    with urllib.request.urlopen(urllib.request.Request(url), timeout=300) as r, open(dest + ".part", "wb") as f:
-        while True:
-            b = r.read(1 << 20)
-            if not b: break
-            f.write(b)
-    os.replace(dest + ".part", dest)
-    return dest
+    for n in range(3):  # 2026-12-21: a dropped connection used to pass as a finished file (half-grey photos, a clip cut after 2 s)
+        with urllib.request.urlopen(urllib.request.Request(url), timeout=300) as r, open(dest + ".part", "wb") as f:
+            want, got = int(r.headers.get("Content-Length") or 0), 0
+            while True:
+                b = r.read(1 << 20)
+                if not b: break
+                f.write(b); got += len(b)
+        if not want or got == want:
+            os.replace(dest + ".part", dest)
+            return dest
+        log(f"  download cut short ({got} of {want} bytes), trying again"); time.sleep(3)
+    raise ApiError(0, f"download cut short 3 times ({got} of {want} bytes)")
 
 
 def download_media(url, mid, dest):
