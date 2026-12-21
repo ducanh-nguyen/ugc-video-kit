@@ -1,0 +1,4 @@
+#!/bin/bash
+# credits [--low N] [--loop MIN]: Flow credits left per account; LOW = tell the owner now (2,000)
+. "$(dirname "$0")/kitenv"
+exec "${PY:-/opt/ugc-venv/bin/python}" "$KIT/tools/credits.py" "$@"
