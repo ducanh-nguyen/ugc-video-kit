@@ -676,6 +676,9 @@ def main():
         # frame-exact joins (2026-12-09): the footage starts 3 frames early and the window opens 1 frame early, so no frame of
         # the talking shot slips through at a join; it closes 1 frame late only when the next overlay takes over right there
         pre = min(0.125, src); nxt_on = any(abs(c2[1] - e0) < 0.05 for c2 in CUT[j + 1:])
+        # 2026-12-21: the joined talking footage can run a frame late (each part is rounded up to whole frames), so an overlay that ends
+        # on a cut also stays one frame longer; else the old shot shows for a frame before the cut (cod-american-2, 27.33 s)
+        nxt_on = nxt_on or any(abs(g["o"] - e0) < 0.05 for g in segs[1:])
         w0, w1 = max(0.0, s0 - 0.042), (e0 + 0.042 if nxt_on else e0 - 0.001)
         fc.append(f"[{i}:v]trim=start={src - pre:.3f}:duration={(e0 - s0) / SLOW[j] + pre + 0.2:.3f},setpts=(PTS-STARTPTS)*{SLOW[j]}+{s0 - pre * SLOW[j]:.4f}/TB,fps=24,setsar=1,format=yuv420p[c{j}]")
         fc.append(f"[{prev}][c{j}]overlay=0:0:enable='between(t,{w0:.3f},{w1:.3f})':eof_action=repeat[base{j + 1}]")
