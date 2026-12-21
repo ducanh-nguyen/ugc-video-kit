@@ -284,6 +284,8 @@ def status(a):
         j = find_job(name); led = ledger(j); print(os.path.basename(j))
         if not led: print("  nothing sent yet"); continue
         for p, e in led.items():
+            # Upload-Post retries YouTube's shared daily limit by itself: keep it "sent", so it is polled and never sent twice
+            if e["state"] == "failed" and "retry it automatically" in str(e.get("error")): e["state"] = "sent"
             if e["state"] not in ("sending", "sent", "scheduled"): continue
             q = {"job_id": e["job_id"]} if e.get("job_id") else {"request_id": e["request_id"]}
             code, r = call("GET", "/api/uploadposts/status", params=q)
@@ -298,7 +300,9 @@ def status(a):
                 continue
             if x.get("skipped") or x.get("status") == "skipped": e.update(state="failed", error="account not connected")
             elif x.get("success") is False and (done or x.get("status") == "failed"):
-                e.update(state="failed", error=str(x.get("error") or x.get("error_message") or x.get("message")))
+                err = str(x.get("error") or x.get("error_message") or x.get("message"))
+                if "retry it automatically" in err: e.update(state="sent", error=err, note=err)
+                else: e.update(state="failed", error=err)
             elif x.get("success") and (done or x.get("post_url") or x.get("url")):
                 e.update(state="live", url=x.get("post_url") or x.get("url"), warnings=x.get("warnings") or [])
                 if "video_was_transcoded" in x: e["reencoded"] = x["video_was_transcoded"]
