@@ -101,6 +101,9 @@ while not os.path.exists(f"{B}.stop"):
             if badrow >= 3: say("LANE_END 3 bad lines in a row"); break
     else:
         add(f"{B}.done", l); badrow = 0; say("DONE", l, "| model switch" if "MODEL SWITCH" in o else "")
-        if l[0] == "C": queue_u(l)
+        if l[0] == "C":
+            queue_u(l)
+            if not TOOL: subprocess.Popen([PY, f"{KIT}/tools/clip_qc_one.py", l.split()[1], l.split()[2], a.name], cwd=KIT, stdin=subprocess.DEVNULL,
+                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)   # 2026-12-22: check each clip as it lands
     time.sleep(a.gap)
 else: say("LANE_END stop file")

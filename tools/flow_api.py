@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Google Flow through the useapi.net API (optional, instead of clicking Flow in Chrome).
 
-Sends the prompts in JOB/input/pack.json to Flow word for word, downloads the
+Sends the prompts in JOB/input/pack.json to Flow word for word plus the standing rules of tools/prompt_rules.py, downloads the
 results into the job folder, and never needs a browser.
 
 Setup (once):
@@ -32,6 +32,8 @@ State is kept in JOB/flow_api.json (uploaded ids, jobs, picks).
 """
 import argparse, base64, concurrent.futures as cf, hashlib, json, os, re, sys, threading, time
 import urllib.error, urllib.parse, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import prompt_rules   # standing rules added at send time (2026-12-22)
 
 USE_VOICE = False  # set by clips --voice
 BASE = os.environ.get("USEAPI_BASE", "https://api.useapi.net/v1/google-flow").rstrip("/")
@@ -357,7 +359,8 @@ def cmd_photos(job, a):
     def one(f):
         n = int(f["n"])
         m_ = CUR_MODEL.get("image", model)
-        body = with_email({"prompt": f["prompt"], "model": m_, "aspectRatio": f.get("aspect") or "9:16", "count": count})
+        sent = prompt_rules.apply(pack, f, "photo"); prompt_rules.log_sent(job, "photo", n, sent)
+        body = with_email({"prompt": sent, "model": m_, "aspectRatio": f.get("aspect") or "9:16", "count": count})
         if m_ == "nano-banana-3": body["resolution"] = s.get("iresolution") or "2k"   # NB3 (2026-12-10): 1k or 2k
         refs = []
         for l in f.get("attach") or []:
@@ -522,7 +525,8 @@ def photo_id(job, st, pack, n):
 
 def run_clip(job, pack, st, c, model, res, start_frame):
     n, img = int(c["n"]), int(c["image"])
-    body = with_email({"prompt": c["prompt"], "model": model, "aspectRatio": "portrait",
+    sent = prompt_rules.apply(pack, c, "clip"); prompt_rules.log_sent(job, "clip", n, sent)
+    body = with_email({"prompt": sent, "model": model, "aspectRatio": "portrait",
                        "duration": int(str(c.get("length", "8")).rstrip("s")), "resolution": res, "count": 1,
                        "async": True})
     pid = photo_id(job, st, pack, img)

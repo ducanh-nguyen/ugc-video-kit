@@ -1,66 +1,83 @@
 {
- "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown).",
+ "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22).",
  "GREEK GRANDMA": {
   "face": "greek-grandma.jpg",
   "gender": "f",
   "country": "Greece",
   "cuisine": "Greek",
-  "pace": 3.0
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a light Greek accent."
  },
  "MEXICAN GRANDMA": {
   "face": "mexican-grandma.jpg",
   "gender": "f",
   "country": "Mexico",
   "cuisine": "Mexican",
-  "pace": 3.0
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a light Mexican accent.",
+  "look": [
+   "Her grey hair is pulled back into ONE thick grey braid that hangs forward over her left shoulder, tied with a small black band, exactly the same in every frame; never loose, never a second braid.",
+   "Same kitchen as the reference: hand-painted talavera plates on a cream plaster wall, a brick wall at the left, a string of dried red chiles, and the window with pink bougainvillea."
+  ]
  },
  "KOREAN CHEF": {
   "face": "korean-chef.jpg",
   "gender": "m",
   "country": "Korea",
   "cuisine": "Korean",
-  "pace": 3.0
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a light Korean accent."
  },
  "AMERICAN": {
   "face": "american.jpg",
   "gender": "m",
   "country": "America",
   "cuisine": "American",
-  "pace": 3.0
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a natural American accent."
  },
  "AMERICAN 2": {
   "face": "american-2.jpg",
   "gender": "m",
   "country": "America",
   "cuisine": "American",
-  "pace": 3.0
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a natural American accent."
  },
  "AMERICAN 3": {
   "face": "american-3.jpg",
   "gender": "m",
   "country": "America",
   "cuisine": "American",
-  "pace": 3.0
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a natural American accent."
  },
  "AMERICAN 1": {
   "face": "american.jpg",
   "gender": "m",
   "country": "America",
   "cuisine": "American",
-  "pace": 3.0
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a natural American accent."
  },
  "AMERICAN 10": {
   "face": "american-10.jpg",
   "gender": "m",
   "country": "America",
   "cuisine": "American",
-  "pace": 3.0
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a natural American accent.",
+  "look": [
+   "He wears exactly one watch: the gold watch from the reference, on his LEFT wrist only.",
+   "His RIGHT wrist is bare: no watch, no bracelet, no band."
+  ]
  },
  "JAPANESE GRANDMA": {
   "face": "japanese-grandma.jpg",
   "gender": "f",
   "country": "Japan",
   "cuisine": "Japanese",
-  "pace": 3.0
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a light Japanese accent."
  }
 }

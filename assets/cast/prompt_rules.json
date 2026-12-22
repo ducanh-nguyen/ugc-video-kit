@@ -1,0 +1,13 @@
+{
+ "_note": "Added to every prompt by tools/prompt_rules.py when 'if' matches (and 'unless' does not). Owner-approved 2026-12-22.",
+ "rules": [
+  {"kinds": ["photo", "clip"], "if": "\\b(pot|pan|lid|dutch oven|saucepan|skillet|wok|tray|baking dish|casserole)\\b",
+   "text": "All cookware is plain and unbranded: no text, logo or label on any pot, pan, lid or tray."},
+  {"kinds": ["photo", "clip"], "if": "(?=.*\\bchicken\\b)(?=.*\\b(cut|slic\\w*|inside|juicy|fork|bite|bitten|tear|torn|pull\\w*|open|chunk|halved)\\b)",
+   "text": "Any chicken that is cut, bitten or pulled apart is fully cooked: opaque white inside, no pink."},
+  {"kinds": ["photo", "clip"], "if": "oven (door|glass|window)|through the oven|inside the oven|into the oven|out of the oven",
+   "text": "The oven glass shows only the dish inside: no reflection of a person or clothing in the glass."},
+  {"kinds": ["photo", "clip"], "if": "\\brice\\b", "unless": "(brown|red|yellow|wild|black|fried|saffron|jollof|coconut|spanish|mexican) rice|rice (vinegar|paper|wine|noodle|flour)",
+   "text": "The rice is plain steamed white rice."}
+ ]
+}
