@@ -1,0 +1,35 @@
+#!/bin/bash
+# pickq [--wait] [slug ...]: photos whose 4 options have landed but are not picked yet (owner 2026-12-22: lanes waited
+# 1,220 times for picks done in batches). Prints one PICK_WAITING line per photo, oldest first, with its 2x2 sheet (made if
+# missing). --wait: blocks until at least one photo is waiting (checks every 20 s), then prints them. Run it in the
+# background the whole photo stage and pick each photo the moment it shows up: no lane may wait more than ~5 min.
+. "$(dirname "$0")/kitenv"
+"$PY" - "$KIT" "$BATCH" "$@" <<'P'
+import glob, json, os, subprocess, sys, time
+kit, batch, args = sys.argv[1], sys.argv[2], sys.argv[3:]
+wait = "--wait" in args; slugs = [a for a in args if a != "--wait"]
+def jobs():
+    if slugs: return [sorted(glob.glob(f"{kit}/jobs/*- {s}"))[-1] for s in slugs if glob.glob(f"{kit}/jobs/*- {s}")]
+    return sorted(glob.glob(f"{kit}/jobs/{batch} - *"))
+def waiting():
+    out = []
+    for j in jobs():
+        s = os.path.basename(j).split(" - ", 1)[1]
+        try: st = json.load(open(f"{j}/flow_api.json"))
+        except Exception: st = {}
+        for o in sorted(glob.glob(f"{j}/frames/F[0-9][0-9]_1.png")):
+            n = int(os.path.basename(o)[1:3]); opts = [f"{j}/frames/F{n:02d}_{k}.png" for k in range(1, 5)]
+            have = [x for x in opts if os.path.exists(x)]
+            if len(have) < 4 and time.time() - max(os.path.getmtime(x) for x in have) < 120: continue   # still landing
+            f = f"{j}/frames/F{n:02d}.png"; newest = max(os.path.getmtime(x) for x in have)
+            picked = str(n) in (st.get("picks") or {}) and os.path.exists(f) and os.path.getmtime(f) >= newest - 1
+            if not picked: out.append((newest, s, n, len(have)))
+    return sorted(out)
+w = waiting()
+while wait and not w: time.sleep(20); w = waiting()
+for t, s, n, k in w:
+    sh = f"{os.environ.get('REVIEW', '/root/review')}/chk/{s}_P{n:02d}.jpg"
+    if not os.path.exists(sh) or os.path.getmtime(sh) < t: subprocess.run([f"{kit}/bin/sheet", s, str(n)], capture_output=True)
+    print(f"PICK_WAITING {s} P{n} | landed {int((time.time() - t) / 60)} min ago | {k}/4 options | sheet {sh}")
+print(f"PICKQ {len(w)} photo(s) waiting for a pick")
+P

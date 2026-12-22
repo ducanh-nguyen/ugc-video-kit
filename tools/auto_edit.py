@@ -319,6 +319,21 @@ def main():
             t = se[0]
             if t - s0 > JOIN_IN + 0.08 and t < s["e"] - 0.5: s["s"] = round(t - JOIN_IN, 3)
         if (s["s"], s["e"]) != (s0, s1): print(f"  {s['clip']}: edge silence trimmed {s0:.2f}-{s1:.2f} -> {s['s']:.2f}-{s['e']:.2f}")
+    # owner 2026-12-22 ("Remove this deadspace here", orange-american-2 C06 kept 1.7 s after the last word): silence detection
+    # misses dead space that holds breaths/clicks. Trim by the voice's own loudness (tools/voice_edges.py); never into a word,
+    # never a clip whose end_at/start_at was set by hand. Off for one video: "voice_trim": false in the pack's edit.
+    if spec.get("voice_trim", True) and p.get("words"):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from voice_edges import trim as vtrim
+        offv, t0 = {}, 0.0
+        for s in orig["plan"]: offv[s["clip"]] = t0; t0 += s["e"] - s["s"]
+        for s in p["plan"]:
+            ws = [w for w in p["words"] if w["clip"] == s["clip"]]
+            if not ws or s["clip"] not in offv: continue
+            k = str(int(s["clip"][1:])); s0, s1 = s["s"], s["e"]
+            ns, ne = vtrim(os.path.join(V, s["clip"] + ".mp4"), s0, s1, ws[0]["t"] - offv[s["clip"]], ws[-1]["t"] - offv[s["clip"]], JOIN_IN, JOIN_END)
+            if k not in spec.get("end_at", {}): s["e"] = ne
+            if k not in spec.get("start_at", {}): s["s"] = ns
+            if (s["s"], s["e"]) != (s0, s1): print(f"  {s['clip']}: voice edge trimmed {s0:.2f}-{s1:.2f} -> {s['s']:.2f}-{s['e']:.2f}")
     json.dump(p, open(planf, "w", encoding="utf-8"), indent=1)
 
     # 3. pauses over MAXP inside talking clips -> shortened to KEEP
