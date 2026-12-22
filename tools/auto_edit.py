@@ -406,7 +406,8 @@ def main():
     segs, t = [], 0.0
     for s in plan: segs.append(dict(s, o=t)); t += s["e"] - s["s"]
     TOTAL = t
-    JOINS = [round([g for g in segs if g["clip"] == c and abs(g["s"] - snap(b)) < 1e-3][0]["o"], 3) for c, a_, b in CUTS if (c, a_, b) not in ONCAM]
+    JOINS = [round(_m[0]["o"], 3) for c, a_, b in CUTS if (c, a_, b) not in ONCAM
+             for _m in [[g for g in segs if g["clip"] == c and abs(g["s"] - snap(b)) < 1e-3]] if _m]   # a cut swallowed by an edit.drop span has no join (2026-12-22)
     off, t0 = {}, 0.0
     for s in orig["plan"]: off[s["clip"]] = t0; t0 += s["e"] - s["s"]
     first = lambda c: [g for g in segs if g["clip"] == c][0]["o"]
@@ -689,7 +690,7 @@ def main():
     # 4K delivery (user, 2026-12-14): a 2160x3840 file from the same pass, upscaled (lanczos) from the 1080p clips BEFORE the
     # grain and captions, so the captions are drawn at 4K (sharp) and the grain is fine. The 1080p file stays the working copy
     # that jumpcheck, the QC sheets and the board previews read. UHD=0 skips the 4K file.
-    uhd = os.environ.get("UHD", "1") != "0" and not spec.get("no4k")   # owner 2026-12-22: 4K only after the STOP 2 approval
+    uhd = os.environ.get("UHD", "0") == "1" and not spec.get("no4k")   # owner 2026-12-22: 1080p for every platform, 4K only on request (UHD=1)   # owner 2026-12-22: 4K only after the STOP 2 approval
     grain = f",noise=alls={a.grain:g}:allf=t" if a.grain else ""
     if uhd:
         fc.append(f"[{prev}]split=2[pre1k][pre4k]"); prev = "pre1k"
