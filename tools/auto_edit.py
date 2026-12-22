@@ -361,6 +361,8 @@ def main():
     first_clip = p["plan"][0]["clip"]
     for s in p["plan"]:
         vo = voiced(os.path.join(V, s["clip"] + ".mp4"), s["s"], s["e"], [w0 - s["s"] for w0, _ in wspan.get(s["clip"], [])])
+        for _a, _b in spec.get("drop", {}).get(str(int(s["clip"][1:])), []):   # owner flags 2026-12-22: exact dead-space spans (source-clip seconds)
+            CUTS.append((s["clip"], float(_a), float(_b))); ONCAM.append(CUTS[-1])
         auto_keep = [int(x) for x in os.environ.get("AE_KEEP", "").split(",") if x].count(int(s["clip"][1:]))   # see the re-plan before the render
         if int(s["clip"][1:]) in spec.get("keep_pauses", []) or auto_keep > 1: continue
         if spec.get("plain"):   # plain: a pause is cut ONLY where a matching overlay sits on top of it (invisible cut, tighter pacing)
@@ -399,6 +401,7 @@ def main():
         for c, x0c, x1c in CUTS + BARE:
             if c == s["clip"]:
                 pieces = [x for x0, x1 in pieces for x in ([(x0, x0c), (x1c, x1)] if x0 < x0c < x1 else [(x0, x1)])]
+        pieces = [(x0, x1) for x0, x1 in pieces if x1 - x0 > 0.02]   # overlapping drop + auto cut (2026-12-22)
         plan += [dict(s, s=snap(x0), e=snap(x1)) for x0, x1 in pieces]
     segs, t = [], 0.0
     for s in plan: segs.append(dict(s, o=t)); t += s["e"] - s["s"]
