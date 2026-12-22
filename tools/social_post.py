@@ -223,6 +223,20 @@ def times(jobs, a):
     return out
 
 
+FB_IG = f"{KIT}/assets/cast/facebook_from_instagram.json"
+
+
+def fb_rule(j, want, a):
+    """Owner test from 2026-12-22: these characters get Facebook through Instagram's own auto-share
+    (Accounts Center), so the kit does not post to Facebook for them unless --platforms names facebook."""
+    try: skip = set(json.load(open(FB_IG)).get("characters", []))
+    except FileNotFoundError: skip = set()
+    if character(j) in skip and "facebook" in want and not a.platforms:
+        print(f"{os.path.basename(j)}: Facebook skipped, it comes from Instagram auto-share ({os.path.basename(FB_IG)})")
+        return [p for p in want if p != "facebook"]
+    return want
+
+
 def plan_or_post(a):
     want = a.platforms.split(",") if a.platforms else ALL
     if set(want) - set(ALL): sys.exit("unknown platform: " + ", ".join(sorted(set(want) - set(ALL))))
@@ -230,7 +244,7 @@ def plan_or_post(a):
     if len(set(jobs)) != len(jobs): sys.exit("the same job is listed twice")
     real = a.cmd == "post"
     if real and not a.yes: sys.exit("post needs --yes, and only after the user's OK in chat. Use plan to look first.")
-    work = [(j, w, build(j, want, w)) for j, w in zip(jobs, times(jobs, a))]   # check everything before sending anything
+    work = [(j, w, build(j, fb_rule(j, want, a), w)) for j, w in zip(jobs, times(jobs, a))]   # check everything before sending anything
     if real:
         have = profiles(); bad = []; pages = {}
         for j, _, reqs in work:
