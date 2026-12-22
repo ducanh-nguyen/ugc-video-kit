@@ -43,11 +43,33 @@ def queue_u(l):
     if u in d: open(f"{B}.done", "w").write("".join(x + "\n" for x in d if x != u))
     if u not in t:
         t.insert(t.index(l) + 1 if l in t else len(t), u); open(f"{B}.txt", "w").write("".join(x + "\n" for x in t))
+checked = {}
+def preflight(s):
+    """owner 2026-12-22: attachments (reference gate) and pack checked BEFORE anything is sent, not when a line fails mid-run."""
+    try: j = job(s)
+    except IndexError: return f"no job folder for {s}"
+    pk = os.path.join(j, "input", "pack.json"); m = os.path.getmtime(pk) if os.path.exists(pk) else 0
+    if s in checked and checked[s][0] == m: return checked[s][1]
+    r = subprocess.run([PY, f"{KIT}/tools/flow_api.py", "check", j], cwd=KIT, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    e = "" if r.returncode == 0 else re.sub(r"[A-Za-z0-9._-]+@[A-Za-z0-9.-]+", "ACCOUNT", r.stdout + r.stderr)[-900:]
+    checked[s] = (m, e); return e
+bad0 = {}
+for s0 in sorted({x.split()[1] for x in rd(f"{B}.txt") if x[:1] in ("P", "C") and len(x.split()) > 2}):
+    e0 = preflight(s0)
+    if e0: bad0[s0] = e0
+if bad0:
+    say("LANE_END pre-flight failed, nothing was sent. Fix these packs, then start the lane again:")
+    for s0, e0 in bad0.items(): say(" ", s0, "|", " / ".join(x for x in e0.splitlines() if x.strip()))
+    sys.exit(2)
+say("pre-flight ok:", len(checked), "job(s)")
 fails, badrow, waiting, noclip = {}, 0, {}, 0
 while not os.path.exists(f"{B}.stop"):
     skip = set(rd(f"{B}.done")) | set(rd(f"{B}.bad")); now = time.time()
     l = next((x for x in rd(f"{B}.txt") if x not in skip and waiting.get(x, 0) < now and not (a.no_u and x[0] == "U") and not (x[0] == "C" and noclip > now)), None)
     if not l: time.sleep(5); continue
+    if l[0] in ("P", "C"):
+        e = preflight(l.split()[1])
+        if e: waiting[l] = now + 300; say("PREFLIGHT_FAIL", l, "| not sent |", " / ".join(x for x in e.splitlines() if x.strip())[-400:]); time.sleep(0.2); continue
     say("START", l); o, rc = run(l); U = o.upper()
     if re.search(r"EVERY CAPTCHA KEY|NO CAPTCHA PROVIDER|NO FUNDS|CAPTCHA SERVICE FAILED|ZERO_BALANCE", U): say("LANE_END captcha service has no working key", l, o[-300:]); break
     if o == "HUNG": waiting[l] = time.time() + 300; say("HUNG", l, "tried again in 5 min"); time.sleep(a.gap); continue

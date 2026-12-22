@@ -275,6 +275,8 @@ def cmd_check(job, a):
         for l in c.get("attach") or []:
             try: resolve(job, pack, l)
             except FileNotFoundError as e: bad.append(f"scene {c['n']}: {e}")
+    try: ref_gate(pack, job)   # pre-flight (owner 2026-12-22): the attachment rules are checked before any queue starts, not mid-run
+    except SystemExit as e: bad.append(str(e))
     s = pack.get("settings") or {}
     log(f"{len(frames)} photos, {len(clips)} scenes; image model {norm_model(s.get('imodel'), IMODELS, 'nano-banana-pro')}, "
         f"video model {norm_model(s.get('vmodel'), VMODELS, 'omni-flash-1.2')}")
@@ -439,6 +441,9 @@ PICK_RULES = """PICK GATE (PLAYBOOK, user 2026-12-10): look at the option at FUL
            Too wide = reject and re-roll, before any clip is made from it."""
 
 
+PICK_VIEW_WAIT = 90   # seconds between the full-size view and the pick
+
+
 def view_path(job, n, k): return os.path.join(job, "qc", "pickview", f"F{n:02d}_{k}.jpg")
 
 
@@ -460,6 +465,10 @@ def cmd_pick(job, a):
     vp = view_path(job, n0, k0)
     if not opts0 or not os.path.exists(vp) or os.path.getmtime(vp) < os.path.getmtime(os.path.join(job, opts0[k0 - 1]["file"])):
         raise SystemExit(f"pick refused: no full-size view of photo {n0} option {k0}. Run `view JOB {n0}`, open {vp} alone, then pick.")
+    age = time.time() - os.path.getmtime(vp)
+    if age < PICK_VIEW_WAIT and not getattr(a, "user_approved", None):   # owner 2026-12-22 "seems like you are not learning": view and pick in one breath = nobody looked
+        raise SystemExit(f"pick refused: the full-size view of photo {n0} option {k0} was made {int(age)} s ago. "
+                         f"Make the views first (`view JOB {n0}`), open the option alone at full size, then pick at least {PICK_VIEW_WAIT} s later.")
     hands, flow = (a.hands or "").strip(), (a.flow or "").strip()
     if getattr(a, "user_approved", None):   # user 2026-12-11: the user picked/approved this option on the review page; that is the check
         hands = flow = "user approved on the review page (" + a.user_approved.strip() + ")"
@@ -467,6 +476,13 @@ def cmd_pick(job, a):
         raise SystemExit("pick refused: written --hands and --flow checks are required.\n" + PICK_RULES)
     if not getattr(a, "user_approved", None) and "frame:" not in flow.lower():
         raise SystemExit("pick refused: --flow needs a FRAME: check (how close the shot is).\n" + PICK_RULES)
+    if re.search(r"-american-\d+$", os.path.basename(job.rstrip("/"))) and not getattr(a, "user_approved", None):
+        hl = hands.lower()   # owner 2026-12-22: 6 + 5 American picks had the watch or a band on the wrong wrist
+        if "watch" not in hl or not re.search(r"camera-right|image-left|not visible|hidden|mitt|sleeve|out of frame", hl):
+            raise SystemExit("pick refused: American man: --hands must say where the watch is after a full-size look: on his LEFT wrist = "
+                             "camera-right facing the camera, image-left in POV (or hidden: mitt, sleeve, out of frame), and no band on the other wrist.")
+        if re.search(r"watch[^;]*(camera-left|image-right)", hl):
+            raise SystemExit("pick refused: the watch is on the wrong wrist (it belongs on his LEFT wrist). Pick another option or re-make the photo.")
     st = load_state(job)
     pick(job, st, int(a.photo), int(a.option))
     st = load_state(job)
