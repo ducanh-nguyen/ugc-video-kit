@@ -24,7 +24,12 @@ def text(r, a):
 
 def norm(s):
     s = s.lower().replace("$1.25", "one twenty five").replace("%", " percent")
-    return re.sub(r"[^a-z0-9' ]+", " ", s).split()
+    w = re.sub(r"[^a-z0-9' ]+", " ", s).split()
+    # 2026-12-22: "five"/"5" and "flavour"/"flavor" are the same word (false CUT_OFF_END flags on every video)
+    num = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8",
+           "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "fifteen": "15", "twenty": "20", "thirty": "30", "hundred": "100"}
+    us = lambda x: re.sub(r"our(s?)$", r"or\1", x) if x not in ("our", "ours", "four", "your", "yours", "hour", "hours", "pour", "tour") else x
+    return [num.get(x, us(x)) for x in w]
 
 def script_lines(prompt):
     return re.findall(r'"([^"]+)"\s*\((?:SAYS|NEED)', prompt)
@@ -59,6 +64,11 @@ def main():
             end_rms = float(np.sqrt(np.mean(a[-4000:] ** 2)))  # last 0.25 s
             end_db = 20 * np.log10(end_rms + 1e-9)
             verdict = "OK"
+            if want.startswith("(none"):   # silent cutaway: only real words in it are a problem (sound/music tags are not speech)
+                words = [x for x in norm(re.sub(r"[\[\(][^\]\)]*[\]\)]", " ", heard))]
+                v = "SILENT_OK" if len(words) <= 1 else "SPEECH_IN_CUTAWAY"
+                out.append(dict(clip=take, verdict=v, coverage=0, end_db=round(end_db, 1), expected=want, heard=heard))
+                print(f"{take} {v:14s} cover=0.00 end={end_db:.0f}dB\n  want: {want}\n  heard: {heard}\n"); continue
             if cover < 0.85: verdict = "MISSING_WORDS"
             if not tail_ok: verdict = "CUT_OFF_END"
             # speech still loud in the last 0.25 s = the clip ended mid-word, even if the word was transcribed
