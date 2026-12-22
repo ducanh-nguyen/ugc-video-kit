@@ -10,6 +10,8 @@
 if "$PY" tools/check_1080p.py "$J" | tee -a "logs/upscale_$s.log" | grep -q "RESET \["; then "$PY" tools/flow_api.py upscale "$J" --res 1080p --parallel 1 >> "logs/upscale_$s.log" 2>&1; fi
 # gap above the head (user 2026-12-16): clips with "topcrop" in pack.json get their top cropped (zoom) before the edit
 "$PY" tools/topcrop.py "$J" >> "logs/upscale_$s.log" 2>&1
+# dead space at clip edges measured against the clip noise floor -> edit.end_at/start_at (owner STOP 2 2026-12-21, 2026-12-22)
+"$PY" tools/edge_trim.py "$J" --apply >> "logs/final_trim_$s.log" 2>&1
 # at most 2 renders at once (2026-12-15: three 4K renders at ~6.5 GB each ran the 23 GB server out of memory and two were killed)
 # slots: 2 renders here + 2 on the render-only server when RENDER_HOST is set (user, 2026-12-19); a failed remote render falls back to this server
 done_=0
