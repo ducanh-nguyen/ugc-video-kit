@@ -63,7 +63,13 @@ if bad0:
     sys.exit(2)
 say("pre-flight ok:", len(checked), "job(s)")
 if a.no_u and not TOOL:   # owner 2026-12-22 "why did this happen": lanes ran with --no-u and no download lane, 0 of 291 clips downloaded for an hour
-    if subprocess.run(["pgrep", "-f", f"dl_lane.py {a.name} "], capture_output=True).returncode != 0:
+    def dl_running():
+        for d in glob.glob("/proc/[0-9]*/cmdline"):
+            try: c = open(d, "rb").read().split(b"\0")
+            except OSError: continue
+            if len(c) > 2 and c[1].endswith(b"dl_lane.py") and c[2] == a.name.encode(): return True
+        return False
+    if not dl_running():
         subprocess.Popen([PY, f"{KIT}/tools/dl_lane.py", a.name, a.var], cwd=KIT, stdin=subprocess.DEVNULL,
                          stdout=open(f"{B}.dl.log", "a"), stderr=subprocess.STDOUT, start_new_session=True)
         say("download lane started:", a.name)
