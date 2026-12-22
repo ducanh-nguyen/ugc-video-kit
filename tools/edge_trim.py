@@ -4,6 +4,9 @@
 edit.end_at / edit.start_at into pack.json where the edge silence is over 0.7 s."""
 import glob, json, os, re, subprocess, sys
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stt_qc as S
+R = None
 job = os.path.abspath(sys.argv[1]); apply_ = "--apply" in sys.argv
 pk = os.path.join(job, "input", "pack.json"); pack = json.load(open(pk, encoding="utf-8"))
 ed = pack.setdefault("edit", {}); ea, sa = ed.setdefault("end_at", {}), ed.setdefault("start_at", {})
@@ -32,6 +35,19 @@ for c in sorted(pack["clips"], key=lambda c: int(c["n"])):
     hf = np.zeros(len(runs) + 8, bool); hf[: len(hs)] = hs[: len(hf)]
     while i1 + 1 < len(hf) and (hf[i1 + 1] or hf[min(i1 + 2, len(hf) - 1)]): i1 += 1   # hiss joined to the last word (gap < 40 ms)
     while i0 > 0 and (hf[i0 - 1] or hf[max(i0 - 2, 0)]): i0 -= 1                      # soft "f"/"s" leading into the first word
+    # the whole line already said before a gap = what follows is a repeat or kitchen noise (lasagna C02 2026-12-22: line said twice; a clink 1.4 s later)
+    gaps = [(idx[k] + 4, idx[k + 1]) for k in range(len(idx) - 1) if idx[k + 1] - idx[k] - 4 >= 20]
+    if gaps and c.get("line"):
+        import difflib
+        if R is None: R = S.rec()
+        ww = S.norm(c["line"])
+        for g0, g1 in gaps:
+            hw = S.norm(S.text(R, a[: int((g0 * 0.02 + 0.25) * 16000)]))
+            sm = difflib.SequenceMatcher(None, ww, hw); cov = sum(b.size for b in sm.get_matching_blocks()) / max(1, len(ww))
+            if cov >= 0.9 and all(w in hw[-4:] for w in ww[-2:]):
+                i1 = g0 - 1
+                while i1 + 1 < len(hf) and (hf[i1 + 1] or hf[min(i1 + 2, len(hf) - 1)]): i1 += 1
+                print(f"  C{int(n):02d}: line complete before the gap at {g0 * 0.02:.2f}s, rest dropped"); break
     first = i0 * 0.02; last = (i1 + 1) * 0.02
     tail, head = D - last, first
     e_new = round(min(D - 0.03, last + 0.25), 2); s_new = round(max(0.0, first - 0.1), 2)
