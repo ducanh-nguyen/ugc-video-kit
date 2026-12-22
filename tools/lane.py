@@ -62,6 +62,12 @@ if bad0:
     for s0, e0 in bad0.items(): say(" ", s0, "|", " / ".join(x for x in e0.splitlines() if x.strip()))
     sys.exit(2)
 say("pre-flight ok:", len(checked), "job(s)")
+if a.no_u and not TOOL:   # owner 2026-12-22 "why did this happen": lanes ran with --no-u and no download lane, 0 of 291 clips downloaded for an hour
+    if subprocess.run(["pgrep", "-f", f"dl_lane.py {a.name} "], capture_output=True).returncode != 0:
+        subprocess.Popen([PY, f"{KIT}/tools/dl_lane.py", a.name, a.var], cwd=KIT, stdin=subprocess.DEVNULL,
+                         stdout=open(f"{B}.dl.log", "a"), stderr=subprocess.STDOUT, start_new_session=True)
+        say("download lane started:", a.name)
+    else: say("download lane already running:", a.name)
 fails, badrow, waiting, noclip = {}, 0, {}, 0
 while not os.path.exists(f"{B}.stop"):
     skip = set(rd(f"{B}.done")) | set(rd(f"{B}.bad")); now = time.time()
