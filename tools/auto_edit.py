@@ -686,7 +686,7 @@ def main():
     # 4K delivery (user, 2026-12-14): a 2160x3840 file from the same pass, upscaled (lanczos) from the 1080p clips BEFORE the
     # grain and captions, so the captions are drawn at 4K (sharp) and the grain is fine. The 1080p file stays the working copy
     # that jumpcheck, the QC sheets and the board previews read. UHD=0 skips the 4K file.
-    uhd = os.environ.get("UHD", "1") != "0"
+    uhd = os.environ.get("UHD", "1") != "0" and not spec.get("no4k")   # owner 2026-12-22: 4K only after the STOP 2 approval
     grain = f",noise=alls={a.grain:g}:allf=t" if a.grain else ""
     if uhd:
         fc.append(f"[{prev}]split=2[pre1k][pre4k]"); prev = "pre1k"

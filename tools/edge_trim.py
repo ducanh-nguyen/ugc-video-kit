@@ -12,18 +12,27 @@ def take(c):
     if c.get("take"): f = os.path.join(d, c["take"] if c["take"].endswith(".mp4") else c["take"] + ".mp4"); return f
     fs = glob.glob(f"{d}/C{n:02d}.mp4") + glob.glob(f"{d}/C{n:02d}_r*.mp4")
     return max(fs, key=lambda x: int((re.search(r"_r(\d+)", x) or [0, 0])[1]))
-def audio(f):
-    return np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"]), dtype=np.float32)
+def audio(f, hp=False):
+    af = ["-af", "highpass=f=3500,highpass=f=3500"] if hp else []
+    return np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", "16000"] + af + ["-f", "f32le", "-"]), dtype=np.float32)
+def voiced(a, k=4):
+    """frames (20 ms) that are 10 dB over this signal's own floor for k frames in a row"""
+    fr = a[: len(a) // 320 * 320].reshape(-1, 320); db = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
+    floor = np.percentile(db, 15); sp = db > max(floor + 10, -60)
+    return np.convolve(sp.astype(int), np.ones(k, int), "valid") >= k, floor
 ch = []
 for c in sorted(pack["clips"], key=lambda c: int(c["n"])):
     if c.get("kind") != "talking": continue
     n = str(int(c["n"])); f = take(c); a = audio(f); D = len(a) / 16000
-    fr = a[: len(a) // 320 * 320].reshape(-1, 320); db = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
-    floor = np.percentile(db, 15); thr = max(floor + 10, -48)
-    sp = db > thr; runs = np.convolve(sp.astype(int), np.ones(4, int), "valid") >= 4   # 80 ms of voice, not a click
+    runs, floor = voiced(a)                     # 80 ms of voice, not a click
+    hs, _ = voiced(audio(f, hp=True), 3)        # a soft "s"/"f"/"th" is quiet overall but clear above 3.5 kHz (2026-12-22)
     idx = np.nonzero(runs)[0]
     if not len(idx): print(f"C{int(n):02d} no speech found"); continue
-    first = idx[0] * 0.02; last = (idx[-1] + 4) * 0.02
+    i0, i1 = idx[0], idx[-1] + 3
+    hf = np.zeros(len(runs) + 8, bool); hf[: len(hs)] = hs[: len(hf)]
+    while i1 + 1 < len(hf) and (hf[i1 + 1] or hf[min(i1 + 2, len(hf) - 1)]): i1 += 1   # hiss joined to the last word (gap < 40 ms)
+    while i0 > 0 and (hf[i0 - 1] or hf[max(i0 - 2, 0)]): i0 -= 1                      # soft "f"/"s" leading into the first word
+    first = i0 * 0.02; last = (i1 + 1) * 0.02
     tail, head = D - last, first
     e_new = round(min(D - 0.03, last + 0.25), 2); s_new = round(max(0.0, first - 0.1), 2)
     msg = f"C{int(n):02d} {os.path.basename(f)} dur {D:.2f} speech {first:.2f}-{last:.2f} floor {floor:.0f}dB  head {head:.2f} tail {tail:.2f}"
