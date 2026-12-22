@@ -318,6 +318,7 @@ def ref_gate(pack, job=None):
             al = a.lower()
             if "face" in al: continue
             if "book cover" in al and shows_book: continue
+            if al.startswith("product ") and a in files and str(files[a]).replace("\\", "/").startswith("assets/brand/"): continue   # user 2026-12-22 (Jiyu): a _pro product photo from assets/brand (playbook section 7, Ingredients)
             if al.startswith("comp ") and f.get("comp") == a and a in files: continue   # composition reference (see files check)
             if f.get("master") == 1 and n > 1 and re.fullmatch(r"photo\s*1", al): continue   # user 2026-12-12: the master image (photo 1)
             if f.get("chain") and re.fullmatch(r"photo\s*%d" % int(f["chain"]), al) and int(f["chain"]) < n:
