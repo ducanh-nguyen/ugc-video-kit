@@ -2,11 +2,6 @@
  "since": "2026-12-22",
  "review": "2026-12-29",
  "why": "Owner test: Facebook Reels come from Instagram auto-share (Accounts Center) for these characters. If Facebook reach does not improve by the review date, remove a character here to post to Facebook directly again.",
- "characters": [
-  "korean-chef",
-  "greek-grandma",
-  "mexican-grandma",
-  "japanese-grandma"
- ],
- "note": "2026-12-22: owner turned on cross-posting for these 4 only; American 2, American 10, Serene, Jiyu and Gu still get Facebook directly."
+ "characters": [],
+ "note": "2026-12-22 night: auto-share never happened (Instagram does not share API-posted reels to Facebook). Owner: post directly. List left empty on purpose."
 }
