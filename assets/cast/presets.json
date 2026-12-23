@@ -1,5 +1,5 @@
 {
- "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet. cta (2026-12-23) = the 4 CTA lines word for word, the ONLY copy the pack builder uses (change a CTA here and in the playbook CTA rule in the same save); cta_words = caption emphasis words of the CTA (default: the cookbook list). pack.nat = [place, cuisine word, people] used in hook lines.",
+ "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet. cta (2026-12-23) = the 4 CTA lines word for word, the ONLY copy the pack builder uses (change a CTA here and in the playbook CTA rule in the same save); cta_words = caption emphasis words of the CTA (default: the cookbook list). pack.nat = [place, cuisine word, people] used in hook lines. pack.remedy = true: a herbal-remedy character (outdoors, no kitchen; counter/stove/oven/fridge name the remedy equivalents).",
  "GREEK GRANDMA": {
   "face": "greek-grandma.jpg",
   "gender": "f",
@@ -334,7 +334,32 @@
    "You can find it by clicking the blue link on my profile page with a Christmas discount.",
    "Comment yes for more remedies like this, and follow so you don't miss the next one."
   ],
-  "cta_words": ",Georgian,mountains,elders,80,simple,old,remedies,ebook,99,blue,link,Christmas,discount,yes,follow"
+  "cta_words": ",Georgian,mountains,elders,80,simple,old,remedies,ebook,99,blue,link,Christmas,discount,yes,follow",
+  "key": "georgian-man",
+  "pack": {
+   "g": "m",
+   "pace": 3.0,
+   "book": "99 Georgian Herbal Remedies",
+   "cuisine": "Georgian",
+   "remedy": true,
+   "outfit": "A grey felt Svan cap with dark stitching, a cream chunky-knit wool jumper and a dark brown leather waistcoat lined with sheepskin.",
+   "env": "Outdoors in a Svaneti mountain village: old stone defence towers, green grass, a wooden fence and snow-capped peaks behind him, a weathered wooden table in front of him.",
+   "nat": [
+    "Georgia",
+    "Georgian",
+    "Georgians"
+   ],
+   "outfit_short": "grey felt Svan cap, cream knit jumper, brown leather waistcoat",
+   "sleeves": "cream chunky-knit wool jumper sleeves pushed up to the forearms",
+   "headtop": "felt cap",
+   "xmas": "A small chichilaki (the Georgian Christmas tree of curled shaved hazel wood) stands at the end of the table.",
+   "counter": "weathered wooden table",
+   "island": "weathered wooden table",
+   "stove": "small blackened iron pot over an open wood fire in a ring of stones",
+   "oven": "old clay tone oven built into the village wall",
+   "fridge": "cool stone cellar shelf with clay jars of herbs and honey",
+   "bookdish": "small glass bottles of herbal tincture and a clay jar of honey with herbs"
+  }
  },
  "SARDINIAN MAN": {
   "face": "sardinian-man.jpg",
@@ -355,7 +380,32 @@
    "You can find it by clicking the blue link on my profile page with a Christmas discount.",
    "Comment yes for more remedies like this, and follow so you don't miss the next one."
   ],
-  "cta_words": ",Sardinian,mountains,elders,100,simple,old,remedies,ebook,99,blue,link,Christmas,discount,yes,follow"
+  "cta_words": ",Sardinian,mountains,elders,100,simple,old,remedies,ebook,99,blue,link,Christmas,discount,yes,follow",
+  "key": "sardinian-man",
+  "pack": {
+   "g": "m",
+   "pace": 3.0,
+   "book": "99 Sardinian Herbal Remedies",
+   "cuisine": "Sardinian",
+   "remedy": true,
+   "outfit": "A black wool berritta cap folded to one side, a loose white linen shirt and a black shaggy sheepskin waistcoat.",
+   "env": "Outdoors in the Sardinian hills: an ancient round stone tower, an olive tree with bunches of herbs hung up to dry, grey rocks and green scrub, a flat stone table in front of him.",
+   "nat": [
+    "Sardinia",
+    "Sardinian",
+    "Sardinians"
+   ],
+   "outfit_short": "black berritta cap, white linen shirt, black sheepskin waistcoat",
+   "sleeves": "loose white linen shirt sleeves rolled to the forearms",
+   "headtop": "berritta cap",
+   "xmas": "A sprig of wild holly with red berries lies at the end of the stone table.",
+   "counter": "flat stone table",
+   "island": "flat stone table",
+   "stove": "blackened copper pot on a small open wood fire in a ring of stones",
+   "oven": "old stone bread oven",
+   "fridge": "shaded stone niche with green glass demijohns and clay jars",
+   "bookdish": "a green glass demijohn of myrtle berries and leaves steeping, with dried rosemary and helichrysum"
+  }
  },
  "JAPANESE MAN": {
   "face": "japanese-man.jpg",
@@ -376,6 +426,31 @@
    "You can find it by clicking the blue link on my profile page with a Christmas discount.",
    "Comment yes for more remedies like this, and follow so you don't miss the next one."
   ],
-  "cta_words": ",Japanese,villages,elders,100,simple,old,remedies,ebook,99,blue,link,Christmas,discount,yes,follow"
+  "cta_words": ",Japanese,villages,elders,100,simple,old,remedies,ebook,99,blue,link,Christmas,discount,yes,follow",
+  "key": "japanese-man",
+  "pack": {
+   "g": "m",
+   "pace": 3.0,
+   "book": "99 Japanese Herbal Remedies",
+   "cuisine": "Japanese",
+   "remedy": true,
+   "outfit": "An indigo cotton jacket with white sashiko stitching and a woven bamboo basket on his back on blue straps.",
+   "env": "Outdoors in rows of green tea fields with snow-capped Mount Fuji behind him.",
+   "nat": [
+    "Japan",
+    "Japanese",
+    "Japanese people"
+   ],
+   "outfit_short": "indigo sashiko jacket, bamboo back-basket",
+   "sleeves": "indigo cotton sashiko jacket sleeves",
+   "headtop": "topknot",
+   "xmas": "",
+   "counter": "low weathered wooden bench at the edge of the tea field",
+   "island": "low weathered wooden bench at the edge of the tea field",
+   "stove": "clay donabe pot on a small charcoal brazier (shichirin)",
+   "oven": "small clay kamado stove",
+   "fridge": "shaded wooden chest with clay jars of dried roots and leaves",
+   "bookdish": "a steaming clay teapot of herbal decoction with dried roots, citrus peel and goji berries"
+  }
  }
 }
