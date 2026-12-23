@@ -119,6 +119,9 @@ Put each character's face photo, and optionally a short voice clip, in `{{WORK_D
 | AMERICAN 3 (durag + honey-blonde dreadlocks, olive ribbed tee; added 2026-12-14) | `american-3.jpg` (photo the user sent) | none (Omni picks) |
 | JIYU MAN (Korean man, 72, silver hair, round gold glasses, camel blazer over a black turtleneck; Jiyu skincare ads; added 2026-12-22) | `jiyu-man.png` | none (Omni picks) |
 | JIYU WOMAN (woman, 72, short silver pixie hair, pearls, blush satin blouse; Jiyu skincare ads; added 2026-12-22) | `jiyu-woman.jpg` | none (Omni picks) |
+| GEORGIAN MAN (white handlebar moustache, grey felt Svan cap, cream knit + leather waistcoat; Svaneti village with stone towers; remedy ebook; added 2026-12-23) | `georgian-man.jpg` | none (Omni picks) |
+| SARDINIAN MAN (white beard, black berritta cap, white linen shirt + black sheepskin waistcoat; Sardinian hills with stone tower and olive tree; remedy ebook; added 2026-12-23) | `sardinian-man.jpg` | none (Omni picks) |
+| JAPANESE MAN (grey topknot, goatee, indigo sashiko jacket, bamboo back-basket; tea fields under Mount Fuji; remedy ebook; added 2026-12-23) | `japanese-man.jpg` | none (Omni picks) |
 | *(add a row per preset you use)* | | |
 
 ---
@@ -753,7 +756,7 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 
   - Georgia stays at "well past 80", never "to 100": the country average is in the low 70s; only its mountain elders are known for long life. Sardinia (Blue Zone) and Japan (about 100,000 people aged 100+) hold "to 100".
   - Never say a remedy cures or treats an illness; the lines only say "simple, old remedies like this".
-  - Line 3 "Christmas discount" follows the same season rule as the cookbook CTA. Visual, captions and reuse rules are the same as above. These presets have no row in the Cast table yet: ask for their face photos before the first video.
+  - Line 3 "Christmas discount" follows the same season rule as the cookbook CTA. Visual, captions and reuse rules are the same as above. Outfit, background and look locks are in `assets/cast/presets.json`; the held prop (bottle, mortar, teapot) follows each script's remedy.
 - **Reusable CTA clips per character (user rule 2026-12-09; the lines are now the 4 in the rule above):** the CTA lines are the same in every script, so each preset's 3 book clips are made and glitch-checked ONCE and reused. New video with a preset that has a library: `python tools/cta_lib.py use "<PRESET>" "jobs/<job>" <cta clip numbers>` (refuses any line that differs by a word), then make only the other clips with the `--only` list it prints. First video with a new preset: make its CTA clips as usual, QC them, then `python tools/cta_lib.py save "<PRESET>" "jobs/<job>" <numbers>`. Library: `assets/cta/<PRESET>/`. `list` shows which presets have one.
 - **Speed (user, 2026-12-09):** more Flow accounts on useapi.net (Google's captcha throttles one account under load). Decide 1080p before the clips and upscale only after every re-roll is done, never at the same time as a re-roll (both write `flow_api.json`; one overwrote the other). `auto_edit.py --hd` uses the 1080p takes and falls back to the 720p take for any clip Flow refuses to upscale.
 - **Filler pool:** give the edit 3–4 cutaways that pass QC for their whole length (`edit.pool`), never one: a one-clip pool is reused at every pause and stretched into slow motion past its glitch point.

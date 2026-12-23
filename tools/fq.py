@@ -68,7 +68,8 @@ def add(slug, kind, which):
     t = rd(f"{D}/{n}.txt"); d = set(rd(f"{D}/{n}.done"))
     for l in new:
         if l in t and l not in d: continue
-        if l in d: open(f"{D}/{n}.done", "w").write("".join(x + "\n" for x in rd(f"{D}/{n}.done") if x != l)); t = [x for x in t if x != l]
+        if l in d:  # read BEFORE open(..., "w"), which empties the file first (2026-12-23: this wiped a whole done list and re-made picked photos)
+            keep = [x for x in rd(f"{D}/{n}.done") if x != l]; open(f"{D}/{n}.done", "w").write("".join(x + "\n" for x in keep)); d.discard(l); t = [x for x in t if x != l]
         if is_ed(l): t.append(l)
         else:
             k = next((i for i, x in enumerate(t) if is_ed(x) and x not in d), len(t)); t.insert(k, l)

@@ -80,5 +80,47 @@
   "cuisine": "Japanese",
   "pace": 3.0,
   "language": "Language: English only; every word is spoken in English with a light Japanese accent."
+ },
+ "GEORGIAN MAN": {
+  "face": "georgian-man.jpg",
+  "gender": "m",
+  "country": "Georgia",
+  "cuisine": "Georgian",
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a light Georgian accent.",
+  "outfit": "A grey felt Svan cap with dark stitching, a cream chunky-knit wool jumper and a dark brown leather waistcoat lined with sheepskin.",
+  "environment": "Outdoors in a Svaneti mountain village: old stone defence towers, green grass, a wooden fence and snow-capped peaks behind him, a weathered wooden table in front of him.",
+  "look": [
+   "A thick white handlebar moustache and no beard, the same in every frame.",
+   "The grey felt Svan cap is on his head in every frame."
+  ]
+ },
+ "SARDINIAN MAN": {
+  "face": "sardinian-man.jpg",
+  "gender": "m",
+  "country": "Sardinia",
+  "cuisine": "Sardinian",
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a light Italian accent.",
+  "outfit": "A black wool berritta cap folded to one side, a loose white linen shirt and a black shaggy sheepskin waistcoat.",
+  "environment": "Outdoors in the Sardinian hills: an ancient round stone tower, an olive tree with bunches of herbs hung up to dry, grey rocks and green scrub, a flat stone table in front of him.",
+  "look": [
+   "A full white beard and moustache and light blue-green eyes, the same in every frame.",
+   "The black berritta cap is on his head in every frame."
+  ]
+ },
+ "JAPANESE MAN": {
+  "face": "japanese-man.jpg",
+  "gender": "m",
+  "country": "Japan",
+  "cuisine": "Japanese",
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a light Japanese accent.",
+  "outfit": "An indigo cotton jacket with white sashiko stitching and a woven bamboo basket on his back on blue straps.",
+  "environment": "Outdoors in rows of green tea fields with snow-capped Mount Fuji behind him.",
+  "look": [
+   "Long grey hair tied up in a topknot and a short grey goatee, the same in every frame.",
+   "The woven bamboo basket stays on his back in every frame."
+  ]
  }
 }
