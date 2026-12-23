@@ -47,7 +47,7 @@ def running(n, tool="lane.py"):
     for d in glob.glob("/proc/[0-9]*/cmdline"):
         try: c = open(d, "rb").read().split(b"\0")
         except OSError: continue
-        if len(c) > 2 and c[1].endswith(tool.encode()) and c[2] == n.encode(): return True
+        if len(c) > 2 and c[1].endswith(b"/" + tool.encode()) and c[2] == n.encode(): return True   # "/lane.py": dl_lane.py also ends in "lane.py" (2026-12-23: dead lanes counted as up, fq start skipped them)
     return False
 def items(j, kind, which):
     p = json.load(open(f"{j}/input/pack.json")); key = "frames" if kind == "photos" else "clips"
