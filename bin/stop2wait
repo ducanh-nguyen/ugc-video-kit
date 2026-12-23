@@ -1,0 +1,23 @@
+#!/bin/bash
+# stop2wait: run as Claude's BACKGROUND task the moment finals start (2026-12-23 rule).
+# Blocks until every job of the batch has a FINAL_ line in /root/fin_<slug>.out (newer than this start),
+# then makes the 540p board previews 4 at a time and prints READY_FOR_BOARD + the list.
+# Exits and wakes Claude also when any finalize fails or nothing changes for 40 min.
+. "$(dirname "$0")/kitenv"; needbatch
+J=$(ls -d "jobs/$BATCH - "* | sed "s|^jobs/$BATCH - ||"); [ -n "$1" ] && J="$*"
+last=$(date +%s)
+while :; do
+  ok=0; n=0; miss=""
+  for s in $J; do n=$((n+1)); f=/root/fin_$s.out
+    if grep -qa "FINAL_OK" "$f" 2>/dev/null; then ok=$((ok+1))
+    elif grep -qaE "FINAL_(FAIL|BAD)|Traceback" "$f" 2>/dev/null; then echo "FINALIZE_PROBLEM $s"; grep -aE "FINAL_|Error" "$f" | tail -3; exit 2
+    else miss="$miss $s"; fi
+  done
+  [ "$ok" != "${prev:-}" ] && { last=$(date +%s); prev=$ok; echo "$(date +%H:%M) finals $ok/$n"; }
+  [ $ok -eq $n ] && break
+  [ $(( $(date +%s) - last )) -gt 2400 ] && { echo "STALLED 40 min, waiting on:$miss"; exit 3; }
+  sleep 30
+done
+mkdir -p "$REVIEW/vid"
+printf "%s\n" $J | xargs -P 4 -I{} bash -c 'F=$(ls -t "jobs/'"$BATCH"' - {}"/final/*_1080p60_captions.mp4 | head -1); v=1; while [ -e "'"$REVIEW"'/vid/{}_v$v.mp4" ]; do v=$((v+1)); done; ffmpeg -v error -y -i "$F" -vf scale=540:-2 -r 30 -c:v libx264 -crf 26 -preset veryfast -c:a aac -b:a 96k -movflags +faststart "'"$REVIEW"'/vid/{}_v$v.mp4" && echo "'"$REVIEW"'/vid/{}_v$v.mp4"'
+echo "READY_FOR_BOARD $(date +%H:%M): upload now (STOP 2 row), then push-notify"
