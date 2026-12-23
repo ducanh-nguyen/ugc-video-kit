@@ -24,7 +24,7 @@ for t in (IDENT, IQ, VOICE, NEG, BG, REAL, VOICE0):
     assert not re.search(r"\b(American|suit|Miami|rolex|watch)\b", t, re.I), t[:80]
 
 _P = json.load(open(os.path.join(KIT, "assets", "cast", "presets.json"), encoding="utf-8"))
-CHARS = {p["key"]: dict(preset=name, face="assets/cast/" + p["face"], **p["pack"]) for name, p in _P.items() if isinstance(p, dict) and p.get("pack")}
+CHARS = {p["key"]: dict(preset=name, face="assets/cast/" + p["face"], cta=p.get("cta"), cta_words=p.get("cta_words"), **p["pack"]) for name, p in _P.items() if isinstance(p, dict) and p.get("pack")}
 FILES_EXTRA = {"american-2": "assets/brand/book-99-healthy-swaps.jpg", "american-10": "assets/brand/book-99-healthy-swaps.jpg", "japanese-grandma": "batches/2026-12-19-refs/cover-japanese-grandma.jpg"}
 
 def gender(t, g):
@@ -219,9 +219,8 @@ def build(key, ch):
 
 
     # =============== 2026-12-19 batch: xmas (breakfast casserole), milk (chicken in milk) ===============
-    NAT = {"american-1": ("the Caribbean", "Caribbean", "Caribbean people"), "american-10": ("the Caribbean", "Caribbean", "Caribbean people"),
-           "american-2": ("Hawaii", "Hawaiian", "Michelin chefs"), "greek-grandma": ("Greece", "Greek", "Greeks"), "mexican-grandma": ("Mexico", "Mexican", "Mexicans"),
-           "korean-chef": ("Korea", "Korean", "Koreans"), "japanese-grandma": ("Japan", "Japanese", "Japanese people")}
+    if not ch.get("nat"): sys.exit(f"MKPACKS_ERROR {ch['preset']} has no pack.nat [place, word, people] in assets/cast/presets.json")
+    NAT = {key: tuple(ch["nat"])}   # from presets.json pack.nat (2026-12-23)
     PLACE, WORD, WHO = NAT[key]
     CTAL = [("cta1", "That is what my cookbook is built around."),
             ("cta2", f"99 simple {WORD} recipes made with real ingredients, gut friendly dishes that boost your health in ways nobody ever taught you."),
@@ -274,16 +273,9 @@ def build(key, ch):
     # Scripts word for word as approved 2026-12-22 (script-drafts-2026-12-22.md). CTA = playbook rule (long-life line + iPad cookbook).
     # Every line on its own photo where a line is long (no split joins); talking while preparing is the main shot, overlays now and then.
     PLACE, WORD, WHO = NAT[key]
-    LL = {"american-2": "Hawaii has one of the longest life expectancies in America because of simple, real food like this.",
-          "american-10": "Some Caribbean islands have a life expectancy over 80 because of simple, real food like this.",
-          "korean-chef": "Korea has one of the longest life expectancies in the world because of simple, real food like this.",
-          "mexican-grandma": "In Mexico, so many of our grandparents live into their 90s on simple, real food like this.",
-          "greek-grandma": "On the Greek island of Ikaria, one in three people reaches 90 because of simple, real food like this.",
-          "japanese-grandma": "This is why people live to 100 in Japan because of simple, real food like this."}
-    CTA22 = [LL[key], f"And that's exactly what my cookbook is built around, 99 of these {WORD} recipes for you to try.",
-             "You can find it by clicking the link on my profile page with a Christmas discount.",
-             "Comment yes for more recipes like this, and follow so you don't miss the next one."]
-    CTASERIF = f",{WORD},life,expectancy,simple,real,food,cookbook,99,recipes,link,Christmas,discount,yes,follow"
+    if not ch.get("cta"): sys.exit(f"MKPACKS_ERROR {ch['preset']} has no cta (4 lines) in assets/cast/presets.json")
+    CTA22 = list(ch["cta"])   # the 4 CTA lines, only copy: presets.json cta (2026-12-23)
+    CTASERIF = ch.get("cta_words") or f",{WORD},life,expectancy,simple,real,food,cookbook,99,recipes,link,Christmas,discount,yes,follow"
     _len0 = length_for
     def length_for(line, minimum=4): return _len0(line, 6 if len(line.split()) >= 7 else minimum)   # 2026-12-19: 7 words or more never in 4 s
     def ZT(obj): return lambda L: f"[0-3s: {ZOOM(obj)} and his face] [3-{L}s: the camera stays close, only natural handheld micro-shake]."

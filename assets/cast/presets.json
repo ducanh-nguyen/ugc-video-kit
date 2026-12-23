@@ -1,5 +1,5 @@
 {
- "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet.",
+ "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet. cta (2026-12-23) = the 4 CTA lines word for word, the ONLY copy the pack builder uses (change a CTA here and in the playbook CTA rule in the same save); cta_words = caption emphasis words of the CTA (default: the cookbook list). pack.nat = [place, cuisine word, people] used in hook lines.",
  "GREEK GRANDMA": {
   "face": "greek-grandma.jpg",
   "gender": "f",
@@ -24,8 +24,19 @@
    "xmas": "Decorated for a Greek village Christmas: a small wooden boat (karavaki) with tiny warm lights on the windowsill, a sprig of pine with red ribbons on the shelf, and a plate of melomakarona honey cookies on the counter.",
    "fridge": "old white fridge",
    "bookdish": "a Greek home-cooked dish (moussaka with a Greek salad)",
-   "headtop": "headscarf"
-  }
+   "headtop": "headscarf",
+   "nat": [
+    "Greece",
+    "Greek",
+    "Greeks"
+   ]
+  },
+  "cta": [
+   "On the Greek island of Ikaria, one in three people reaches 90 because of simple, real food like this.",
+   "And that's exactly what my cookbook is built around, 99 of these Greek recipes for you to try.",
+   "You can find it by clicking the link on my profile page with a Christmas discount.",
+   "Comment yes for more recipes like this, and follow so you don't miss the next one."
+  ]
  },
  "MEXICAN GRANDMA": {
   "face": "mexican-grandma.jpg",
@@ -54,8 +65,19 @@
    "oven": "old white gas oven",
    "xmas": "Decorated for Christmas (Navidad): a string of warm fairy lights along the shelves, red poinsettias in clay pots on the counter, a small nativity scene on the shelf and a colourful star pinata hanging in the corner.",
    "fridge": "old white fridge",
-   "bookdish": "a Mexican home-cooked dish (enchiladas with salsa and lime)"
-  }
+   "bookdish": "a Mexican home-cooked dish (enchiladas with salsa and lime)",
+   "nat": [
+    "Mexico",
+    "Mexican",
+    "Mexicans"
+   ]
+  },
+  "cta": [
+   "In Mexico, so many of our grandparents live into their 90s on simple, real food like this.",
+   "And that's exactly what my cookbook is built around, 99 of these Mexican recipes for you to try.",
+   "You can find it by clicking the link on my profile page with a Christmas discount.",
+   "Comment yes for more recipes like this, and follow so you don't miss the next one."
+  ]
  },
  "KOREAN CHEF": {
   "face": "korean-chef.jpg",
@@ -80,8 +102,19 @@
    "oven": "stainless steel oven",
    "xmas": "Decorated for Christmas: a small Christmas tree with warm white fairy lights and red ornaments in the corner, and a pine garland with small warm lights along the top shelf.",
    "fridge": "stainless steel fridge",
-   "bookdish": "a Korean home-cooked dish (bibimbap in a stone bowl with banchan)"
-  }
+   "bookdish": "a Korean home-cooked dish (bibimbap in a stone bowl with banchan)",
+   "nat": [
+    "Korea",
+    "Korean",
+    "Koreans"
+   ]
+  },
+  "cta": [
+   "Korea has one of the longest life expectancies in the world because of simple, real food like this.",
+   "And that's exactly what my cookbook is built around, 99 of these Korean recipes for you to try.",
+   "You can find it by clicking the link on my profile page with a Christmas discount.",
+   "Comment yes for more recipes like this, and follow so you don't miss the next one."
+  ]
  },
  "AMERICAN": {
   "face": "american.jpg",
@@ -117,8 +150,19 @@
    "stove": "black induction cooktop",
    "oven": "black wall oven",
    "fridge": "tall built-in fridge",
-   "bookdish": ""
-  }
+   "bookdish": "",
+   "nat": [
+    "Hawaii",
+    "Hawaiian",
+    "Michelin chefs"
+   ]
+  },
+  "cta": [
+   "Hawaii has one of the longest life expectancies in America because of simple, real food like this.",
+   "And that's exactly what my cookbook is built around, 99 of these Hawaiian recipes for you to try.",
+   "You can find it by clicking the link on my profile page with a Christmas discount.",
+   "Comment yes for more recipes like this, and follow so you don't miss the next one."
+  ]
  },
  "AMERICAN 3": {
   "face": "american-3.jpg",
@@ -175,8 +219,19 @@
    "stove": "black induction cooktop",
    "oven": "stainless steel wall oven",
    "fridge": "tall stainless steel fridge",
-   "bookdish": ""
-  }
+   "bookdish": "",
+   "nat": [
+    "the Caribbean",
+    "Caribbean",
+    "Caribbean people"
+   ]
+  },
+  "cta": [
+   "Some Caribbean islands have a life expectancy over 80 because of simple, real food like this.",
+   "And that's exactly what my cookbook is built around, 99 of these Caribbean recipes for you to try.",
+   "You can find it by clicking the link on my profile page with a Christmas discount.",
+   "Comment yes for more recipes like this, and follow so you don't miss the next one."
+  ]
  },
  "AMERICAN 10": {
   "face": "american-10.jpg",
@@ -208,8 +263,19 @@
    "stove": "black induction cooktop",
    "oven": "black wall oven",
    "fridge": "tall built-in fridge",
-   "bookdish": ""
-  }
+   "bookdish": "",
+   "nat": [
+    "the Caribbean",
+    "Caribbean",
+    "Caribbean people"
+   ]
+  },
+  "cta": [
+   "Some Caribbean islands have a life expectancy over 80 because of simple, real food like this.",
+   "And that's exactly what my cookbook is built around, 99 of these Caribbean recipes for you to try.",
+   "You can find it by clicking the link on my profile page with a Christmas discount.",
+   "Comment yes for more recipes like this, and follow so you don't miss the next one."
+  ]
  },
  "JAPANESE GRANDMA": {
   "face": "japanese-grandma.jpg",
@@ -235,8 +301,19 @@
    "stove": "old gas stove",
    "oven": "small stainless steel oven",
    "fridge": "old white fridge",
-   "bookdish": "a Japanese home-cooked dish (grilled salmon with rice, miso soup and pickles)"
-  }
+   "bookdish": "a Japanese home-cooked dish (grilled salmon with rice, miso soup and pickles)",
+   "nat": [
+    "Japan",
+    "Japanese",
+    "Japanese people"
+   ]
+  },
+  "cta": [
+   "This is why people live to 100 in Japan because of simple, real food like this.",
+   "And that's exactly what my cookbook is built around, 99 of these Japanese recipes for you to try.",
+   "You can find it by clicking the link on my profile page with a Christmas discount.",
+   "Comment yes for more recipes like this, and follow so you don't miss the next one."
+  ]
  },
  "GEORGIAN MAN": {
   "face": "georgian-man.jpg",
@@ -250,7 +327,14 @@
   "look": [
    "A thick white handlebar moustache and no beard, the same in every frame.",
    "The grey felt Svan cap is on his head in every frame."
-  ]
+  ],
+  "cta": [
+   "In the mountains of Georgia, so many of our elders live well past 80 on simple, old remedies like this.",
+   "And that's exactly what my ebook is built around, 99 of these Georgian remedies for you to try.",
+   "You can find it by clicking the blue link on my profile page with a Christmas discount.",
+   "Comment yes for more remedies like this, and follow so you don't miss the next one."
+  ],
+  "cta_words": ",Georgian,mountains,elders,80,simple,old,remedies,ebook,99,blue,link,Christmas,discount,yes,follow"
  },
  "SARDINIAN MAN": {
   "face": "sardinian-man.jpg",
@@ -264,7 +348,14 @@
   "look": [
    "A full white beard and moustache and light blue-green eyes, the same in every frame.",
    "The black berritta cap is on his head in every frame."
-  ]
+  ],
+  "cta": [
+   "In the mountains of Sardinia, so many of our elders live to 100 on simple, old remedies like this.",
+   "And that's exactly what my ebook is built around, 99 of these Sardinian remedies for you to try.",
+   "You can find it by clicking the blue link on my profile page with a Christmas discount.",
+   "Comment yes for more remedies like this, and follow so you don't miss the next one."
+  ],
+  "cta_words": ",Sardinian,mountains,elders,100,simple,old,remedies,ebook,99,blue,link,Christmas,discount,yes,follow"
  },
  "JAPANESE MAN": {
   "face": "japanese-man.jpg",
@@ -278,6 +369,13 @@
   "look": [
    "Long grey hair tied up in a topknot and a short grey goatee, the same in every frame.",
    "The woven bamboo basket stays on his back in every frame."
-  ]
+  ],
+  "cta": [
+   "In the villages of Japan, so many of our elders live to 100 on simple, old remedies like this.",
+   "And that's exactly what my ebook is built around, 99 of these Japanese remedies for you to try.",
+   "You can find it by clicking the blue link on my profile page with a Christmas discount.",
+   "Comment yes for more remedies like this, and follow so you don't miss the next one."
+  ],
+  "cta_words": ",Japanese,villages,elders,100,simple,old,remedies,ebook,99,blue,link,Christmas,discount,yes,follow"
  }
 }
