@@ -7,7 +7,7 @@
 #   kit status            clip status of every job in the batch
 #   kit watchdog          one status pass (running, stalled, errors)
 #   kit suggest "<text>"  send a proposed rule or fix to the kit owner for approval; never edit the shared playbook
-#   kit save "<message>"  OWNER ONLY: commit and push playbook/script changes so every editor gets them
+#   kit save "<message>" <file>...  OWNER ONLY: commit and push ONLY the named files so every editor gets them
 #   kit version           show which version of the rules this server runs
 KIT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; cd "$KIT"
 [ -f "${KIT_CONFIG:-/root/ugc-kit.env}" ] && { set -a; . "${KIT_CONFIG:-/root/ugc-kit.env}"; set +a; }
@@ -64,9 +64,23 @@ except Exception: print("")')
   fi
   echo "----"; echo "Kit suggestion from $who (kit $ver):"; echo "$1"; echo "----" ;;
 save)
-  [ -n "$1" ] || { echo 'usage: kit save "<what changed>"'; exit 1; }
+  # Commits ONLY the files named (owner 2026-12-23: several sessions share this folder; "git add -A" pushed another session's half-done fq.py).
+  [ -n "$1" ] || { echo 'usage: kit save "<what changed>" <file> [file...]   (paths from the kit folder, e.g. tools/PLAYBOOK.md)'; exit 1; }
   [ "${KIT_ROLE:-editor}" = owner ] || { echo "kit save is owner-only (KIT_ROLE=owner in the settings file). Editors: use kit suggest."; exit 1; }
-  git add -A && git commit -q -m "$1" && git push -q && echo "SAVED $(git rev-parse --short HEAD): $1" ;;
+  msg="$1"; shift
+  if [ $# -eq 0 ]; then
+    echo 'NOT SAVED: name the files YOU changed: kit save "<what changed>" <file> [file...]'
+    echo "Changed on this server now (other sessions' work may be in here; never save files you did not change):"; git status --short; exit 1
+  fi
+  for f in "$@"; do
+    [ -e "$f" ] || git ls-files --error-unmatch -- "$f" >/dev/null 2>&1 || { echo "NOT SAVED: $f is not in the kit folder (paths start from $KIT)"; exit 1; }
+  done
+  git add -A -- "$@" || exit 1
+  git diff --cached --quiet -- "$@" && { echo "NOT SAVED: no changes in: $*"; exit 1; }
+  git commit -q -m "$msg" -- "$@" || exit 1
+  git push -q || { echo "COMMITTED $(git rev-parse --short HEAD) but the push failed: run kit update, then git push"; exit 1; }
+  echo "SAVED $(git rev-parse --short HEAD): $msg ($*)"
+  left=$(git status --short); [ -z "$left" ] || { echo "Left alone, NOT pushed (changed by someone else or not named):"; echo "$left"; } ;;
 doctor)
   ok=1; p(){ printf '%-34s %s\n' "$1" "$2"; }
   CFG="${KIT_CONFIG:-/root/ugc-kit.env}"
