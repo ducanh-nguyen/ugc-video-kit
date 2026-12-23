@@ -739,6 +739,21 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
   - Line 3 says "Christmas discount": when the season is over, ask the user once what replaces it, then update this rule.
   - A character not in the table: ask for their place once, then add the row here.
   - Reuse: QC-passed CTA clips are reused only when the line matches word for word. AMERICAN 1's old "old school" line 2 no longer matches and is re-made once.
+- **CTA for remedy ebooks: GEORGIAN MAN, SARDINIAN MAN, JAPANESE MAN (user wording 2026-12-23).** These three sell a remedy ebook (99 remedies), not the cookbook, so the cookbook ending above is NOT used for them. Add this ending after the last script line, word for word, changing only `<long-life line>` and `<word>`:
+  1. "`<long-life line>`"
+  2. "And that's exactly what my ebook is built around, 99 of these `<word>` remedies for you to try."
+  3. "You can find it by clicking the blue link on my profile page with a Christmas discount."
+  4. "Comment yes for more remedies like this, and follow so you don't miss the next one."
+
+  | Character | `<long-life line>` | `<word>` in line 2 | Their place |
+  |---|---|---|---|
+  | GEORGIAN MAN | "In the mountains of Georgia, so many of our elders live well past 80 on simple, old remedies like this." | Georgian | Georgia (the country) |
+  | SARDINIAN MAN | "In the mountains of Sardinia, so many of our elders live to 100 on simple, old remedies like this." | Sardinian | Sardinia |
+  | JAPANESE MAN | "In the villages of Japan, so many of our elders live to 100 on simple, old remedies like this." | Japanese | Japan |
+
+  - Georgia stays at "well past 80", never "to 100": the country average is in the low 70s; only its mountain elders are known for long life. Sardinia (Blue Zone) and Japan (about 100,000 people aged 100+) hold "to 100".
+  - Never say a remedy cures or treats an illness; the lines only say "simple, old remedies like this".
+  - Line 3 "Christmas discount" follows the same season rule as the cookbook CTA. Visual, captions and reuse rules are the same as above. These presets have no row in the Cast table yet: ask for their face photos before the first video.
 - **Reusable CTA clips per character (user rule 2026-12-09; the lines are now the 4 in the rule above):** the CTA lines are the same in every script, so each preset's 3 book clips are made and glitch-checked ONCE and reused. New video with a preset that has a library: `python tools/cta_lib.py use "<PRESET>" "jobs/<job>" <cta clip numbers>` (refuses any line that differs by a word), then make only the other clips with the `--only` list it prints. First video with a new preset: make its CTA clips as usual, QC them, then `python tools/cta_lib.py save "<PRESET>" "jobs/<job>" <numbers>`. Library: `assets/cta/<PRESET>/`. `list` shows which presets have one.
 - **Speed (user, 2026-12-09):** more Flow accounts on useapi.net (Google's captcha throttles one account under load). Decide 1080p before the clips and upscale only after every re-roll is done, never at the same time as a re-roll (both write `flow_api.json`; one overwrote the other). `auto_edit.py --hd` uses the 1080p takes and falls back to the 720p take for any clip Flow refuses to upscale.
 - **Filler pool:** give the edit 3–4 cutaways that pass QC for their whole length (`edit.pool`), never one: a one-clip pool is reused at every pause and stretched into slow motion past its glitch point.
