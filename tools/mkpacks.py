@@ -2,7 +2,7 @@
 """mkpacks: build every character's pack.json for one batch (moved into the kit 2026-12-23 from /root/mkpacks_1223.py, output identical).
 usage: python tools/mkpacks.py templates/recipes/<batch>.py <out dir> <key,key,...>
   keys = the "key" of each preset in assets/cast/presets.json (e.g. korean-chef,greek-grandma).
-  Characters (outfit, kitchen, sleeves, pace ...) come from presets.json "pack"; the shared photo/clip sections from templates/pack-base.json.
+  Characters (outfit, kitchen or outdoor place, sleeves, pace, remedy ...) come from presets.json "pack"; the shared photo/clip sections from templates/pack-base.json.
   The batch's scripts are in the recipe file; everything else (locks, CTA, FRAMING FIRST, NO MUSIC ...) is here.
 History of this builder: mkpacks_1212 -> 1214 -> 1215 -> 1219 -> 1221 -> 1222 -> 1223 (all on the owner server in /root)."""
 import json, re, os, sys, math
@@ -365,6 +365,36 @@ def talk_fix(t):
 for p in allp.values():
     for f in p["frames"]:
         if f["kind"] == "talking": f["prompt"] = talk_fix(f["prompt"])
+
+# 2026-12-23: remedy characters (presets.json pack.remedy = true) are outdoors making herbal remedies, not cooking.
+# Only the photo and clip PROMPTS change; spoken lines, script and captions stay word for word. Cooking packs are untouched.
+REMEDY_WORDS = [
+    ("the kitchen with Christmas lights", "the outdoor scene"),
+    ("the kitchen is just a thin soft blur", "the outdoor background is just a thin soft blur"),
+    ("the whole kitchen", "the whole scene"),
+    ("its clothes, its kitchen", "its clothes, its background"),
+    ("jewellery and kitchen are", "jewellery and background are"),
+    ("the same kitchen as", "the same outdoor place as"),
+    ("the kitchen, the counter and the light", "the outdoor place, the table and the light"),
+    ("No window, wall, shelves or stove in frame", "No wall, tower, tree or fire in frame"),
+    ("chest, torso, apron and shoulders", "chest, torso and shoulders"),
+    ("hardcover cookbook", "hardcover book"), ("digital cookbook", "digital ebook"),
+    ("recipe page", "remedy page"), ("FOOD STATE", "REMEDY STATE"), ("FINISHED DISH", "FINISHED REMEDY"),
+    ("this dish", "this remedy"), ("cooking state", "preparation state"),
+    (r"\bkitchen\b", "outdoor place"), (r"\bKitchen\b", "Outdoor place"), (r"\bcookbook\b", "ebook"),
+    (r"\bcountertop\b", "table top"), (r"\bcounter\b", "table"), (r"\bfood\b", "remedy"), (r"\bFood\b", "Remedy"),
+    (r"\bcooking\b", "preparing"), (r"\brecipes\b", "remedies"), (r"\brecipe\b", "remedy"),
+]
+REMEDY_LEFT = r"\b(kitchen|cookbook|recipes?|food|dish|apron|cabinets?|Brickell|penthouse|marble)\b"
+def remedy(t):
+    for a, b in REMEDY_WORDS: t = re.sub(a, b, t)
+    return t
+for slug, p in allp.items():
+    if not CHARS.get(slug.split("-", 1)[1], {}).get("remedy"): continue
+    p["remedy"] = True
+    for x in p["frames"] + p["clips"]: x["prompt"] = remedy(x["prompt"])
+    left = sorted({w.lower() for x in p["frames"] + p["clips"] for w in re.findall(REMEDY_LEFT, x["prompt"], re.I)})
+    print(f"REMEDY_CHECK {slug}: " + ("clean" if not left else "STILL HAS " + ", ".join(left) + " (fix the recipe file before photos)"))
 
 for slug, p in allp.items():
     if slug.split("-", 1)[1] in ("mexican-grandma", "greek-grandma", "korean-chef"):

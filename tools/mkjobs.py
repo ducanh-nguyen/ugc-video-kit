@@ -8,8 +8,15 @@ usage: python tools/mkjobs.py <packs dir> [slug,slug,...]
 import json, os, subprocess, sys
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(KIT)
 if len(sys.argv) < 2: sys.exit(__doc__)
-batch = os.environ.get("KIT_BATCH") or (open(".batch").read().strip() if os.path.exists(".batch") else "")
-if not batch: sys.exit("No batch set: run  kit batch <YYYY-MM-DD>")
+def _batch():   # KIT_BATCH, else KIT_BATCH in the settings file named by KIT_CONFIG (editor), else .batch (owner, kit batch)
+    b = os.environ.get("KIT_BATCH", "").strip(); cfg = os.environ.get("KIT_CONFIG", "")
+    if not b and cfg and os.path.exists(cfg):
+        for l in open(cfg, encoding="utf-8"):
+            if l.startswith("KIT_BATCH="): b = l.split("=", 1)[1].strip().strip("'\"")
+    if not b and os.path.exists(".batch"): b = open(".batch").read().strip()
+    return b
+batch = _batch()
+if not batch: sys.exit("No batch set: owner runs  kit batch <YYYY-MM-DD>; editor: export KIT_CONFIG=<your settings file> (it has KIT_BATCH)")
 src = sys.argv[1]; only = sys.argv[2].split(",") if len(sys.argv) > 2 else None
 made = []
 for slug in sorted(os.listdir(src)):
