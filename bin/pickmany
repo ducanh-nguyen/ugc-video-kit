@@ -1,0 +1,14 @@
+#!/bin/bash
+# pickmany <file>: pick many photos in one go (was /root/pk.sh, moved into the kit 2026-12-23).
+# Lines "slug|n|option|hands|flow", jobs of the current batch (kit batch). Picks WITHOUT re-making the views
+# (make the views, wait 90 s first), under the job's lane lock so a lane cannot overwrite the pick.
+# Checks F<n>.png == F<n>_<option>.png after each pick. One job's picks run in order; different jobs run at once.
+. "$(dirname "$(readlink -f "$0")")/kitenv"
+[ -f "$1" ] || { echo "usage: pickmany <file with slug|n|option|hands|flow lines>"; exit 1; }
+needbatch
+one(){ s=$1; n=$2; o=$3; j=$(jobdir "$s")
+  [ -d "$j" ] || { echo "PICK_FAILED $s P$n: no job folder $j"; return; }
+  out=$(flock "$j/.lane.lock" env USEAPI_EMAIL="$(acct_email "$(job_acct "$s")")" "$PY" tools/flow_api.py pick "$j" $n $o --hands "$4" --flow "$5" 2>&1 | tail -2)
+  f="$j/frames/F$(printf %02d $n)"
+  if [ -f "$f.png" ] && [ "$(md5sum < "$f.png")" = "$(md5sum < "${f}_$o.png")" ]; then echo "PICK_OK $s P$n=$o"; else echo "PICK_FAILED $s P$n: $out"; fi; }
+for v in $(cut -d'|' -f1 "$1" | sort -u); do (grep "^$v|" "$1" | while IFS='|' read -r s n o h f; do one "$s" "$n" "$o" "$h" "$f" </dev/null; done) & done; wait

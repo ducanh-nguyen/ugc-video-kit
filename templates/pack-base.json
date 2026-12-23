@@ -1,0 +1,557 @@
+{
+ "v": 2,
+ "name": "Cottage-cheese flatbread sandwich (AMERICAN 1)",
+ "slug": "sandwich-cottage",
+ "settings": {
+  "section": "master",
+  "imodel": "Nano Banana 3",
+  "iresolution": "2k",
+  "vmodel": "Omni 1.2",
+  "framesPerPrompt": 4,
+  "resolution": "720p",
+  "preset": "AMERICAN 1"
+ },
+ "files": {
+  "AMERICAN 1 face": "assets/cast/american.jpg",
+  "99 Healthy Swaps book cover": "assets/brand/book-99-healthy-swaps.jpg"
+ },
+ "frames": [
+  {
+   "n": 1,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 1:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing. He stands very close to the camera, head and shoulders in the upper half of the frame. In his right hand (left side of the frame) he holds out toward the lens a plain white-bread sandwich: soft white sliced bread, processed ham and a slice of yellow American cheese. In his left hand (right side of the frame) he holds out toward the lens a thick golden baked cottage-cheese-and-egg flatbread sandwich, green-flecked with parsley and topped with everything-bagel seasoning, cut open to show thick layers of hummus, lettuce, cucumber, tomato, red onion and folded turkey slices. ONE SANDWICH IN EACH HAND: each hand holds only its own sandwich, gripping it from below with its fingers and thumb; his arms are held apart, so there is a clear gap of about 15 cm between the two sandwiches with his black shirt visible in the gap. The sandwiches never touch or overlap and no hand touches the other sandwich. Both sandwiches are large and close to the lens, the white-bread one in the lower-left of the frame and the healthy one in the lower-right. The gold watch is on his left wrist (right side of the frame). He holds only these two sandwiches. Raised-eyebrow, knowing expression, looking straight into the lens, mid-question. Soft frontal key light hitting face directly. Face is the brightest element in the frame. His head sits near the top edge of the frame: zero dead space above his head (the top of his head is just inside or slightly cropped by the top edge). Vertical 9:16.",
+   "kind": "talking"
+  },
+  {
+   "n": 2,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 2:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing. He stands right behind the marble island, leaning in towards camera, both hands resting flat on the counter, nothing in his hands, looking up into the lens mid-sentence, relaxed and confident. In the foreground on the counter, big and close to the lens: a clear glass blender jug, a tub of cottage cheese, a bowl of brown eggs, a bunch of fresh flat-leaf parsley and a garlic bulb. Soft frontal key light hitting face directly. Face is the brightest element in the frame. His head sits near the top edge of the frame: zero dead space above his head (the top of his head is just inside or slightly cropped by the top edge). Vertical 9:16.",
+   "kind": "talking"
+  },
+  {
+   "n": 3,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 3:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close camera framing. He stands very close to the camera and holds with both hands, close to the lens in the centre of the frame, a thick golden baked cottage-cheese-and-egg flatbread sandwich, green-flecked with parsley and topped with everything-bagel seasoning, cut open to show thick layers of hummus, lettuce, cucumber, tomato, red onion and folded turkey slices; the sandwich fills the lower half of the frame and bleeds off the bottom edge, his face directly above it. Proud, warm expression, looking straight into the lens. He holds only this one sandwich. Soft frontal key light hitting face directly. Face is the brightest element in the frame. His head sits near the top edge of the frame: zero dead space above his head (the top of his head is just inside or slightly cropped by the top edge). Vertical 9:16.",
+   "kind": "talking"
+  },
+  {
+   "n": 4,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 4:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. His right hand tips a heaped spoon of white cottage cheese from an open tub into a clear glass blender jug that already holds three cracked raw eggs; the yellow yolks are visible in the jug. Top-down three-quarter angle like a phone held over the blender. His left hand steadies the jug. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  },
+  {
+   "n": 5,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 5:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. His right hand drops a small bunch of fresh flat-leaf parsley into the clear glass blender jug, which holds cottage cheese and raw eggs; two peeled garlic cloves already sit on top. Top-down three-quarter angle. His left hand steadies the jug. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  },
+  {
+   "n": 6,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 6:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. First-person view, the phone at his chest looking down. The clear glass blender jug stands on its base on the marble counter, nobody holds it. It holds cottage cheese, eggs and parsley. HAND LAYOUT (physically exact): his right forearm enters from the BOTTOM-RIGHT edge of the frame and his right hand is above the jug, sprinkling a pinch of mixed dried spices (paprika red and black pepper flecks) from his fingertips. His left forearm enters from the BOTTOM-LEFT edge, gold watch on the left wrist, and his left hand rests flat on the counter beside the jug. No arm or hand enters from the top or the far side of the frame; no hand touches or holds the jug; nothing is seen through the glass except food. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  },
+  {
+   "n": 7,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 7:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. Side-on close view of the clear glass blender jug on its black base on the marble counter, lid on, his left hand pressing the lid; inside, a smooth, pale green-flecked cottage cheese and egg mixture swirls. His right hand is on the blender switch. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  },
+  {
+   "n": 8,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 8:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. A parchment-lined metal sheet pan on the marble counter; a thick ribbon of smooth, pale green-flecked cottage cheese and egg batter falls from the tilted clear glass blender jug and pools on the parchment. HAND LAYOUT (physically exact): first-person view from where he stands at the counter, the phone at his chest looking down. His right forearm enters from the BOTTOM-RIGHT edge of the frame and his right hand holds the blender jug by its handle and tilts it, pouring. His left forearm enters from the BOTTOM-LEFT edge, gold watch on the left wrist, and his left hand rests flat on the counter beside the near edge of the sheet pan. No arm or hand enters from the top or the far side of the frame; the far side of the counter is empty. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  },
+  {
+   "n": 9,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 9:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. His right hand spreads the pale green-flecked batter with an offset metal spatula into an even rectangle on the parchment-lined sheet pan; most of the pan is already covered. Top-down angle over the sheet pan. His left hand holds the pan edge. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  },
+  {
+   "n": 10,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 10:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. The evenly spread pale green-flecked batter fills the parchment-lined sheet pan on the marble counter. HAND LAYOUT (physically exact): first-person view from where he stands at the counter, the phone at his chest looking down. His right forearm enters from the BOTTOM-RIGHT edge of the frame and his right hand is above the pan, sprinkling everything-bagel seasoning (sesame seeds, poppy seeds, garlic flakes) from his fingertips over the batter. His left forearm enters from the BOTTOM-LEFT edge, gold watch on the left wrist, and his left hand rests flat on the counter beside the near edge of the pan. No arm or hand enters from the top or the far side of the frame; the far side of the counter is empty. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  },
+  {
+   "n": 11,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 11:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. Both his hands, in grey oven mitts, slide the parchment-lined sheet pan of spread, seasoned batter onto the middle rack of an open stainless steel wall oven; the oven light is on. Close three-quarter angle from just behind his hands. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  },
+  {
+   "n": 12,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 12:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. On a wooden cutting board lying flat on the marble counter, a golden baked, green-flecked cottage-cheese flatbread, sesame-seeded on top, has been cut into two equal halves lying side by side. His right hand holds a butter knife by its handle, the blade flat on the right-hand half, spreading a thick layer of hummus-style Mediterranean spread across it. His left hand rests flat on the left-hand half, fingers spread, holding the bread still. Both forearms come in from the bottom of the frame, the way a man standing at the counter reaches down. Top-down angle. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  },
+  {
+   "n": 13,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 13:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. THE BREAD (exact, same as the steps before and after): one of the two square halves of the baked cottage-cheese flatbread, about 2 cm thick, with rounded corners, a golden-brown top flecked with green parsley and sprinkled with everything-bagel seeds, and a soft pale-yellow crumb. It is NOT sliced loaf bread, NOT a seeded bread slice, NOT naan or pita. This half lies spread side up on the wooden board with hummus-style spread, crisp green lettuce, tomato slices and thin red onion rings already layered on; the other half lies beside it, golden seeded top up. HAND LAYOUT (physically exact): first-person view from where he stands at the counter, the phone at his chest looking down. His right forearm enters from the BOTTOM-RIGHT edge of the frame and his right hand places fresh slices of cucumber on top of the veggies. His left forearm enters from the BOTTOM-LEFT edge, gold watch on the left wrist, and his left hand rests flat on the board beside the bread. No arm or hand enters from the top or the far side of the frame; the far side of the counter is empty. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  },
+  {
+   "n": 14,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 14:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. His right hand lays folded thin slices of roast turkey over the lettuce, tomato, cucumber and red onion on the flatbread half on the wooden board. Top-down angle. His left hand rests beside the board. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  },
+  {
+   "n": 15,
+   "aspect": "9:16",
+   "attach": [
+    "AMERICAN 1 face",
+    "photo 1"
+   ],
+   "preset": "AMERICAN 1",
+   "prompt": "Photo 15:\n\nIDENTITY:\nThe first attached reference is used for facial identity exactly 1:1. Do not inherit lighting, color grading, clothing, text, buttons or background from the reference.\n\nSCENE REFERENCE:\nThe second attached image is photo 1 of this same video: copy his outfit (black suit, black shirt, gold watch, American flag pin), the kitchen, the counter and the light exactly. Do not copy his pose, what he holds, the framing or the camera angle; the shot comes from this prompt.\n\nIMAGE QUALITY:\nSimulate the latest Apple iPhone Pro computational photography pipeline in Video mode. The frame should look like a casual screenshot from a handheld smartphone video never a professional photograph. Use only natural ambient light with realistic iPhone exposure, color, and white balance. No flash, studio lighting, cinematic lighting, HDR, beauty filters, portrait mode, artificial sharpening, skin smoothing, or stylized color grading. Preserve authentic smartphone characteristics including slight wide-angle lens distortion, mild edge sharpening, subtle highlight clipping, natural shadow noise, light video compression, tiny handheld micro-shake, slight rolling shutter, minimal autofocus breathing, and realistic motion blur. Skin must retain visible pores, fine lines, natural shine, uneven texture, and small imperfections. Framing should feel casually handheld with slight imperfections, never perfectly centered or overly composed. The final result must be indistinguishable from genuine iPhone footage recorded by a real person and uploaded directly to TikTok or Instagram with no editing or post-processing.\n\nOUTFIT:\nBlack slim fitted suit wrapped around muscle body, black shirt inside with one button down and hint of chest opening. Gold rolex watch. A small American flag pin on his suit lapel.\n\nENVIRONMENT:\nA Miami penthouse overlooking Miami marina yachts, inspired by Brickell. He is in the penthouse's open kitchen: a white Calacatta marble waterfall island with soft grey veining, warm walnut lower cabinets, white handleless upper cabinets, a black induction cooktop, a matte black tap, and floor-to-ceiling glass doors with sheer white curtains opening onto a balcony that looks over the turquoise marina full of white yachts, palm trees and the Brickell towers under a bright blue sky. A small American flag is naturally placed and clearly noticeable in the background.\n\nCAMERA + COMPOSITION + LIGHTING + SCENE:\nExtreme close-up, first-person view: the phone is held only 20-30 cm from the food. His right hand places the second golden green-flecked flatbread half, seasoned side up, on top of the loaded sandwich (hummus, lettuce, tomato, cucumber, red onion, turkey visible at the edges) on the wooden board, his left hand ready to press it down. Close three-quarter angle at counter height. FRAMING LOCK: the container and the food fill at least two-thirds of the frame and bleed off the bottom and both side edges; the food is the biggest thing in the picture, every detail sharp. Only his hands and wrists are at the edges; the kitchen is just a thin soft blur at the top of the frame. Never a wide or medium shot, never the whole counter, never his torso. Soft natural window light. Only his hands and forearms are in the picture: skin tone, age, black suit sleeves and gold watch exactly as the man in the second attached image. His face is NOT in the frame. Exactly two hands in the whole picture, both his, each with five normal fingers; no extra hands, arms or fingers, no other person. Background: the same kitchen as the second attached image, softly visible. Vertical 9:16.",
+   "kind": "cutaway"
+  }
+ ],
+ "clips": [
+  {
+   "n": 1,
+   "image": 1,
+   "length": "6s",
+   "line": "Did you know this sandwich makes you gain weight and this one helps you lose weight?",
+   "kind": "talking",
+   "prompt": "Scene 1 - 1:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: Did you know this sandwich makes you gain weight and this one helps you lose weight?\n\nMotion: [0-3s: on \"this sandwich\" he raises the white-bread sandwich in his right hand (left side of the frame) about 15 cm up and toward the camera to chest height, showing it, while the healthy sandwich in his left hand stays low and still; on \"gain weight\" he lowers it back] [3-6s: on \"this one\" he raises the healthy sandwich in his left hand (right side of the frame, gold watch) the same way, about 15 cm up and toward the camera to chest height, while the white-bread sandwich stays low and still; he holds it there through \"lose weight\"]. The camera stays steady on his face and both sandwiches: handheld micro-shake only, no zoom, no tilt. He holds one sandwich in each hand, arms apart, with a clear gap between the two sandwiches the whole time; they never touch, and neither hand moves to the other sandwich. Only one sandwich is raised at a time; a raised sandwich stays below his chin and never covers his face or swings into the lens. He does not swap or bite them. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement.",
+   "take": "r6"
+  },
+  {
+   "n": 2,
+   "image": 2,
+   "length": "6s",
+   "line": "In a blender add cottage cheese with eggs, fresh parsley, a little garlic, and a few easy spices.",
+   "kind": "talking",
+   "prompt": "Scene 2 - 2:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: In a blender add cottage cheese with eggs, fresh parsley, a little garlic, and a few easy spices.\n\nMotion: [0-2s: quick, short push-in toward his face, about 10-15% closer, landing on \"In a blender\"] [2-6s: slow handheld tilt down toward the counter, then back up to his face]. His hands stay still the whole time; he does not pick up, stir, pour or eat anything. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 3,
+   "image": 2,
+   "length": "6s",
+   "line": "Process it really well. Pour the mixture onto a sheet pan and spread it around with a spatula.",
+   "kind": "talking",
+   "prompt": "Scene 3 - 2:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: Process it really well. Pour the mixture onto a sheet pan and spread it around with a spatula.\n\nMotion: [0-2s: quick, short push-in toward his face, about 10-15% closer, landing on \"Process it\"] [2-6s: slow handheld tilt down toward the counter, then back up to his face]. His hands stay still the whole time; he does not pick up, stir, pour or eat anything. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 4,
+   "image": 2,
+   "length": "6s",
+   "line": "Top with your favorite seasonings if you like. Pop it into the oven.",
+   "kind": "talking",
+   "prompt": "Scene 4 - 2:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: Top with your favorite seasonings if you like. Pop it into the oven.\n\nMotion: [0-2s: quick, short push-in toward his face, about 10-15% closer, landing on \"Top with\"] [2-6s: slow handheld tilt down toward the counter, then back up to his face]. His hands stay still the whole time; he does not pick up, stir, pour or eat anything. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 5,
+   "image": 2,
+   "length": "8s",
+   "line": "Then loaded up, I added a fresh Mediterranean spread for the base, lots of veggies, some turkey slices, put the other sandwich hat on, and enjoy.",
+   "kind": "talking",
+   "prompt": "Scene 5 - 2:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: Then loaded up, I added a fresh Mediterranean spread for the base, lots of veggies, some turkey slices, put the other sandwich hat on, and enjoy.\n\nMotion: [0-2.5s: quick, short push-in toward his face, about 10-15% closer, landing on \"Then loaded up\"] [2.5-8s: slow handheld tilt down toward the counter, then back up to his face]. His hands stay still the whole time; he does not pick up, stir, pour or eat anything. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 6,
+   "image": 3,
+   "length": "6s",
+   "line": "The cottage cheese and eggs gives you protein while the parsley and garlic supports a stronger heart.",
+   "kind": "talking",
+   "prompt": "Scene 6 - 3:\n\nVoice: Speaking with energy and emphasis on important words. Voice sounds natural in the environment that they are in, not robotic or monotone.\n\nLine: The cottage cheese and eggs gives you protein while the parsley and garlic supports a stronger heart.\n\nMotion: [0-2.5s: quick, short push-in toward the sandwich and his face, landing on \"protein\"] [2.5-6s: slow handheld tilt down to the sandwich layers, then back up to his face]. He holds the sandwich still the whole time; he does not lift, turn or bite it. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 7,
+   "image": 3,
+   "length": "6s",
+   "line": "If you want more healthy recipes like this, my recipe cookbook has 99 recipes for you to try.",
+   "kind": "talking",
+   "prompt": "(CTA library clip)",
+   "take": "cta"
+  },
+  {
+   "n": 8,
+   "image": 3,
+   "length": "8s",
+   "line": "You can find it through the link on my profile page, or if you are watching from Facebook the link is down in the captions below.",
+   "kind": "talking",
+   "prompt": "(CTA library clip)",
+   "take": "cta"
+  },
+  {
+   "n": 9,
+   "image": 3,
+   "length": "6s",
+   "line": "Comment yes for more recipes like this, and follow me so you don’t miss the next one.",
+   "kind": "talking",
+   "prompt": "(CTA library clip)",
+   "take": "cta"
+  },
+  {
+   "n": 10,
+   "image": 4,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 10 - 4:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-4s: slow handheld push-in as the spoon of cottage cheese slides into the blender onto the eggs]. Exactly one blender jug, three eggs, one tub of cottage cheese; nothing else is added. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 11,
+   "image": 5,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 11 - 5:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-4s: the parsley settles into the jug; slow handheld push-in]. Exactly one blender jug; only parsley and two garlic cloves on top of the cottage cheese and eggs. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 12,
+   "image": 6,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 12 - 6:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-4s: a few pinches of spice fall from his fingertips onto the mixture; slow push-in]. Only dry spices fall; nothing else is added; one blender jug. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 13,
+   "image": 7,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 13 - 7:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-4s: the blender runs and the mixture swirls smooth and pale green; slight handheld shake]. The blender jug stays closed; no splashing; one jug. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 14,
+   "image": 8,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 14 - 8:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-4s: the thick batter keeps pouring in one ribbon and pools on the parchment; slow push-in]. One jug, one sheet pan; the batter only pours, nothing else appears. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 15,
+   "image": 9,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 15 - 9:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-4s: the spatula drags the batter outward in two slow strokes, evening it; slow push-in]. One spatula, one sheet pan; the batter stays one smooth layer. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 16,
+   "image": 10,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 16 - 10:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-4s: seasoning rains down from his fingertips across the batter; slow push-in]. Only everything-bagel seasoning falls; one sheet pan. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 17,
+   "image": 11,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 17 - 11:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-4s: the sheet pan slides fully onto the rack; slow push-in toward the oven]. One sheet pan, one oven; nothing changes on the pan. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 18,
+   "image": 12,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 18 - 12:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-4s: the knife spreads hummus across the flatbread in two strokes; slow push-in]. One knife, two flatbread halves; the flatbread stays one firm piece. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 19,
+   "image": 13,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 19 - 13:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-4s: cucumber slices are laid on top of the veggies; slow push-in]. Only lettuce, tomato, cucumber, red onion on the flatbread; no extra food appears. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 20,
+   "image": 14,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 20 - 14:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-4s: the turkey slices are laid flat on the veggies; slow push-in]. Only turkey slices are added; no other meat or cheese appears. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 21,
+   "image": 15,
+   "length": "6s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "Scene 21 - 15:\n\nVoice: None. Nobody speaks in this clip and there is no voice-over: silent cutaway, only natural kitchen sounds.\n\nLine: (none - silent cutaway, his lips are not in the frame, nobody speaks)\n\nMotion: [0-6s: the top half is set on and his left palm presses it gently down; slow push-in toward the layers]. Exactly one sandwich; the bread halves stay whole; no knife, no extra food. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo.\n\nNegative prompt: no new items appear in the video, only items within the image only. do NOT generate anything new, e.g. extra rings, watches, accessories etc.\n\nBackground sound: add low natural background sound to whatever environment the character is in.\n\nRealism Lock: Every frame must be indistinguishable from authentic handheld iPhone footage captured by a real person in a single continuous take. Prioritize documentary realism over cinematic beauty. Preserve natural human imperfections including subtle breathing, blinking, eye focus shifts, facial asymmetry, posture adjustments, and realistic body mechanics. Clothing, hair, and surrounding objects should respond naturally to movement and environmental conditions. Maintain authentic smartphone characteristics including slight sensor noise, natural exposure subtle rolling shutter, gentle handheld micro-movements, and organic framing imperfections. Preserve real-world physics for all movement, shadows, reflections, and object interactions. Avoid anything that feels AI-generated, including robotic movement, perfect symmetry, overly smooth motion, exaggerated expressions, artificial sharpness, excessive stabilization, cinematic polish, or unnaturally perfect composition. Keep skin exactly as in the first frame: every wrinkle, pore, sun spot and age mark stays visible in every frame; no smoothing. The final result should feel completely unscripted, candid, and believable—as if someone casually recorded the moment on an iPhone and uploaded it directly to TikTok without any editing or enhancement."
+  },
+  {
+   "n": 22,
+   "image": 3,
+   "length": "4s",
+   "line": "",
+   "kind": "cutaway",
+   "prompt": "(library book close-up)",
+   "take": "cta"
+  }
+ ],
+ "edit": {
+  "cuts": [
+   {
+    "clip": 10,
+    "start": {
+     "clip": 2,
+     "at": "start"
+    },
+    "end": {
+     "clip": 2,
+     "word": "parsley"
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 11,
+    "start": {
+     "clip": 2,
+     "word": "parsley"
+    },
+    "end": {
+     "clip": 2,
+     "word": "spices"
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 12,
+    "start": {
+     "clip": 2,
+     "word": "spices"
+    },
+    "end": {
+     "clip": 3,
+     "at": "start",
+     "offset": 0.12
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 13,
+    "start": {
+     "clip": 3,
+     "at": "start"
+    },
+    "end": {
+     "clip": 3,
+     "word": "Pour"
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 14,
+    "start": {
+     "clip": 3,
+     "word": "Pour"
+    },
+    "end": {
+     "clip": 3,
+     "word": "spread"
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 15,
+    "start": {
+     "clip": 3,
+     "word": "spread"
+    },
+    "end": {
+     "clip": 4,
+     "at": "start",
+     "offset": 0.12
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 16,
+    "start": {
+     "clip": 4,
+     "at": "start"
+    },
+    "end": {
+     "clip": 4,
+     "word": "Pop"
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 17,
+    "start": {
+     "clip": 4,
+     "word": "Pop"
+    },
+    "end": {
+     "clip": 5,
+     "at": "start",
+     "offset": 0.12
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 18,
+    "start": {
+     "clip": 5,
+     "at": "start"
+    },
+    "end": {
+     "clip": 5,
+     "word": "veggies"
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 19,
+    "start": {
+     "clip": 5,
+     "word": "veggies"
+    },
+    "end": {
+     "clip": 5,
+     "word": "turkey"
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 20,
+    "start": {
+     "clip": 5,
+     "word": "turkey"
+    },
+    "end": {
+     "clip": 5,
+     "word": "put"
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 21,
+    "start": {
+     "clip": 5,
+     "word": "put"
+    },
+    "end": {
+     "clip": 6,
+     "at": "start",
+     "offset": 0.12
+    },
+    "src": 0.3
+   },
+   {
+    "clip": 22,
+    "start": {
+     "clip": 7,
+     "word": "99"
+    },
+    "end": {
+     "clip": 8,
+     "at": "start",
+     "offset": 0.5
+    },
+    "src": 0.3,
+    "join_fix": true
+   },
+   {
+    "clip": 22,
+    "start": {
+     "clip": 8,
+     "word": "captions"
+    },
+    "end": {
+     "clip": 9,
+     "at": "start",
+     "offset": 0.4
+    },
+    "src": 2.0,
+    "join_fix": true
+   }
+  ],
+  "pool": [],
+  "cta_clip": 7,
+  "plain": true
+ },
+ "captions": {
+  "serif": "sandwich,gain,lose,blender,cottage,eggs,parsley,garlic,spices,pan,spatula,seasonings,oven,Mediterranean,veggies,turkey,enjoy,protein,heart,99,link,yes",
+  "zones": []
+ },
+ "anchor": "photo 1",
+ "script": "Did you know this sandwich makes you gain weight and this one helps you lose weight? In a blender add cottage cheese with eggs, fresh parsley, a little garlic, and a few easy spices. Process it really well. Pour the mixture onto a sheet pan and spread it around with a spatula. Top with your favorite seasonings if you like. Pop it into the oven. Then loaded up, I added a fresh Mediterranean spread for the base, lots of veggies, some turkey slices, put the other sandwich hat on, and enjoy. The cottage cheese and eggs gives you protein while the parsley and garlic supports a stronger heart. If you want more healthy recipes like this, my recipe cookbook has 99 recipes for you to try. You can find it through the link on my profile page, or if you are watching from Facebook the link is down in the captions below. Comment yes for more recipes like this, and follow me so you don’t miss the next one.",
+ "hook_text": "I've lost 150lbs+ and still eat sandwiches"
+}
