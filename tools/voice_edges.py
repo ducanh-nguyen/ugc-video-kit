@@ -34,17 +34,17 @@ def edges(path, first_word_t, last_word_t):
     late = any(x[1] - x[0] > 0.4 for x in r if x[0] >= tail[-1][1]); early = any(x[1] - x[0] > 0.4 for x in r if x[1] <= head[0][0])
     return (None if early else round(head[0][0], 3)), (None if late else round(tail[-1][1], 3))
 def trim(path, s, e, first_word_t, last_word_t, join_in=0.08, join_end=0.12):
-    """(new_s, new_e): only ever tighter, only when it saves >= 0.15 s, never before the last word's start + 0.35 s
+    """(new_s, new_e): only ever tighter, only when it saves >= 0.1 s, never before the last word's start + 0.35 s
     or after the first word's start - 0.05 s (2026-12-22 test: without these guards 55 of 274 clips lost part of a word)."""
     r = edges(path, first_word_t, last_word_t)
     if not r: return s, e
     a, b = r
     if b is not None:
         ne = round(b + join_end, 3)
-        if e - ne >= 0.15 and ne >= last_word_t + 0.35: e = ne
+        if e - ne >= 0.1 and ne >= last_word_t + 0.35: e = ne
     if a is not None:
         ns = round(a - join_in, 3)
-        if ns - s >= 0.15 and ns <= first_word_t - 0.05: s = ns
+        if ns - s >= 0.1 and ns <= first_word_t - 0.05: s = ns
     return s, e
 if __name__ == "__main__":
     print(edges(sys.argv[1], float(sys.argv[2]), float(sys.argv[3])))

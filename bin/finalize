@@ -33,5 +33,9 @@ F=$(ls -t "$J"/final/*_1080p60_captions.mp4 2>/dev/null | head -1)
 CTA=$("$PY" -c "import json,sys;z=json.load(open(sys.argv[1])).get('caption_zones') or '';print(float(z.split('-')[0])+2.5 if z else '')" "$J/edit/auto_report.json" 2>/dev/null)
 [ "$(stat -c %Y "$F" 2>/dev/null || echo 0)" -ge "$T0" ] || { echo "$(date +%H:%M) FINAL_BAD $s :: EDIT CRASHED, final not rewritten (see logs/final_$s.log)"; exit 1; }
 r=$("$PY" tools/jumpcheck.py "$F" ${CTA:+--cta $CTA} 2>&1 | tail -4); echo "$r" >> "logs/final_$s.log"
+# glitch scan (owner 2026-12-22: problems the owner caught at review): jumps, double cuts + morph sheets that must be looked at
+G=$("$PY" tools/glitch_scan.py "$F" --job "$J" --sheets "$J/qc/morph" 2>&1); echo "$G" >> "logs/final_$s.log"
+GN=$(echo "$G" | grep -c "^GLITCH "); GS=$(echo "$G" | grep -c "_morph[0-9]*.jpg")
+GL="| GLITCH SCAN: $GN flag(s) (logs/final_$s.log) + $GS morph sheet(s) in qc/morph: look at all of them before the board"
 suggest_check "video $s finished"
-if echo "$r" | grep -q "FLASHES (shot shorter than 0.4 s): \[\]" && echo "$r" | grep -q "FREEZES (picture still >= 0.3 s): \[\]"; then echo "$(date +%H:%M) FINAL_OK $s $(echo "$r" | grep -q "LONG HOLDS.*: \[\]" || echo "(LONG HOLDS: see log)")"; else echo "$(date +%H:%M) FINAL_BAD $s :: $r"; fi
+if echo "$r" | grep -q "FLASHES (shot shorter than 0.4 s): \[\]" && echo "$r" | grep -q "FREEZES (picture still >= 0.3 s): \[\]"; then echo "$(date +%H:%M) FINAL_OK $s $(echo "$r" | grep -q "LONG HOLDS.*: \[\]" || echo "(LONG HOLDS: see log)") $GL"; else echo "$(date +%H:%M) FINAL_BAD $s :: $r"; fi

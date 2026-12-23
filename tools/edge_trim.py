@@ -52,8 +52,9 @@ for c in sorted(pack["clips"], key=lambda c: int(c["n"])):
     tail, head = D - last, first
     e_new = round(min(D - 0.03, last + 0.25), 2); s_new = round(max(0.0, first - 0.1), 2)
     msg = f"C{int(n):02d} {os.path.basename(f)} dur {D:.2f} speech {first:.2f}-{last:.2f} floor {floor:.0f}dB  head {head:.2f} tail {tail:.2f}"
-    if tail > 0.7 and n not in ea: ea[n] = e_new; msg += f"  end_at {e_new}"; ch.append(n)
-    if head > 0.7 and n not in sa: sa[n] = s_new; msg += f"  start_at {s_new}"; ch.append(n)
+    at = ed.setdefault("auto_trim", {"end": [], "start": []})   # 2026-12-22: written by this tool, not by hand (voice trim may tighten these)
+    if tail > 0.7 and n not in ea: ea[n] = e_new; msg += f"  end_at {e_new}"; ch.append(n); at["end"].append(n)
+    if head > 0.7 and n not in sa: sa[n] = s_new; msg += f"  start_at {s_new}"; ch.append(n); at["start"].append(n)
     print(msg)
 if apply_ and ch:
     json.dump(pack, open(pk + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(pk + ".tmp", pk); print("APPLIED", len(ch))
