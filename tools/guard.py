@@ -55,6 +55,11 @@ def state(n, now):
         if " QUOTA " in l and now - t < QUOTA_S: q = True
         if " REFUSED " in l and now - t < 3 * 3600: rf = True
     return q, rf, (now - (stamp(L[-1]) or now)) / 60 if L else 0
+def dead(n, now):
+    """lane ended, or its account hangs, in the last 3 h: never move clips onto it (12-24: E was dead, 34 clips moved there)"""
+    for l in rd(f"{D}/{n}.out")[-80:]:
+        if (" LANE_END" in l or " HUNG" in l) and now - (stamp(l) or 0) < 3 * 3600: return True
+    return False
 def photo_of(slug, n):
     j = sorted(glob.glob(f"{KIT}/jobs/*- {slug}"))[-1]
     c = json.load(open(f"{j}/input/pack.json"))["clips"]
@@ -77,7 +82,7 @@ for n, v in L.items():
     if not q: continue
     mv = [x for x in pend(n) if x != started(n)]
     if not mv: continue
-    ok = [w for w, ns in acct.items() if w != v and not any(st[m][0] or st[m][1] for m in ns)]
+    ok = [w for w, ns in acct.items() if w != v and not any(st[m][0] or st[m][1] or dead(m, now) for m in ns)]
     if not ok:
         alert(f"{n}|noacct|{int(now // 1800)}", f"QUOTA on {n}: {len(mv)} clip(s) waiting and no other account is free"); continue
     tgt = min((m for w in ok for m in acct[w]), key=lambda m: len(pend(m, "PCM")))
