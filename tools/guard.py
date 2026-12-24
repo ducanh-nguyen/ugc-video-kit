@@ -7,11 +7,13 @@ The server enforces the playbook itself instead of Claude remembering to:
   3. POSTS       every 15 min: social_post status on every job with a post ledger from the last 2 days;
                  alert on failed, or sending/sent/scheduled that is not live 45 min after it was due.
                  YouTube's shared daily limit ("retry it automatically") is not an alert.
-Alerts go to /root/alerts.log and, when set in /root/ugc-kit.env, to Telegram (ALERT_TG_TOKEN + ALERT_TG_CHAT)
-or ntfy (ALERT_NTFY_TOPIC). Each alert is sent once (/root/.guard_seen). Never prints account emails."""
+Alerts go to <kit>/logs/alerts.log and, when set in /root/ugc-kit.env, to Telegram (ALERT_TG_TOKEN + ALERT_TG_CHAT)
+or ntfy (ALERT_NTFY_TOPIC). Each alert is sent once (<kit>/logs/.guard_seen). Never prints account emails."""
 import fcntl, glob, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 KIT = "/root/ugc-video-kit"; D = "/root/lanes"; PY = "/opt/ugc-venv/bin/python"
-SEEN = "/root/.guard_seen"; LOG = "/root/alerts.log"; QUOTA_S = 2100
+_KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.makedirs(os.path.join(_KIT, "logs"), exist_ok=True)
+SEEN = os.path.join(_KIT, "logs", ".guard_seen"); LOG = os.path.join(_KIT, "logs", "alerts.log"); QUOTA_S = 2100
 ENV = {}
 for l in open("/root/ugc-kit.env"):
     if "=" in l and not l.startswith("#"): k, v = l.strip().split("=", 1); ENV[k] = v.strip().strip('"')

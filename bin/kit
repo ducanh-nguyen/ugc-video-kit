@@ -9,6 +9,7 @@
 #   kit suggest "<text>"  send a proposed rule or fix to the kit owner for approval; never edit the shared playbook
 #   kit save "<message>" <file>...  OWNER ONLY: commit and push ONLY the named files so every editor gets them
 #   kit version           show which version of the rules this server runs
+#   kit brief             rules + alerts for the start of a chat (the PC hook runs this)
 KIT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; cd "$KIT"
 [ -f "${KIT_CONFIG:-/root/ugc-kit.env}" ] && { set -a; . "${KIT_CONFIG:-/root/ugc-kit.env}"; set +a; }
 # strip a Windows BOM, CR, spaces etc. from the inbox token (suggestion #17: PowerShell added a BOM -> 401)
@@ -27,6 +28,7 @@ kit_check_update() {
 }
 case "$cmd" in update|save|"") ;; *) kit_check_update ;; esac
 case "$cmd" in
+brief) exec bash "$KIT/tools/hooks/session_brief.sh" ;;
 update)
   ch=$(git status --porcelain --untracked-files=no)
   if [ -n "$ch" ] && [ "${KIT_ROLE:-editor}" != owner ]; then echo "LOCAL_EDITS on shared files (not allowed on an editor server):"; echo "$ch" | sed "s/^/  /"
@@ -91,6 +93,9 @@ doctor)
   "$PY" -c "import PIL, numpy, cv2, sherpa_onnx, scenedetect" 2>/dev/null && p python OK || { p python "MISSING libs (bash install.sh)"; ok=0; }
   command -v ffmpeg >/dev/null && p ffmpeg OK || { p ffmpeg MISSING; ok=0; }
   [ -n "$(ls models 2>/dev/null)" ] && p "speech models" OK || { p "speech models" "MISSING ($PY tools/setup_models.py)"; ok=0; }
+  GL="* * * * * ${KIT_PYTHON:-/opt/ugc-venv/bin/python} $KIT/tools/guard.py >> $KIT/logs/guard_cron.log 2>&1"
+  if crontab -l 2>/dev/null | grep -qF "$KIT/tools/guard.py"; then p "guard (cron every minute)" OK
+  else mkdir -p "$KIT/logs"; ( crontab -l 2>/dev/null | grep -v "tools/guard.py"; echo "$GL" ) | crontab - && p "guard (cron every minute)" "INSTALLED now" || { p "guard (cron)" "could not install"; ok=0; }; fi
   git ls-remote -q origin HEAD >/dev/null 2>&1 && p "kit updates (GitHub)" OK || { p "kit updates (GitHub)" "cannot reach github.com"; ok=0; }
   if [ -n "$USEAPI_TOKEN" ]; then
     r=$(curl -s -m 20 -H "Authorization: Bearer $USEAPI_TOKEN" https://api.useapi.net/v1/google-flow/accounts)

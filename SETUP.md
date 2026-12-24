@@ -33,3 +33,14 @@ Ask Claude: *"Set up my review page from review_page/README.md."* It becomes a p
 - Claude warns you (`KIT_OUTDATED`) when the owner has saved newer rules, and updates between steps.
 - A new rule or fix you want: Claude applies it to your job only and sends it to the owner with `kit suggest`. The owner approves it, and then everyone gets it on their next `kit update`.
 - To change your token or accounts later: run the install command again (it keeps what you don't change).
+
+## Start-of-chat hook (every editor's PC, once)
+
+So every chat on every computer starts with the same rules and the server's alerts, add this to `~/.claude/settings.json` on the PC (merge it into the file, never replace the file; put your own server's address in place of `<server-ip>`):
+
+```json
+{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "shell": "bash", "timeout": 20,
+  "command": "ssh -o BatchMode=yes -o ConnectTimeout=8 root@<server-ip> /root/ugc-video-kit/bin/kit brief 2>/dev/null || echo 'UGC kit brief: server not reachable'"}]}]}}
+```
+
+Check it: start a new chat; the first thing in it is `=== UGC KIT <version> on <your name> ===`. On the server, `kit brief` prints the same text.
