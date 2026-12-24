@@ -231,10 +231,48 @@ def fb_rule(j, want, a):
     (Accounts Center), so the kit does not post to Facebook for them unless --platforms names facebook."""
     try: skip = set(json.load(open(FB_IG)).get("characters", []))
     except FileNotFoundError: skip = set()
+    try: manual = set(json.load(open(FB_IG)).get("manual_share", []))
+    except FileNotFoundError: manual = set()
+    if character(j) in manual and "facebook" in want:
+        if a.platforms: sys.exit(f"{os.path.basename(j)}: Facebook is shared by hand from Instagram in Multilogin for {character(j)} "
+                                 f"(owner rule, {os.path.basename(FB_IG)} manual_share). Remove facebook from --platforms.")
+        print(f"{os.path.basename(j)}: Facebook skipped, shared by hand from Instagram in Multilogin")
+        return [x for x in want if x != "facebook"]
     if character(j) in skip and "facebook" in want and not a.platforms:
         print(f"{os.path.basename(j)}: Facebook skipped, it comes from Instagram auto-share ({os.path.basename(FB_IG)})")
         return [p for p in want if p != "facebook"]
     return want
+
+
+GAP_H = 1.75   # owner: 1 reel per account per round, rounds about 2 h apart
+
+
+def _when(e):
+    """the time a ledger entry goes (or went) out, in UTC"""
+    try:
+        if e.get("at"): return dt.datetime.fromisoformat(e["at"]).replace(tzinfo=ZoneInfo(e.get("at_tz") or "UTC")).astimezone(dt.timezone.utc)
+        if e.get("sent"): return dt.datetime.fromisoformat(e["sent"]).astimezone().astimezone(dt.timezone.utc)
+    except ValueError: return None
+
+
+def round_rule(jobs, slots, want, a):
+    if a.every is not None and a.every < GAP_H: sys.exit(f"--every {a.every}: rounds are about 2 h apart, at least {GAP_H} h (owner rule)")
+    if getattr(a, "force_round", False): return
+    now = dt.datetime.now(dt.timezone.utc); mine = set(jobs)
+    for j, w in zip(jobs, slots):
+        c = character(j)
+        t = dt.datetime.fromisoformat(w[0]).replace(tzinfo=ZoneInfo(w[1])).astimezone(dt.timezone.utc) if w else now
+        for led in glob.glob(f"{KIT}/jobs/*/final/posted.json"):
+            o = os.path.dirname(os.path.dirname(led))
+            if o in mine or not o.endswith("-" + c): continue
+            try: L = json.load(open(led))
+            except ValueError: continue
+            for pf, e in L.items():
+                if pf not in want or not isinstance(e, dict) or e.get("state") in ("failed", "cancelled"): continue
+                u = _when(e)
+                if u and abs((u - t).total_seconds()) < GAP_H * 3600:
+                    sys.exit(f"Nothing sent. {c} {pf} already has {os.path.basename(o)} at {u:%m-%d %H:%M} UTC; "
+                             f"1 reel per account per round (>= {GAP_H} h apart). Pick a later --at.")
 
 
 def plan_or_post(a):
@@ -244,7 +282,8 @@ def plan_or_post(a):
     if len(set(jobs)) != len(jobs): sys.exit("the same job is listed twice")
     real = a.cmd == "post"
     if real and not a.yes: sys.exit("post needs --yes, and only after the user's OK in chat. Use plan to look first.")
-    work = [(j, w, build(j, fb_rule(j, want, a), w)) for j, w in zip(jobs, times(jobs, a))]   # check everything before sending anything
+    slots = times(jobs, a); round_rule(jobs, slots, want, a)
+    work = [(j, w, build(j, fb_rule(j, want, a), w)) for j, w in zip(jobs, slots)]   # check everything before sending anything
     if real:
         have = profiles(); bad = []; pages = {}
         for j, _, reqs in work:
@@ -376,6 +415,7 @@ if __name__ == "__main__":
     ap.add_argument("jobs", nargs="*")
     ap.add_argument("--platforms"); ap.add_argument("--at"); ap.add_argument("--tz")
     ap.add_argument("--every", type=float); ap.add_argument("--yes", action="store_true")
+    ap.add_argument("--force-round", action="store_true")   # only when the owner asks in chat to break the 1-per-round rule
     a = ap.parse_args()
     if a.cmd != "check" and not a.jobs: ap.error(a.cmd + " needs a name")
     {"check": lambda: check(), "connect": lambda: [connect(c) for c in a.jobs], "page": lambda: page(a.jobs), "direct": lambda: direct(a.jobs),

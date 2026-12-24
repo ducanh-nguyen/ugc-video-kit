@@ -3,5 +3,12 @@
  "review": "2026-12-29",
  "why": "Owner test: Facebook Reels come from Instagram auto-share (Accounts Center) for these characters. If Facebook reach does not improve by the review date, remove a character here to post to Facebook directly again.",
  "characters": [],
- "note": "2026-12-22 night: auto-share never happened (Instagram does not share API-posted reels to Facebook). Owner: post directly. List left empty on purpose."
+ "note": "2026-12-22 night: auto-share never happened (Instagram does not share API-posted reels to Facebook). Owner: post directly. List left empty on purpose.",
+ "manual_share": [
+  "greek-grandma",
+  "mexican-grandma",
+  "japanese-grandma",
+  "korean-chef"
+ ],
+ "manual_share_why": "Owner 2026-12-23: the main 4 post Instagram/Threads/TikTok/YouTube; Facebook is shared by hand from the Instagram reel in Multilogin after it is live. social_post.py refuses facebook for these."
 }
