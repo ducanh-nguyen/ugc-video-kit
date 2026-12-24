@@ -52,8 +52,9 @@ cs = [("blend", 2, 4, "the stick blender turns the avocado and broth into a smoo
       ("ing", 4, 4, "the sliced shiitake slide into the creamy soup", "One pot; no spinach appears."),
       ("spice", 6, 4, "the miso melts into the creamy soup as the wooden spoon stirs", "One pot, one spoon; the soup stays thick."),
       ("payoff", 13, 4, "the spoon lifts the thick creamy soup slowly out of the bowl", "One spoon; the soup coats it smoothly.")]
-cues = [("blend", W("a1", "soup"), S("a2", 0.0), 0.3, "jf"), ("ing", W("a2", "shiitake"), S("a3", 0.0), 0.3, "jf"),
-        ("spice", W("a3", "miso"), S("a4", 0.0), 0.3, "jf"), ("payoff", W("a5", "protein"), S("a6", 0.0), 0.3, "jf")]
+cues = [("blend", W("a1", "soup"), S("a2", 0.0), 0.3, "jf"), ("ing", W("a2", "sliced"), S("a3", 0.0), 0.3, "jf"),
+# cue words the speech check hears reliably (2026-12-24: it wrote "shitake" and "meso", so both cutaways fell back to the clip start)
+        ("spice", W("a3", "spoon"), S("a4", 0.0), 0.3, "jf"), ("payoff", W("a5", "protein"), S("a6", 0.0), 0.3, "jf")]
 rows = [(1, "talking at the stove", lines[0][2], "shows a cut avocado beside the pot", "right: avocado, left: handle", "pot", "broth", "unchanged"),
         (2, "food overlay (top-down)", "make soup", "stick blender makes the cream", "right: blender, left: handle", "pot", "broth + avocado", "cream"),
         (3, "talking while cooking", lines[1][2], "tips in shredded chicken", "right: bowl, left: handle", "pot", "cream", "+ chicken"),
