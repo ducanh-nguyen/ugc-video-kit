@@ -135,9 +135,9 @@ Put each character's face photo, and optionally a short voice clip, in `{{WORK_D
 | AMERICAN 3 (durag + honey-blonde dreadlocks, olive ribbed tee; added 2026-12-14) | `american-3.jpg` (photo the user sent) | none (Omni picks) |
 | JIYU MAN (Korean man, 72, silver hair, round gold glasses, camel blazer over a black turtleneck; Jiyu skincare ads; added 2026-12-22) | `jiyu-man.png` | none (Omni picks) |
 | JIYU WOMAN (woman, 72, short silver pixie hair, pearls, blush satin blouse; Jiyu skincare ads; added 2026-12-22) | `jiyu-woman.jpg` | none (Omni picks) |
-| GEORGIAN MAN (white handlebar moustache, grey felt Svan cap, cream knit + leather waistcoat; Svaneti village with stone towers; remedy ebook; added 2026-12-23) | `georgian-man.jpg` | none (Omni picks) |
-| SARDINIAN MAN (white beard, black berritta cap, white linen shirt + black sheepskin waistcoat; Sardinian hills with stone tower and olive tree; remedy ebook; added 2026-12-23) | `sardinian-man.jpg` | none (Omni picks) |
-| JAPANESE MAN (grey topknot, goatee, indigo sashiko jacket, bamboo back-basket; tea fields under Mount Fuji; remedy ebook; added 2026-12-23) | `japanese-man.jpg` | none (Omni picks) |
+| GEORGIAN MAN (white handlebar moustache, grey felt Svan cap, cream knit + leather waistcoat; Svaneti village with stone towers; remedy book; added 2026-12-23) | `georgian-man.jpg` | none (Omni picks) |
+| SARDINIAN MAN (white beard, black berritta cap, white linen shirt + black sheepskin waistcoat; Sardinian hills with stone tower and olive tree; remedy book; added 2026-12-23) | `sardinian-man.jpg` | none (Omni picks) |
+| JAPANESE MAN (grey topknot, goatee, indigo sashiko jacket, bamboo back-basket; tea fields under Mount Fuji; remedy book; added 2026-12-23) | `japanese-man.jpg` | none (Omni picks) |
 | *(add a row per preset you use)* | | |
 
 ---
@@ -772,9 +772,9 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
   - A character not in the table: ask for their place once, then add the row here.
   - Reuse: QC-passed CTA clips are reused only when the line matches word for word. AMERICAN 1's old "old school" line 2 no longer matches and is re-made once.
   - **One copy for the pack builder (owner 2026-12-23):** the 4 CTA lines of every character, cookbook and remedy, are in `assets/cast/presets.json` `cta` (caption words in `cta_words`, place words in `pack.nat`); `tools/mkpacks.py` uses only those and refuses a character without them. Change a CTA in presets.json and in this rule in the same `kit save`.
-- **CTA for remedy ebooks: GEORGIAN MAN, SARDINIAN MAN, JAPANESE MAN (user wording 2026-12-23).** These three sell a remedy ebook (99 remedies), not the cookbook, so the cookbook ending above is NOT used for them. Add this ending after the last script line, word for word, changing only `<long-life line>` and `<word>`:
+- **CTA for remedy books: GEORGIAN MAN, SARDINIAN MAN, JAPANESE MAN (user wording 2026-12-23; "book" not "ebook", owner 2026-12-24: "keep it as book for all CTAs, remedy CTAs").** These three sell a remedy book (99 remedies), not the cookbook, so the cookbook ending above is NOT used for them. Add this ending after the last script line, word for word, changing only `<long-life line>` and `<word>`:
   1. "`<long-life line>`"
-  2. "And that's exactly what my ebook is built around, 99 of these `<word>` remedies for you to try."
+  2. "And that's exactly what my book is built around, 99 of these `<word>` remedies for you to try."
   3. "You can find it by clicking the blue link on my profile page with a Christmas discount."
   4. "Comment yes for more remedies like this, and follow so you don't miss the next one."
 

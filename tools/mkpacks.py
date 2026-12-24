@@ -378,10 +378,10 @@ REMEDY_WORDS = [
     ("the kitchen, the counter and the light", "the outdoor place, the table and the light"),
     ("No window, wall, shelves or stove in frame", "No wall, tower, tree or fire in frame"),
     ("chest, torso, apron and shoulders", "chest, torso and shoulders"),
-    ("hardcover cookbook", "hardcover book"), ("digital cookbook", "digital ebook"),
+    ("hardcover cookbook", "hardcover book"), ("digital cookbook", "digital book"),
     ("recipe page", "remedy page"), ("FOOD STATE", "REMEDY STATE"), ("FINISHED DISH", "FINISHED REMEDY"),
     ("this dish", "this remedy"), ("cooking state", "preparation state"),
-    (r"\bkitchen\b", "outdoor place"), (r"\bKitchen\b", "Outdoor place"), (r"\bcookbook\b", "ebook"),
+    (r"\bkitchen\b", "outdoor place"), (r"\bKitchen\b", "Outdoor place"), (r"\bcookbook\b", "book"),
     (r"\bcountertop\b", "table top"), (r"\bcounter\b", "table"), (r"\bfood\b", "remedy"), (r"\bFood\b", "Remedy"),
     (r"\bcooking\b", "preparing"), (r"\brecipes\b", "remedies"), (r"\brecipe\b", "remedy"),
 ]
