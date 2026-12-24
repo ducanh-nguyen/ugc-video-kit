@@ -2,7 +2,7 @@
 """mkpacks: build every character's pack.json for one batch (moved into the kit 2026-12-23 from /root/mkpacks_1223.py, output identical).
 usage: python tools/mkpacks.py templates/recipes/<batch>.py <out dir> <key,key,...>
   keys = the "key" of each preset in assets/cast/presets.json (e.g. korean-chef,greek-grandma).
-  Characters (outfit, kitchen or outdoor place, sleeves, pace, remedy ...) come from presets.json "pack"; the shared photo/clip sections from templates/pack-base.json.
+  Characters (outfit, kitchen, outdoor place or home bathroom, sleeves, pace, remedy, skincare ...) come from presets.json "pack"; the shared photo/clip sections from templates/pack-base.json.
   The batch's scripts are in the recipe file; everything else (locks, CTA, FRAMING FIRST, NO MUSIC ...) is here.
 History of this builder: mkpacks_1212 -> 1214 -> 1215 -> 1219 -> 1221 -> 1222 -> 1223 (all on the owner server in /root)."""
 import json, re, os, sys, math
@@ -395,6 +395,39 @@ for slug, p in allp.items():
     for x in p["frames"] + p["clips"]: x["prompt"] = remedy(x["prompt"])
     left = sorted({w.lower() for x in p["frames"] + p["clips"] for w in re.findall(REMEDY_LEFT, x["prompt"], re.I)})
     print(f"REMEDY_CHECK {slug}: " + ("clean" if not left else "STILL HAS " + ", ".join(left) + " (fix the recipe file before photos)"))
+
+
+# 2026-12-24: skincare characters (presets.json pack.skincare = true: CLAIRE, JOON, NAOMI) are at home in their own lived-in bathroom
+# selling a skincare book, not cooking. Same idea as remedy mode: only the photo and clip PROMPTS change; spoken lines, script and captions stay word for word.
+SKIN_WORDS = [
+    ("the kitchen with Christmas lights", "the bathroom"),
+    ("the kitchen is just a thin soft blur", "the bathroom is just a thin soft blur"),
+    ("the whole kitchen", "the whole bathroom"),
+    ("its clothes, its kitchen", "its clothes, its background"),
+    ("jewellery and kitchen are", "jewellery and bathroom are"),
+    ("the same kitchen as", "the same bathroom as"),
+    ("the kitchen, the counter and the light", "the bathroom, the vanity and the light"),
+    ("No window, wall, shelves or stove in frame", "No window, wall, shelves or sink in frame"),
+    ("chest, torso, apron and shoulders", "chest, torso and shoulders"),
+    ("hardcover cookbook", "hardcover book"), ("digital cookbook", "digital book"), ("recipe page", "book page"),
+    ("FOOD STATE", "PRODUCT STATE"), ("FINISHED DISH", "PRODUCT"),
+    ("holds only this dish", "holds only this"), ("this dish", "this item"), ("cooking state", "state"),
+    (r"\bkitchen\b", "bathroom"), (r"\bKitchen\b", "Bathroom"), (r"\bcookbook\b", "book"),
+    (r"\bcountertop\b", "vanity top"), (r"\bcounter\b", "vanity"), (r"\bfood\b", "product"), (r"\bFood\b", "Product"),
+    (r"\bcooking\b", "routine"), (r"\brecipes\b", "tips"), (r"\brecipe\b", "tip"), (r"\bdish\b", "item"),
+]
+SKIN_LEFT = r"\b(kitchen|cookbook|recipes?|food|dish|apron|stove|oven|marble|Christmas|Brickell|penthouse)\b"
+def skincare(t):
+    for a, b in SKIN_WORDS: t = re.sub(a, b, t)
+    return t
+for slug, p in allp.items():
+    if not CHARS.get(slug.split("-", 1)[1], {}).get("skincare"): continue
+    p["skincare"] = True
+    for x in p["frames"] + p["clips"]:
+        x["prompt"] = skincare(x["prompt"])
+    # the spoken words are never changed: check them against the line, outside the prompt
+    left = sorted({w.lower() for x in p["frames"] + p["clips"] for w in re.findall(SKIN_LEFT, x["prompt"].replace(x.get("line") or "\0", ""), re.I)})
+    print(f"SKINCARE_CHECK {slug}: " + ("clean" if not left else "STILL HAS " + ", ".join(left) + " (fix the recipe file before photos)"))
 
 for slug, p in allp.items():
     if slug.split("-", 1)[1] in ("mexican-grandma", "greek-grandma", "korean-chef"):

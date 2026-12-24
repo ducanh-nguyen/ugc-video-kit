@@ -1,5 +1,5 @@
 {
- "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet. cta (2026-12-23) = the 4 CTA lines word for word, the ONLY copy the pack builder uses (change a CTA here and in the playbook CTA rule in the same save); cta_words = caption emphasis words of the CTA (default: the cookbook list). pack.nat = [place, cuisine word, people] used in hook lines. pack.remedy = true: a herbal-remedy character (outdoors, no kitchen; counter/stove/oven/fridge name the remedy equivalents). niche = \"skincare\" (2026-12-24): a skincare-ebook character (CLAIRE, JOON, NAOMI); no pack yet, so mkpacks.py cannot build them until a skincare pack mode exists.",
+ "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet. cta (2026-12-23) = the 4 CTA lines word for word, the ONLY copy the pack builder uses (change a CTA here and in the playbook CTA rule in the same save); cta_words = caption emphasis words of the CTA (default: the cookbook list). pack.nat = [place, cuisine word, people] used in hook lines. pack.remedy = true: a herbal-remedy character (outdoors, no kitchen; counter/stove/oven/fridge name the remedy equivalents). niche = \"skincare\" (2026-12-24): a skincare-ebook character (CLAIRE, JOON, NAOMI); pack.skincare = true: built by mkpacks.py in skincare mode (home bathroom, no kitchen; counter/stove/oven/fridge name the bathroom equivalents; SKINCARE_CHECK).",
  "GREEK GRANDMA": {
   "face": "greek-grandma.jpg",
   "gender": "f",
@@ -461,8 +461,8 @@
   "pace": 3.0,
   "niche": "skincare",
   "language": "Language: English only; every word is spoken in English with a light French accent.",
-  "outfit": "A black short-sleeve V-neck scrub top, small gold stud earrings, no other jewellery.",
-  "environment": "A bright, calm skin clinic: soft beige walls, light wood shelves with plain white skincare bottles and tubes (no readable labels), a white treatment bed with a folded towel, a green plant by a tall window, soft daylight.",
+  "outfit": "A soft black cotton V-neck T-shirt with short sleeves and small gold stud earrings.",
+  "environment": "A real, lived-in bathroom in an older Paris apartment: slightly worn white tiles with grey grout, a pedestal sink with a chrome tap, an oval mirror in a thin antique gold frame, a narrow wooden shelf with a glass jar of cotton pads, a toothbrush cup, a hairbrush, a few plain unlabelled bottles and her reading glasses folded beside them, a small jar of fresh lavender, soft white towels on a hook, a wicker laundry basket, and a tall window with a half lace curtain letting in soft morning light. Tidy but clearly someone's home, not a showroom.",
   "look": [
    "Long layered honey-blonde hair with lighter highlights, loose waves past her shoulders, the same in every frame.",
    "Real skin around 55: fine lines, crow's feet, light freckles and visible pores; never smoothed or airbrushed.",
@@ -475,7 +475,32 @@
    "Comment yes for more skincare tips like this, and follow so you don't miss the next one."
   ],
   "cta_words": ",France,ageing,gracefully,simple,skincare,book,99,French,secrets,blue,link,discount,yes,follow",
-  "key": "claire"
+  "key": "claire",
+  "pack": {
+   "g": "f",
+   "pace": 3.0,
+   "skincare": true,
+   "book": "99 Skincare Secrets",
+   "cuisine": "French",
+   "outfit": "A soft black cotton V-neck T-shirt with short sleeves and small gold stud earrings.",
+   "outfit_short": "black V-neck T-shirt, gold studs",
+   "sleeves": "bare forearms below short black T-shirt sleeves",
+   "pov_outfit": "Only the forearms and hands show: bare forearms below short black T-shirt sleeves. No rings, no watch, no logos.",
+   "env": "A real, lived-in bathroom in an older Paris apartment: slightly worn white tiles with grey grout, a pedestal sink with a chrome tap, an oval mirror in a thin antique gold frame, a narrow wooden shelf with a glass jar of cotton pads, a toothbrush cup, a hairbrush, a few plain unlabelled bottles and her reading glasses folded beside them, a small jar of fresh lavender, soft white towels on a hook, a wicker laundry basket, and a tall window with a half lace curtain letting in soft morning light. Tidy but clearly someone's home, not a showroom.",
+   "xmas": "",
+   "counter": "bathroom vanity top",
+   "island": "bathroom vanity top",
+   "stove": "sink",
+   "oven": "mirror cabinet",
+   "fridge": "towel shelf",
+   "bookdish": "a plain bottle of baby oil and cotton pads",
+   "headtop": "hair",
+   "nat": [
+    "France",
+    "French",
+    "French women"
+   ]
+  }
  },
  "JOON": {
   "face": "joon.jpg",
@@ -485,8 +510,8 @@
   "pace": 3.0,
   "niche": "skincare",
   "language": "Language: English only; every word is spoken in English with a light Korean accent.",
-  "outfit": "A black cotton twill overshirt worn open over a plain black crew-neck T-shirt.",
-  "environment": "A clean, minimal Seoul apartment bathroom: white tiles, a round mirror over a white sink, a light wood shelf with a few plain glass skincare bottles (no readable labels), a folded white towel, soft daylight from a frosted window.",
+  "outfit": "A plain black cotton crew-neck T-shirt with short sleeves.",
+  "environment": "A real, lived-in Seoul apartment bathroom: light grey tiles, a mirror cabinet over a white sink, a cup with two toothbrushes, a neat row of plain unlabelled skincare bottles and a jar of cotton pads on the sink edge, a stack of rolled white towels on an open shelf, a hand-held shower head on the wall, a small blue plastic bath stool in the corner, house slippers on the floor, and soft daylight from a small frosted window. Clean and ordinary, a family home, not a showroom.",
   "look": [
    "Thick black hair with a few grey strands, swept back with loose strands falling over his forehead, the same in every frame.",
    "Real glowing skin around 45 with visible pores and a natural dewy shine; never smoothed or airbrushed.",
@@ -499,7 +524,32 @@
    "Comment yes for more skincare tips like this, and follow so you don't miss the next one."
   ],
   "cta_words": ",Korea,secrets,glass,skin,simple,daily,rituals,book,99,Korean,skincare,blue,link,discount,yes,follow",
-  "key": "joon"
+  "key": "joon",
+  "pack": {
+   "g": "m",
+   "pace": 3.0,
+   "skincare": true,
+   "book": "99 Skincare Secrets",
+   "cuisine": "Korean",
+   "outfit": "A plain black cotton crew-neck T-shirt with short sleeves.",
+   "outfit_short": "plain black T-shirt",
+   "sleeves": "bare forearms below short black T-shirt sleeves",
+   "pov_outfit": "Only the forearms and hands show: bare forearms below short black T-shirt sleeves. No rings, no watch, no logos.",
+   "env": "A real, lived-in Seoul apartment bathroom: light grey tiles, a mirror cabinet over a white sink, a cup with two toothbrushes, a neat row of plain unlabelled skincare bottles and a jar of cotton pads on the sink edge, a stack of rolled white towels on an open shelf, a hand-held shower head on the wall, a small blue plastic bath stool in the corner, house slippers on the floor, and soft daylight from a small frosted window. Clean and ordinary, a family home, not a showroom.",
+   "xmas": "",
+   "counter": "bathroom vanity top",
+   "island": "bathroom vanity top",
+   "stove": "sink",
+   "oven": "mirror cabinet",
+   "fridge": "towel shelf",
+   "bookdish": "a plain bottle of baby oil and cotton pads",
+   "headtop": "hair",
+   "nat": [
+    "Korea",
+    "Korean",
+    "Koreans"
+   ]
+  }
  },
  "NAOMI": {
   "face": "naomi.jpg",
@@ -510,7 +560,7 @@
   "niche": "skincare",
   "language": "Language: English only; every word is spoken in English with a natural African-American accent.",
   "outfit": "A fitted caramel-brown ribbed knit tank top, small gold hoop earrings and a thin gold chain with a round gold Africa pendant.",
-  "environment": "A warm, lived-in home bathroom: cream tiles, a large mirror with warm bulb lights over a wooden vanity, a few plain jars and bottles (no readable labels), a small green plant, soft warm daylight.",
+  "environment": "A warm, lived-in home bathroom: cream tiles, a large mirror with warm round bulb lights over a wooden vanity, a satin hair bonnet hanging on a hook beside the mirror, a wide-tooth comb, a round tin of shea butter and a pump bottle of cocoa butter lotion with no readable labels, a small dish with spare earrings, a glass jar of cotton pads, a lit vanilla candle, a small framed family photo, a trailing green plant, and a thick towel folded on the side. Soft warm daylight. Cosy and real, clearly her own home, not a showroom.",
   "look": [
    "Long, voluminous black curly hair falling past her shoulders, the same in every frame.",
    "Real deep-brown skin around 50 with a natural glow, light freckles on the cheeks and visible texture; never smoothed or airbrushed.",
@@ -523,6 +573,31 @@
    "Comment yes for more skincare tips like this, and follow so you don't miss the next one."
   ],
   "cta_words": ",Black,crack,simple,rituals,book,99,skincare,secrets,blue,link,discount,yes,follow",
-  "key": "naomi"
+  "key": "naomi",
+  "pack": {
+   "g": "f",
+   "pace": 3.0,
+   "skincare": true,
+   "book": "99 Skincare Secrets",
+   "cuisine": "Black",
+   "outfit": "A fitted caramel-brown ribbed knit tank top, small gold hoop earrings and a thin gold chain with a round gold Africa pendant.",
+   "outfit_short": "caramel ribbed tank, gold hoops, gold Africa pendant",
+   "sleeves": "bare arms and shoulders beside a caramel ribbed tank top",
+   "pov_outfit": "Only the forearms and hands show: bare arms and shoulders beside a caramel ribbed tank top. No rings, no watch, no logos.",
+   "env": "A warm, lived-in home bathroom: cream tiles, a large mirror with warm round bulb lights over a wooden vanity, a satin hair bonnet hanging on a hook beside the mirror, a wide-tooth comb, a round tin of shea butter and a pump bottle of cocoa butter lotion with no readable labels, a small dish with spare earrings, a glass jar of cotton pads, a lit vanilla candle, a small framed family photo, a trailing green plant, and a thick towel folded on the side. Soft warm daylight. Cosy and real, clearly her own home, not a showroom.",
+   "xmas": "",
+   "counter": "bathroom vanity top",
+   "island": "bathroom vanity top",
+   "stove": "sink",
+   "oven": "mirror cabinet",
+   "fridge": "towel shelf",
+   "bookdish": "a plain bottle of baby oil and cotton pads",
+   "headtop": "hair",
+   "nat": [
+    "America",
+    "Black",
+    "Black people"
+   ]
+  }
  }
 }
