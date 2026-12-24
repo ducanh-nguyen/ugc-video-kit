@@ -3,7 +3,13 @@
 # pick REFUSES short checks; this prints the full pick output and then verifies F<N>.png == F<N>_<option>.png.
 . "$(dirname "$0")/kitenv"; j="$(jobdir "$1")"
 "$KIT/bin/idle_wait" "$1"
-USEAPI_EMAIL="$(acct_email "$(job_acct "$1")")" "$PY" tools/flow_api.py view "$j" $2 >/dev/null
+# 2026-12-24: make the full-size views only when missing or older than the option; re-making them here every time meant the
+# 90 s view gate always refused (run pickit once to make the views, open the option, run it again 90 s later)
+v="$j/qc/pickview/F$(printf %02d $2)_$3.jpg"; o="$j/frames/F$(printf %02d $2)_$3.png"
+if [ ! -f "$v" ] || [ "$v" -ot "$o" ]; then
+  USEAPI_EMAIL="$(acct_email "$(job_acct "$1")")" "$PY" tools/flow_api.py view "$j" $2 >/dev/null
+  echo "VIEWS_MADE: open $v alone at full size, then run this again in 90 s"; exit 1
+fi
 USEAPI_EMAIL="$(acct_email "$(job_acct "$1")")" "$PY" tools/flow_api.py pick "$j" $2 $3 --hands "$4" --flow "$5" 2>&1 | tail -4
 f="$j/frames/F$(printf %02d $2)"
 if [ ! -f "$f.png" ] || [ ! -f "${f}_$3.png" ]; then echo "PICK_FAILED $1 P$2 (no such photo: check the slug and number)"; exit 1; fi
