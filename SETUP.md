@@ -44,3 +44,16 @@ So every chat on every computer starts with the same rules and the server's aler
 ```
 
 Check it: start a new chat; the first thing in it is `=== UGC KIT <version> on <your name> ===`. On the server, `kit brief` prints the same text.
+
+## Same speed and checks as the owner (2026-12-24)
+
+`kit doctor` shows each of these; the installer asks for the first two.
+
+| What | Why | How |
+|---|---|---|
+| **Flow accounts** | 3 clip lanes per account. The owner runs 4 accounts = 12 lanes; 1 account = 3 lanes = about 4x slower. | Installer asks for C, D, E. Later: `bash install.sh --c <email> --d <email> --e <email>`. `fq accounts` lists what the queue uses. |
+| **Gemini clip checker** | Checks every clip as it lands (counts, hands, glitches). Without the key clips are NOT checked and doctor fails. | Key from aistudio.google.com/apikey. Installer asks (hidden), or `bash install.sh --gemini <key>` in your own terminal. |
+| **Render server** (optional) | 2 extra finals at once (owner has one). | On a 2nd Ubuntu server: `curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh \| bash -s -- --render-only`. Then on your main server: `kit render-setup <render-server-ip>` and follow the one line it prints. |
+| **Posting + Facebook shares** (only if you post) | Upload-Post posts to IG/Threads/TikTok/YouTube/FB; Multilogin is for the manual Facebook shares. | `bash tools/uploadpost_key.sh` and `bash tools/ml_token.sh` (each asks for its key hidden). |
+
+Re-running `install.sh` keeps every setting already on the server.

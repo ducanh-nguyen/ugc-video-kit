@@ -10,6 +10,7 @@
 #   kit save "<message>" <file>...  OWNER ONLY: commit and push ONLY the named files so every editor gets them
 #   kit version           show which version of the rules this server runs
 #   kit brief             rules + alerts for the start of a chat (the PC hook runs this)
+#   kit render-setup <ip> connect a render-only server (made with install.sh --render-only): 2 extra renders at once
 KIT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; cd "$KIT"
 [ -f "${KIT_CONFIG:-/root/ugc-kit.env}" ] && { set -a; . "${KIT_CONFIG:-/root/ugc-kit.env}"; set +a; }
 # strip a Windows BOM, CR, spaces etc. from the inbox token (suggestion #17: PowerShell added a BOM -> 401)
@@ -29,6 +30,13 @@ kit_check_update() {
 case "$cmd" in update|save|"") ;; *) kit_check_update ;; esac
 case "$cmd" in
 brief) exec bash "$KIT/tools/hooks/session_brief.sh" ;;
+render-setup)
+  h="${1#root@}"; [ -n "$h" ] || { echo "usage: kit render-setup <render server ip>"; exit 1; }
+  CFG="${KIT_CONFIG:-/root/ugc-kit.env}"; [ -f /root/.ssh/render_key ] || ssh-keygen -q -t ed25519 -N "" -f /root/.ssh/render_key
+  if ssh -i /root/.ssh/render_key -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new "root@$h" "test -d /root/render/ugc-video-kit/tools" 2>/dev/null; then
+    { grep -v "^RENDER_HOST=" "$CFG"; echo "RENDER_HOST=root@$h"; } > "$CFG.tmp" && mv "$CFG.tmp" "$CFG" && chmod 600 "$CFG"; echo "RENDER_SETUP_OK: finals now render 2 here + 2 there"
+  else echo "RENDER_SETUP_NEEDS_KEY. On the render server (after install.sh --render-only), run this one line, then run kit render-setup $h again:"
+       echo "  mkdir -p /root/.ssh && echo '$(cat /root/.ssh/render_key.pub)' >> /root/.ssh/authorized_keys"; exit 1; fi ;;
 update)
   ch=$(git status --porcelain --untracked-files=no)
   if [ -n "$ch" ] && [ "${KIT_ROLE:-editor}" != owner ]; then echo "LOCAL_EDITS on shared files (not allowed on an editor server):"; echo "$ch" | sed "s/^/  /"
@@ -96,6 +104,17 @@ doctor)
   GL="* * * * * ${KIT_PYTHON:-/opt/ugc-venv/bin/python} $KIT/tools/guard.py >> $KIT/logs/guard_cron.log 2>&1"
   if crontab -l 2>/dev/null | grep -qF "$KIT/tools/guard.py"; then p "guard (cron every minute)" OK
   else mkdir -p "$KIT/logs"; ( crontab -l 2>/dev/null | grep -v "tools/guard.py"; echo "$GL" ) | crontab - && p "guard (cron every minute)" "INSTALLED now" || { p "guard (cron)" "could not install"; ok=0; }; fi
+  ac=$("$PY" tools/fq.py accounts 2>/dev/null); na=$(echo $ac | wc -w)
+  [ "$na" -ge 1 ] && p "Flow accounts in the queue" "$ac = $((na*3)) lanes$([ "$na" -lt 4 ] && echo " (owner runs 4 = 12; add more with install.sh --c/--d/--e)")" || { p "Flow accounts in the queue" "NONE"; ok=0; }
+  if [ -n "$GEMINI_API_KEY" ] && [ "${GEMINI_API_KEY#paste}" = "$GEMINI_API_KEY" ]; then
+    c=$(curl -s -m 15 -o /dev/null -w "%{http_code}" -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1")
+    [ "$c" = 200 ] && p "Gemini clip checker" "OK (${GEMINI_QC_MODEL:-gemini-4-neon})" || { p "Gemini clip checker" "KEY REJECTED (HTTP $c)"; ok=0; }
+  else p "Gemini clip checker" "MISSING: clips are not checked (bash install.sh --gemini <key>, or the installer asks)"; ok=0; fi
+  if [ -n "$RENDER_HOST" ]; then
+    ssh -i /root/.ssh/render_key -o BatchMode=yes -o ConnectTimeout=8 "$RENDER_HOST" "test -d /root/render/ugc-video-kit/tools" 2>/dev/null && p "render server" "OK (2 renders here + 2 there)" || { p "render server" "CANNOT REACH (kit render-setup <ip>)"; ok=0; }
+  else p "render server" "none (2 renders at once; install.sh --render-only on a 2nd server + kit render-setup <ip> adds 2)"; fi
+  [ -s /root/.uploadpost.env ] && p "posting (Upload-Post key)" set || p "posting (Upload-Post key)" "not set (only if you post: bash tools/uploadpost_key.sh)"
+  [ -s /root/.multilogin.env ] && p "Facebook shares (Multilogin)" set || p "Facebook shares (Multilogin)" "not set (only if you share: bash tools/ml_token.sh)"
   git ls-remote -q origin HEAD >/dev/null 2>&1 && p "kit updates (GitHub)" OK || { p "kit updates (GitHub)" "cannot reach github.com"; ok=0; }
   if [ -n "$USEAPI_TOKEN" ]; then
     r=$(curl -s -m 20 -H "Authorization: Bearer $USEAPI_TOKEN" https://api.useapi.net/v1/google-flow/accounts)

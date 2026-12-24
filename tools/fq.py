@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """fq: ONE shared Flow queue for everyone on this server (owner 2026-12-22: "load balancing ... as one").
-Every Flow account has 3 lanes (pool lanes pA1-3, pC1-3, pD1-3, pE1-3; lane.py, one request at a time each). Jobs from the owner
+Every Flow account in the settings file has 3 lanes (pool lanes pA1-3, pB1-3 ...; `fq accounts` lists them; lane.py, one request at a time each). Jobs from the owner
 and the editor go into the same lanes, so an account never gets more traffic than on a normal one-person day.
   fq add SLUG photos N[,N...]|all     queue photos of a job      fq add SLUG clips N[,N...]|all   queue clips
   fq start                            start every pool lane that is not running (always with the OWNER's settings file)
@@ -11,7 +11,6 @@ writes it to input/account. The owner's lines go before the editor's (slugs star
 file happen under the same lock lane.py uses."""
 import fcntl, glob, json, os, re, subprocess, sys, time
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.environ.get("LANE_DIR", "/root/lanes")
-ACCTS = {"A": "FLOW_ACCOUNT_A", "C": "FLOW_ACCOUNT_C", "D": "FLOW_ACCOUNT_OLD", "E": "FLOW_ACCOUNT_E"}
 PER = int(os.environ.get("FQ_LANES", "3")); OWNER_CFG = "/root/ugc-kit.env"
 PY = sys.executable
 def cfgvals():
@@ -20,6 +19,17 @@ def cfgvals():
         m = re.match(r"\s*(?:export\s+)?([A-Z_]+)=(.*)", l)
         if m: v[m.group(1)] = m.group(2).strip().strip('"')
     return v
+def _accts():
+    """every FLOW_ACCOUNT_<letter> in this server's settings file, 3 lanes each; the same email is used once
+    (owner 2026-12-24: an editor's install must use all of their accounts, not only the owner's A/C/D/E). D falls back to FLOW_ACCOUNT_OLD."""
+    v = cfgvals(); out = {}; seen = set()
+    for L in "ABCDEFGHIJ":
+        var = f"FLOW_ACCOUNT_{L}"
+        if L == "D" and not v.get(var) and v.get("FLOW_ACCOUNT_OLD"): var = "FLOW_ACCOUNT_OLD"
+        m = v.get(var, "").strip().lower()
+        if m and "@" in m and m not in seen: seen.add(m); out[L] = var
+    return out
+ACCTS = _accts()
 def live_lanes():
     """lane.py processes running now: {name: account var}"""
     out = {}
@@ -97,8 +107,9 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["add"] and len(a) == 4 and a[2] in ("photos", "clips"): add(a[1], a[2], a[3])
     elif a[:1] == ["start"]:
-        for f in glob.glob(f"{D}/p[ACDE][0-9].stop"): os.remove(f)
+        for f in glob.glob(f"{D}/p[A-J][0-9].stop"): os.remove(f)
         start()
+    elif a[:1] == ["accounts"]: print(" ".join(ACCTS))
     elif a[:1] == ["status"]: status()
     elif a[:1] == ["stop"]: stop()
     else: print(__doc__); sys.exit(1)
