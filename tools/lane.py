@@ -105,7 +105,7 @@ while not os.path.exists(f"{B}.stop"):
             queue_u(l)
             if not TOOL: subprocess.Popen([PY, f"{KIT}/tools/clip_qc_one.py", l.split()[1], l.split()[2], a.name], cwd=KIT, stdin=subprocess.DEVNULL,
                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)   # 2026-12-22: check each clip as it lands
-            if not TOOL: subprocess.Popen([PY, f"{KIT}/tools/gemini_qc.py", l.split()[1], l.split()[2], a.name], cwd=KIT, stdin=subprocess.DEVNULL,
-                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)   # 2026-12-24: Gemini 4 Neon second glitch check
+            if not TOOL and os.environ.get("GEMINI_QC") == "on": subprocess.Popen([PY, f"{KIT}/tools/gemini_qc.py", l.split()[1], l.split()[2], a.name], cwd=KIT, stdin=subprocess.DEVNULL,
+                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)   # off by default: owner 2026-12-24 "forget gemini. do it by eye" (GEMINI_QC=on brings it back)
     time.sleep(a.gap)
 else: say("LANE_END stop file")

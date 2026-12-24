@@ -106,10 +106,7 @@ doctor)
   else mkdir -p "$KIT/logs"; ( crontab -l 2>/dev/null | grep -v "tools/guard.py"; echo "$GL" ) | crontab - && p "guard (cron every minute)" "INSTALLED now" || { p "guard (cron)" "could not install"; ok=0; }; fi
   ac=$("$PY" tools/fq.py accounts 2>/dev/null); na=$(echo $ac | wc -w)
   [ "$na" -ge 1 ] && p "Flow accounts in the queue" "$ac = $((na*3)) lanes$([ "$na" -lt 4 ] && echo " (owner runs 4 = 12; add more with install.sh --c/--d/--e)")" || { p "Flow accounts in the queue" "NONE"; ok=0; }
-  if [ -n "$GEMINI_API_KEY" ] && [ "${GEMINI_API_KEY#paste}" = "$GEMINI_API_KEY" ]; then
-    c=$(curl -s -m 15 -o /dev/null -w "%{http_code}" -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1")
-    [ "$c" = 200 ] && p "Gemini clip checker" "OK (${GEMINI_QC_MODEL:-gemini-4-neon})" || { p "Gemini clip checker" "KEY REJECTED (HTTP $c)"; ok=0; }
-  else p "Gemini clip checker" "MISSING: clips are not checked (bash install.sh --gemini <key>, or the installer asks)"; ok=0; fi
+  p "Clip check" "BY EYE: tools/eye_strips.sh <slug> (owner 2026-12-24: forget Gemini)"
   if [ -n "$RENDER_HOST" ]; then
     ssh -i /root/.ssh/render_key -o BatchMode=yes -o ConnectTimeout=8 "$RENDER_HOST" "test -d /root/render/ugc-video-kit/tools" 2>/dev/null && p "render server" "OK (2 renders here + 2 there)" || { p "render server" "CANNOT REACH (kit render-setup <ip>)"; ok=0; }
   else p "render server" "none (2 renders at once; install.sh --render-only on a 2nd server + kit render-setup <ip> adds 2)"; fi
