@@ -20,6 +20,9 @@ TXT = ("SCENE CONTINUITY (user 2026-12-19): the SECOND attached image is photo 1
 TXT_REMEDY = ("SCENE CONTINUITY (user 2026-12-19): the SECOND attached image is photo 1 of this same video. This shot is filmed moments apart in the SAME place outdoors. Copy from it only: the place (same landscape and view, same table, same fire, the same Christmas touch in the same place, if any), "
        "the same clothes and the same light and colours. If the same pot, jar, bottle or teapot appears in this shot, it is the same one (shape, colour, handles). "
        "Do NOT copy its pose, hands, expression, camera framing or the remedy and its preparation state: those are exactly as described above.")
+TXT_SKIN = ("SCENE CONTINUITY (user 2026-12-19): the SECOND attached image is photo 1 of this same video. This shot is filmed moments apart in the SAME bathroom at home. Copy from it only: the bathroom (same tiles, mirror, sink, shelf, towels and the same everyday things in the same places), "
+       "the same clothes and jewellery and the same light and colours. If the same bottle, cotton pad or razor appears in this shot, it is the same one (shape, colour, how full). "
+       "Do NOT copy its pose, hands, expression, camera framing or the product and its state: those are exactly as described above.")  # 2026-12-24 skincare mode
 want = sys.argv[1:]
 jobs = [f"jobs/{batch} - {s}" for s in want] if want else sorted(glob.glob(f"jobs/{batch} - *"))
 for j in jobs:
@@ -31,6 +34,6 @@ for j in jobs:
         if f.get("manual") or f["kind"] != "talking" or f["n"] == 1: continue
         if "photo 1" in f["attach"]: continue
         i = [k for k, a in enumerate(f["attach"]) if "face" in a.lower()][-1] + 1
-        f["attach"].insert(i, "photo 1"); f["master"] = 1; f["prompt"] += "\n\n" + (TXT_REMEDY if p.get("remedy") else TXT); d.append(f["n"])
+        f["attach"].insert(i, "photo 1"); f["master"] = 1; f["prompt"] += "\n\n" + (TXT_SKIN if p.get("skincare") else TXT_REMEDY if p.get("remedy") else TXT); d.append(f["n"])
     json.dump(p, open(pf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(j.split(" - ", 1)[1], "photo 1 attached on", d)
