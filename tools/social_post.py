@@ -14,6 +14,7 @@ Options for plan/post:
   --platforms instagram,facebook,threads,tiktok,youtube     default: all five
   --at "2026-12-20 18:00" --tz America/New_York    schedule instead of posting now
   --every 2                                        hours between two videos of the SAME character (needs --at)
+  --fb-video                                       Facebook as a normal Page video, not a Reel (for videos over 90 s)
 
 JOB is a job folder name or its slug (potpie-korean-chef). The words come from <job>/final/post.json:
   {"title": "YouTube title, up to 100 characters", "caption": "text + #hashtags", "threads": "optional, up to 500"}
@@ -163,6 +164,9 @@ def save(job, led):
     os.replace(tmp, ledger_path(job))
 
 
+FB_VIDEO = False   # --fb-video: Facebook as a normal Page video (no 90 s limit, not a Reel); owner 2026-12-24
+
+
 def build(job, want, when):
     """The requests for one job, checked against every limit. Sends nothing."""
     title, cap, th = words(job)
@@ -175,6 +179,7 @@ def build(job, want, when):
         m = probe(f)
         for p in pfs:
             smb, br, wid, sec = LIMITS[p]
+            if p == "facebook" and FB_VIDEO: smb, sec = 10240, 4 * 3600   # Upload-Post: Page video up to 10 GB / 4 h
             over = [t for c, t in [(m["mb"] > smb, f"{m['mb']:.0f} MB (max {smb})"),
                 (br and m["mbps"] > br, f"{m['mbps']:.0f} Mbps (max {br})"),
                 (wid and m["w"] > wid, f"{m['w']} px wide (max {wid})"),
@@ -188,7 +193,7 @@ def build(job, want, when):
                                   ("privacy_level", "PUBLIC_TO_EVERYONE"), ("disable_inbox_fallback", "true")]
         if "instagram" in pfs: d += [("instagram_description", cap), ("media_type", "REELS")]
         if "facebook" in pfs: d += [("facebook_title", cap), ("facebook_description", cap),
-                                    ("facebook_media_type", "REELS"), ("facebook_is_ai_generated", "true")]
+                                    ("facebook_media_type", "VIDEO" if FB_VIDEO else "REELS"), ("facebook_is_ai_generated", "true")]
         if "threads" in pfs: d += [("threads_title", th)]
         if when: d += [("scheduled_date", when[0]), ("timezone", when[1])]
         out.append((pfs, f, m, d))
@@ -415,8 +420,10 @@ if __name__ == "__main__":
     ap.add_argument("jobs", nargs="*")
     ap.add_argument("--platforms"); ap.add_argument("--at"); ap.add_argument("--tz")
     ap.add_argument("--every", type=float); ap.add_argument("--yes", action="store_true")
+    ap.add_argument("--fb-video", action="store_true")   # Facebook as a normal Page video instead of a Reel (videos over 90 s)
     ap.add_argument("--force-round", action="store_true")   # only when the owner asks in chat to break the 1-per-round rule
     a = ap.parse_args()
+    FB_VIDEO = a.fb_video
     if a.cmd != "check" and not a.jobs: ap.error(a.cmd + " needs a name")
     {"check": lambda: check(), "connect": lambda: [connect(c) for c in a.jobs], "page": lambda: page(a.jobs), "direct": lambda: direct(a.jobs),
      "plan": lambda: plan_or_post(a),
