@@ -4,7 +4,7 @@
 
 HOOK = {"naomi": "Black people will never tell you this is how we use baby oil. It's not just for babies."}.get(K,
         f"In {PLACE}, this is how we use baby oil. It's not just for babies.")
-BOTTLE = "one plain clear plastic bottle of clear baby oil, about 15 cm tall, with a white flip cap; no label, no logo, no text on it"
+BOTTLE = "one bottle of JOHNSON'S BABY OIL (owner 2026-12-24: the real Johnson's bottle with its logo): a clear plastic bottle about 15 cm tall filled with clear oil, the classic pink flip-top cap, and the pink front label with the red cursive 'Johnson's' logo above the words 'baby oil'; the label faces the camera, sharp and readable, spelled exactly 'Johnson's' and 'baby oil'"
 PAD = "one round white cotton pad"
 OILY = "one round white cotton pad, glossy and soaked with clear baby oil"
 DIRTY = "one round white cotton pad, glossy with baby oil, now with clear soft grey-brown smudges of lifted sweat and grime across it"
@@ -18,11 +18,11 @@ def TT(n, comp, state, look="Warm, friendly look straight into the lens."):   # 
     p = talkphoto(n, comp + HEADR + " " + look)
     p["prompt"] += G("\n\nPRODUCT STATE: " + state); return p
 
-fr = [T(1, f"He leans in close to the camera and holds {BOTTLE} right up at the lens with his right hand, tilted a little toward it, the clear oil catching the window light.",
+fr = [T(1, f"He leans in close to the camera and holds {BOTTLE} right up at the lens with his right hand, tilted a little toward it, the clear oil catching the window light. The pink flip-top cap is flipped OPEN, ready to squeeze.",
         "bottle of baby oil", f"In his right hand: {BOTTLE}, almost full. {ONEB}" + SCALE("bottle"), "Knowing, secret-sharing look straight into the lens."),
       T(2, f"He holds {BOTTLE} tilted over his cupped left palm close to the lens, and a small pool of clear oil runs from the bottle into the palm.",
         "cupped palm with baby oil", f"A thin clear stream of baby oil runs from the bottle into his cupped left palm; a small shiny pool in the palm. {ONEB}" + SCALE("bottle")),
-      TT(3, "Medium close-up: both of his palms, shiny with oil, smooth down the hair on one side of his head, fingers gliding through the lengths; flyaway strands lie flat and glossy.",
+      TT(3, "Medium close-up: both of his palms, shiny with oil, smooth down the hair on one side of his head, fingers gliding through the lengths; flyaway strands lie flat and glossy. HANDS ON THE HAIR LOCK: both hands are raised up at the side of the head, palms flat on the hair at ear height, sliding down the lengths; the hands are NOT at the chest, NOT pressed together, NOT rubbing each other.",
          "His palms are shiny with a little baby oil; his hair looks smooth and glossy where his hands have passed. No bottle in his hands."),
       T(4, f"He holds his left forearm up close to the lens, inner side facing the camera, and his right fingertips spread a thin shiny layer of baby oil over the damp skin; {BOTTLE} stands on the {CT} behind him." if K != "joon" else
         f"He leans in close and his right fingertips spread a thin shiny layer of baby oil over his damp jaw and cheek; {BOTTLE} is held in his left hand close to the lens.",
@@ -31,7 +31,7 @@ fr = [T(1, f"He leans in close to the camera and holds {BOTTLE} right up at the 
          f"One plain white disposable razor with no logo; {SHAVE[1]} is glossy with oil, smooth where the razor has passed. No shaving foam."),
       T(6, f"He holds {PAD} up close to the lens between the thumb and fingers of his left hand and tips {BOTTLE} over it with his right hand, a few drops of oil soaking into the pad.",
         "cotton pad", f"In his left hand: {PAD}, a few clear drops of baby oil soaking into its centre. In his right hand: {BOTTLE}." + SCALE("cotton pad")),
-      TT(7, f"He turns his head slightly and gently wipes behind his right ear with {OILY} held in his right hand, his left hand relaxed.",
+      TT(7, f"He turns his head slightly and gently wipes behind his right ear with {OILY} held in his right hand, his left hand relaxed. BEHIND-THE-EAR LOCK: the head is turned about 30 degrees so the right ear faces the lens; the pad is pressed against the skin BEHIND the earlobe, half hidden by the ear, not on the cheek; the pad is visibly wet and glossy with oil.",
          f"In his right hand: {OILY}. Nothing else in his hands."),
       TT(8, f"He gently wipes the side of his neck and upper chest with {OILY} held in his right hand.",
          f"In his right hand: {OILY}, starting to show faint grey marks. Nothing else in his hands."),
@@ -48,7 +48,7 @@ fr = [T(1, f"He leans in close to the camera and holds {BOTTLE} right up at the 
       CU(15, f"Side view of a raised arm, his hand holding {OILY} and gently wiping the underarm; he wears {ch['outfit_short']}. Tasteful, natural, nothing else in view."),
       CU(16, f"The back of one hand, fingers spread, and the other hand rubbing {DIRTY} gently around the base of the fingernails; the cuticles turn glossy and neat.")]
 
-lines = [("b1", 1, HOOK, ZT("bottle of baby oil"), "He holds the bottle still at the lens and does not open it.", None),
+lines = [("b1", 1, HOOK, ZT("bottle of baby oil"), "The pink cap is already flipped open. On 'It's not just for babies' he gives the bottle a playful squeeze toward the lens and a few thin streams of clear oil squirt out of the open cap and glisten in the light (owner 2026-12-24: squeezes it everywhere); the bottle keeps its shape and its Johnson's label, nothing else changes.", None),
          ("b2", 2, "Number one. Apply a little baby oil to your hair.", ZT("cupped palm"), "The thin stream of oil keeps running gently into the palm; nothing spills.", None),
          ("b3", 3, "It helps smooth down flyaways and makes your hair look silky and shiny.", lambda L: f"[0-{L}s: the camera zooms in slowly toward his hair and his face].", "His palms keep smoothing slowly down his hair.", None),
          ("b4", 4, "Number two. Before shaving your beard, arms or legs, apply some baby oil to damp skin.", ZT("oiled skin"), "His fingertips keep spreading the oil slowly; nothing else moves.", None),
