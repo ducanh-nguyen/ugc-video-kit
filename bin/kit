@@ -118,7 +118,7 @@ doctor)
   git ls-remote -q origin HEAD >/dev/null 2>&1 && p "kit updates (GitHub)" OK || { p "kit updates (GitHub)" "cannot reach github.com"; ok=0; }
   if [ -n "$USEAPI_TOKEN" ]; then
     r=$(curl -s -m 20 -H "Authorization: Bearer $USEAPI_TOKEN" https://api.useapi.net/v1/google-flow/accounts)
-    for a in A B; do v="FLOW_ACCOUNT_$a"; [ -z "${!v}" ] && continue
+    for a in $("$PY" tools/fq.py accounts 2>/dev/null); do v="FLOW_ACCOUNT_$a"; [ $a = D ] && [ -z "${!v}" ] && v=FLOW_ACCOUNT_OLD; [ -z "${!v}" ] && continue
       echo "$r" | grep -q "${!v}" && p "useapi has account $a" OK || { p "useapi has account $a" "NOT FOUND on useapi.net"; ok=0; }; done
   fi
   if [ -n "$KIT_SUGGEST_TOKEN" ]; then   # really ask GitHub (user, 2026-12-14: "set" hid a dead token)

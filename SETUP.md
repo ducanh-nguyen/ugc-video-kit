@@ -36,7 +36,7 @@ Ask Claude: *"Set up my review page from review_page/README.md."* It becomes a p
 
 ## Start-of-chat hook (every editor's PC, once)
 
-So every chat on every computer starts with the same rules and the server's alerts, add this to `~/.claude/settings.json` on the PC (merge it into the file, never replace the file; put your own server's address in place of `<server-ip>`):
+So every chat on every computer starts with the same rules and the server's alerts, add this to `~/.claude/settings.json` on the PC (merge it into the file, never replace the file; put the shared server's address the owner gives you in place of `<server-ip>`):
 
 ```json
 {"hooks": {"SessionStart": [{"hooks": [{"type": "command", "shell": "bash", "timeout": 20,
@@ -46,6 +46,8 @@ So every chat on every computer starts with the same rules and the server's aler
 Check it: start a new chat; the first thing in it is `=== UGC KIT <version> on <your name> ===`. On the server, `kit brief` prints the same text.
 
 ## Same speed and checks as the owner (2026-12-24)
+
+**Default: everyone uses the owner's one shared server and queue** (owner 2026-12-24). This section is only for adding capacity to that server, or for a separate server the owner explicitly asks for.
 
 `kit doctor` shows each of these; the installer asks for the first two.
 
