@@ -1,5 +1,5 @@
 {
- "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet. cta (2026-12-23) = the 4 CTA lines word for word, the ONLY copy the pack builder uses (change a CTA here and in the playbook CTA rule in the same save); cta_words = caption emphasis words of the CTA (default: the cookbook list). pack.nat = [place, cuisine word, people] used in hook lines. pack.remedy = true: a herbal-remedy character (outdoors, no kitchen; counter/stove/oven/fridge name the remedy equivalents).",
+ "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet. cta (2026-12-23) = the 4 CTA lines word for word, the ONLY copy the pack builder uses (change a CTA here and in the playbook CTA rule in the same save); cta_words = caption emphasis words of the CTA (default: the cookbook list). pack.nat = [place, cuisine word, people] used in hook lines. pack.remedy = true: a herbal-remedy character (outdoors, no kitchen; counter/stove/oven/fridge name the remedy equivalents). niche = \"skincare\" (2026-12-24): a skincare-ebook character (CLAIRE, JOON, NAOMI); no pack yet, so mkpacks.py cannot build them until a skincare pack mode exists.",
  "GREEK GRANDMA": {
   "face": "greek-grandma.jpg",
   "gender": "f",
@@ -452,5 +452,77 @@
    "fridge": "shaded wooden chest with clay jars of dried roots and leaves",
    "bookdish": "a steaming clay teapot of herbal decoction with dried roots, citrus peel and goji berries"
   }
+ },
+ "CLAIRE": {
+  "face": "claire.jpg",
+  "gender": "f",
+  "country": "France",
+  "cuisine": "French",
+  "pace": 3.0,
+  "niche": "skincare",
+  "language": "Language: English only; every word is spoken in English with a light French accent.",
+  "outfit": "A black short-sleeve V-neck scrub top, small gold stud earrings, no other jewellery.",
+  "environment": "A bright, calm skin clinic: soft beige walls, light wood shelves with plain white skincare bottles and tubes (no readable labels), a white treatment bed with a folded towel, a green plant by a tall window, soft daylight.",
+  "look": [
+   "Long layered honey-blonde hair with lighter highlights, loose waves past her shoulders, the same in every frame.",
+   "Real skin around 55: fine lines, crow's feet, light freckles and visible pores; never smoothed or airbrushed.",
+   "Blue-grey eyes and no visible makeup beyond a natural pink lip."
+  ],
+  "cta": [
+   "In France, women are famous for ageing gracefully with simple skincare tips like this.",
+   "And that's exactly what my book is built around, 99 of these French skincare secrets for you to try.",
+   "You can find it by clicking the blue link on my profile page with a discount.",
+   "Comment yes for more skincare tips like this, and follow so you don't miss the next one."
+  ],
+  "cta_words": ",France,ageing,gracefully,simple,skincare,book,99,French,secrets,blue,link,discount,yes,follow",
+  "key": "claire"
+ },
+ "JOON": {
+  "face": "joon.jpg",
+  "gender": "m",
+  "country": "Korea",
+  "cuisine": "Korean",
+  "pace": 3.0,
+  "niche": "skincare",
+  "language": "Language: English only; every word is spoken in English with a light Korean accent.",
+  "outfit": "A black cotton twill overshirt worn open over a plain black crew-neck T-shirt.",
+  "environment": "A clean, minimal Seoul apartment bathroom: white tiles, a round mirror over a white sink, a light wood shelf with a few plain glass skincare bottles (no readable labels), a folded white towel, soft daylight from a frosted window.",
+  "look": [
+   "Thick black hair with a few grey strands, swept back with loose strands falling over his forehead, the same in every frame.",
+   "Real glowing skin around 45 with visible pores and a natural dewy shine; never smoothed or airbrushed.",
+   "Clean-shaven, no glasses, no jewellery."
+  ],
+  "cta": [
+   "In Korea, this is one of our secrets to getting glass skin, using simple daily rituals like this.",
+   "And that's exactly what my book is built around, 99 of these Korean skincare secrets for you to try.",
+   "You can find it by clicking the blue link on my profile page with a discount.",
+   "Comment yes for more skincare tips like this, and follow so you don't miss the next one."
+  ],
+  "cta_words": ",Korea,secrets,glass,skin,simple,daily,rituals,book,99,Korean,skincare,blue,link,discount,yes,follow",
+  "key": "joon"
+ },
+ "NAOMI": {
+  "face": "naomi.jpg",
+  "gender": "f",
+  "country": "America",
+  "cuisine": "Black",
+  "pace": 3.0,
+  "niche": "skincare",
+  "language": "Language: English only; every word is spoken in English with a natural African-American accent.",
+  "outfit": "A fitted caramel-brown ribbed knit tank top, small gold hoop earrings and a thin gold chain with a round gold Africa pendant.",
+  "environment": "A warm, lived-in home bathroom: cream tiles, a large mirror with warm bulb lights over a wooden vanity, a few plain jars and bottles (no readable labels), a small green plant, soft warm daylight.",
+  "look": [
+   "Long, voluminous black curly hair falling past her shoulders, the same in every frame.",
+   "Real deep-brown skin around 50 with a natural glow, light freckles on the cheeks and visible texture; never smoothed or airbrushed.",
+   "Small gold hoops and the round gold Africa pendant are on in every frame."
+  ],
+  "cta": [
+   "Black don't crack, and simple rituals like this are why.",
+   "My book has 99 more Black skincare secrets just like it.",
+   "You can find it by clicking the blue link on my profile page with a discount.",
+   "Comment yes for more skincare tips like this, and follow so you don't miss the next one."
+  ],
+  "cta_words": ",Black,crack,simple,rituals,book,99,skincare,secrets,blue,link,discount,yes,follow",
+  "key": "naomi"
  }
 }
