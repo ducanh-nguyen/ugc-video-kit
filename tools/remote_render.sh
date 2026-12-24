@@ -9,4 +9,4 @@ rsync -a -e "$S" tools assets "$RENDER_HOST:$R/" || { echo REMOTE_COPY_FAILED; e
 rsync -a --exclude final --exclude edit/cache --exclude edit/qcgrid -e "$S" "jobs/$J" "$RENDER_HOST:$R/jobs/" || { echo REMOTE_COPY_FAILED; exit 1; }
 $S "$RENDER_HOST" "bash $R/tools/render_job.sh '$J'" || { echo REMOTE_RENDER_FAILED; exit 1; }
 mkdir -p "jobs/$J/final"
-rsync -a --exclude cache -e "$S" "$RENDER_HOST:$R/jobs/$J/edit/" "jobs/$J/edit/" && rsync -a -e "$S" "$RENDER_HOST:$R/jobs/$J/final/" "jobs/$J/final/" && echo REMOTE_RENDER_DONE
+rsync -a --exclude cache -e "$S" "$RENDER_HOST:$R/jobs/$J/edit/" "jobs/$J/edit/" && rsync -a -e "$S" "$RENDER_HOST:$R/jobs/$J/final/" "jobs/$J/final/" && { rsync -a -e "$S" "$RENDER_HOST:$R/jobs/$J/qc/" "jobs/$J/qc/" 2>/dev/null; echo REMOTE_RENDER_DONE; }
