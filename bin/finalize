@@ -16,6 +16,12 @@ if "$PY" tools/check_1080p.py "$J" | tee -a "logs/upscale_$s.log" | grep -q "RES
 # at most 2 renders at once (2026-12-15: three 4K renders at ~6.5 GB each ran the 23 GB server out of memory and two were killed)
 # slots (owner 2026-12-24 "rebalance it"): with RENDER_HOST set, ALL renders go to the render-only server, 4 at once;
 # this server (busy with Flow lanes, downloads, speech checks) renders only when a remote render fails (2 slots)
+# owner 2026-12-24 ("the biggest problem is where we have to keep repeatedly re-rendering"): a render that fails ONLY the
+# 0.2 s dead-space check is fixed and rendered again here by itself (tools/pausefix.py: freeze every clip edge, trim each
+# pause, merge drops), up to PAUSEFIX_TRIES (3) times, with no wait for Claude between tries. A script failure is never auto-fixed.
+PF=0; PFMAX=${PAUSEFIX_TRIES:-3}
+while :; do
+RT0=$(date +%s)
 done_=0
 while [ $done_ = 0 ]; do
   if [ -n "$RENDER_HOST" ]; then SLOTS="remote1 remote2 remote3 remote4"; else SLOTS="render1 render2"; fi
@@ -31,11 +37,11 @@ done
 F=$(ls -t "$J"/final/*_1080p60_captions.mp4 2>/dev/null | head -1)
 # 4K delivery file (user, 2026-12-14): written by the same render; missing = the render did not finish
 # 2026-12-24: no 4K file check, 4K is off unless a pack has "allow4k": true
-[ "$(stat -c %Y "$F" 2>/dev/null || echo 0)" -ge "$T0" ] || { echo "$(date +%H:%M) FINAL_BAD $s :: EDIT CRASHED, final not rewritten (see logs/final_$s.log)"; exit 1; }
+[ "$(stat -c %Y "$F" 2>/dev/null || echo 0)" -ge "$RT0" ] || { echo "$(date +%H:%M) FINAL_BAD $s :: EDIT CRASHED, final not rewritten (see logs/final_$s.log)"; exit 1; }
 # jump check + glitch scan + script/dead-space check: tools/post_checks.sh, run where the video was rendered (render server
 # inside render_job.sh, owner 2026-12-24 "rebalance it"). Results missing or older than this run = run them here.
 P="$J/edit"
-{ [ "$(stat -c %Y "$P/post_done.txt" 2>/dev/null || echo 0)" -ge "$T0" ] && [ "$(cat "$P/post_done.txt")" = "$(basename "$F")" ] && echo "post checks: from the render server"; } >> "logs/final_$s.log" \
+{ [ "$(stat -c %Y "$P/post_done.txt" 2>/dev/null || echo 0)" -ge "$RT0" ] && [ "$(cat "$P/post_done.txt")" = "$(basename "$F")" ] && echo "post checks: from the render server"; } >> "logs/final_$s.log" \
   || bash tools/post_checks.sh "$J" >> "logs/final_$s.log" 2>&1
 r=$(cat "$P/post_jump.txt" 2>/dev/null); echo "$r" >> "logs/final_$s.log"
 # glitch scan (owner 2026-12-22: problems the owner caught at review): jumps, double cuts + morph sheets that must be looked at
@@ -44,6 +50,15 @@ GN=$(echo "$G" | grep -c "^GLITCH "); GS=$(echo "$G" | grep -c "_morph[0-9]*.jpg
 GL="| GLITCH SCAN: $GN flag(s) (logs/final_$s.log) + $GS morph sheet(s) in qc/morph: look at all of them before the board"
 # owner 2026-12-24: the video must say the script word for word, with no silence over 0.2 s, or it never reaches the board
 FC=$(cat "$P/post_final.txt" 2>/dev/null); FCR=$(cat "$P/post_final_rc.txt" 2>/dev/null || echo 1); echo "$FC" >> "logs/final_$s.log"
+if [ "$FCR" != 0 ] && echo "$FC" | grep -q "^DEAD_BAD" && ! echo "$FC" | grep -q "^SCRIPT_BAD" && [ $PF -lt $PFMAX ]; then
+  if "$PY" tools/pausefix.py "$J" > "logs/pausefix_$s.log" 2>&1; then
+    PF=$((PF+1)); cp "logs/final_$s.log" "logs/final_$s.try$PF.log"
+    echo "$(date +%H:%M) PAUSEFIX $s :: $(grep -m1 PAUSEFIX "logs/pausefix_$s.log"), rendering again by itself"; continue
+  fi
+fi
+break
+done
+PFN=""; [ $PF -gt 0 ] && PFN="| after $PF pause fix(es): if a word is missing, a trim may have cut it (pack before the last fix: input/pack.json.pausefix_*)"
 suggest_check "video $s finished"
-if [ $FCR != 0 ]; then echo "$(date +%H:%M) FINAL_BAD $s :: $(echo "$FC" | grep -E "_BAD" | tr "\n" " ") $GL"; exit 1; fi
+if [ $FCR != 0 ]; then echo "$(date +%H:%M) FINAL_BAD $s :: $(echo "$FC" | grep -E "_BAD" | tr "\n" " ") $GL $PFN"; exit 1; fi
 if echo "$r" | grep -q "FLASHES (shot shorter than 0.4 s): \[\]" && echo "$r" | grep -q "FREEZES (picture still >= 0.3 s): \[\]"; then echo "$(date +%H:%M) FINAL_OK $s $(echo "$r" | grep -q "LONG HOLDS.*: \[\]" || echo "(LONG HOLDS: see log)") $GL"; else echo "$(date +%H:%M) FINAL_BAD $s :: $r"; fi

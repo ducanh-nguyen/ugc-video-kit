@@ -3,6 +3,7 @@
 Every Flow account in the settings file has 3 lanes (pool lanes pA1-3, pB1-3 ...; `fq accounts` lists them; lane.py, one request at a time each). Jobs from the owner
 and the editor go into the same lanes, so an account never gets more traffic than on a normal one-person day.
   fq add SLUG photos N[,N...]|all     queue photos of a job      fq add SLUG clips N[,N...]|all   queue clips
+  fq move SLUG LETTER                 move a job's waiting photos/clips to account LETTER, with 2K copies of its photos first
   fq start                            start every pool lane that is not running (always with the OWNER's settings file)
   fq status                           what is waiting / done per account, owner and editor apart
   fq stop                             stop all pool lanes after their current item
@@ -66,6 +67,29 @@ def items(j, kind, which):
         if not allN: sys.exit(f"FQ_ERROR cannot list {key} of {os.path.basename(j)}: give the numbers (1,2,3)")
         return allN
     return [int(x) for x in re.split(r"[,\s]+", which) if x]
+def photos_of(j, kind, nums):
+    """the picked photos the given clips (their start photo) or photos (their attached photos) need: {item: [photo, ...]}"""
+    p = json.load(open(f"{j}/input/pack.json")); out = {}
+    for n in nums:
+        if kind == "clips":
+            c = next((x for x in p.get("clips") or [] if str(x.get("n")) == str(n)), None) or {}
+            ph = str(c.get("image") or "").upper().replace("P", "").strip(); out[n] = [int(ph)] if ph.isdigit() else []
+        else:
+            fr = next((x for x in p.get("frames") or [] if str(x.get("n")) == str(n)), None) or {}
+            out[n] = [int(m.group(1)) for l in fr.get("attach") or [] for m in [re.fullmatch(r"(?:photo|frame|f)\s*[:#]?\s*(\d+)", str(l).strip(), re.I)] if m]
+    return out
+def need_copies(j, kind, nums, var):
+    """owner 2026-12-24 (approved): a job that runs on another account takes its photos with it. Picked photos that live on
+    another account and have no 2K copy on `var`'s account yet; add() queues an M line for each (tools/move2k.py: Google's
+    own 2K file of the picked photo, uploaded as it is), ahead of the lines that need it. A photo with no pick yet is left:
+    its line waits and the guard alerts NEEDS PICK (and queues the copy once it is picked)."""
+    sys.path.insert(0, f"{KIT}/tools"); import flow_api as f
+    mail = cfgvals().get(var, "").strip().lower(); st = f.load_state(j); mv = f.load_moved(j).get(mail) or {}; need = set()
+    for ph in photos_of(j, kind, nums).values():
+        for k in ph:
+            pid = ((st.get("picks") or {}).get(str(k)) or {}).get("id")
+            if pid and f.id_email(pid).lower() not in ("", mail) and (mv.get(str(k)) or {}).get("src") != pid: need.add(k)
+    return sorted(need)
 def add(slug, kind, which):
     os.makedirs(D, exist_ok=True); j = job(slug); af = f"{j}/input/account"
     if os.path.exists(af) and open(af).read().strip() in ACCTS: acct = open(af).read().strip(); how = "kept (job already on it)"
@@ -73,7 +97,8 @@ def add(slug, kind, which):
         load = {a: sum(len(pending(n)) for n in lanes(a)) for a in ACCTS}
         acct = min(ACCTS, key=lambda a: (load[a], list(ACCTS).index(a))); open(af, "w").write(acct + "\n"); how = f"least busy {load}"
     cfg = os.environ.get("KIT_CONFIG", OWNER_CFG); open(f"{j}/input/kit_config", "w").write(cfg + "\n")
-    L = "P" if kind == "photos" else "C"; new = [f"{L} {slug} {n}" for n in items(j, kind, which)]
+    L = "P" if kind == "photos" else "C"; nums = items(j, kind, which)
+    cp = need_copies(j, kind, nums, ACCTS[acct]); new = [f"M {slug} {k} {ACCTS[acct]}" for k in cp] + [f"{L} {slug} {n}" for n in nums]
     n = min(lanes(acct), key=lambda x: len(pending(x))); lk = locked(n)
     t = rd(f"{D}/{n}.txt"); d = set(rd(f"{D}/{n}.done"))
     for l in new:
@@ -84,8 +109,25 @@ def add(slug, kind, which):
         else:
             k = next((i for i, x in enumerate(t) if is_ed(x) and x not in d), len(t)); t.insert(k, l)
     open(f"{D}/{n}.txt.new", "w").write("".join(x + "\n" for x in t)); os.replace(f"{D}/{n}.txt.new", f"{D}/{n}.txt"); lk.close()
-    print(f"FQ_ADDED {len(new)} {kind} of {slug} -> account {acct} lane {n} ({how})")
+    print(f"FQ_ADDED {len(nums)} {kind} of {slug} -> account {acct} lane {n} ({how})" + (f" + 2K copies of photo(s) {','.join(map(str, cp))} first" if cp else ""))
     if not any(running(x) for x in lanes(acct)): print("FQ_WARN no pool lane is running on account", acct, "- run: fq start")
+def move(slug, L):
+    """fq move SLUG ACCOUNT_LETTER (owner 2026-12-24): move a job's waiting photos and clips to another account in one step.
+    Takes its waiting P/C lines out of every lane, writes the new account to input/account, then adds them again there,
+    so the 2K photo copies (M lines) are queued ahead of them by add(). Downloads (U) stay where their clips were made."""
+    if L not in ACCTS: sys.exit(f"FQ_ERROR no account {L} (accounts: {' '.join(ACCTS)})")
+    j = job(slug); got = {"P": set(), "C": set()}
+    for f in glob.glob(f"{D}/*.txt"):
+        n = os.path.basename(f)[:-4]; lk = locked(n); d = set(rd(f"{D}/{n}.done")) | set(rd(f"{D}/{n}.bad")); keep = []
+        for x in rd(f):
+            p = x.split()
+            if len(p) > 2 and p[1] == slug and p[0] in got and x not in d: got[p[0]].add(int(p[2]))
+            else: keep.append(x)
+        open(f + ".new", "w").write("".join(x + "\n" for x in keep)); os.replace(f + ".new", f); lk.close()
+    open(f"{j}/input/account", "w").write(L + "\n")
+    print(f"FQ_MOVE {slug} -> account {L}: {len(got['P'])} photo(s), {len(got['C'])} clip(s) waiting")
+    if got["P"]: add(slug, "photos", ",".join(map(str, sorted(got["P"]))))
+    if got["C"]: add(slug, "clips", ",".join(map(str, sorted(got["C"]))))
 def start():
     for a, var in ACCTS.items():
         for n in lanes(a):
@@ -106,6 +148,7 @@ def stop():
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["add"] and len(a) == 4 and a[2] in ("photos", "clips"): add(a[1], a[2], a[3])
+    elif a[:1] == ["move"] and len(a) == 3: move(a[1], a[2].upper())
     elif a[:1] == ["start"]:
         for f in glob.glob(f"{D}/p[A-J][0-9].stop"): os.remove(f)
         start()

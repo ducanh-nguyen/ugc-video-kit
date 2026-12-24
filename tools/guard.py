@@ -100,6 +100,51 @@ for n, v in L.items():
         have = set(rd(f"{D}/{tgt}.txt"))
         open(f"{D}/{tgt}.txt", "a").write("".join(x + "\n" for x in dict.fromkeys(lines) if x not in have or x[0] == "C"))
     alert(f"{n}|moved|{now}", f"QUOTA on {n} ({L[n][-1]}): moved {len(mv)} clip(s) to {tgt} ({L[tgt][-1]}) with 2K photo copies")
+# ---- 2b: lines stuck on WAIT (owner 2026-12-24, approved: Skincare's photo lanes waited 1.5 h for picks and nothing fired,
+# because a waiting lane logs START/WAIT every minute and never looks quiet). A line that has waited 10+ min:
+#   no pick yet for the photo it needs  -> alert "NEEDS PICK" (the owner's PC plays a 3-minute sound: tools/pc_alarm.ps1)
+#   picked, but on another account      -> its 2K copy (M line) is queued at the front of that lane by itself, and noted
+def waits(n):
+    first, last = {}, {}
+    for l in rd(f"{D}/{n}.out")[-600:]:
+        m = re.match(r"(\S+ \S+) (WAIT|DONE) (.+)$", l)
+        if not m: continue
+        t = stamp(l) or 0; x = m[3].split(" |")[0].strip()
+        if m[2] == "DONE": first.pop(x, None); last.pop(x, None)
+        else: first.setdefault(x, t); last[x] = t
+    return {x: first[x] for x in first if now - last[x] < 300 and now - first[x] >= 600}
+sys.path.insert(0, os.path.join(_KIT, "tools"))
+try:
+    import fq as FQ, flow_api as FA
+except Exception as e: FQ = None; open(LOG, "a").write(f"  (guard: needs-pick check off: {type(e).__name__})\n")
+for n, v in (L.items() if FQ else []):
+    w = {x: t for x, t in waits(n).items() if x not in set(rd(f"{D}/{n}.done"))}
+    if not w: continue
+    mail = ENV.get(v, "").strip().lower(); nopick, copy = {}, {}
+    for x, t0 in w.items():
+        p = x.split()
+        if len(p) < 3 or p[0] not in ("P", "C"): continue
+        try:
+            j = FQ.job(p[1]); st = FA.load_state(j); mv = FA.load_moved(j).get(mail) or {}
+            for k in FQ.photos_of(j, "clips" if p[0] == "C" else "photos", [int(p[2])]).get(int(p[2]), []):
+                pid = ((st.get("picks") or {}).get(str(k)) or {}).get("id")
+                if not pid: nopick.setdefault(p[1], {}).setdefault(k, t0)
+                elif FA.id_email(pid).lower() not in ("", mail) and (mv.get(str(k)) or {}).get("src") != pid: copy.setdefault(p[1], set()).add(k)
+        except (Exception, SystemExit) as e: open(LOG, "a").write(f"  (guard: {x}: {type(e).__name__})\n")
+    for sl, ph in nopick.items():
+        t0 = min(ph.values())
+        alert(f"needpick|{sl}|{','.join(map(str, sorted(ph)))}|{int(now // 3600)}",
+              f"NEEDS PICK {sl}: photo(s) {', '.join(map(str, sorted(ph)))} have no pick; lane {n} waiting since {time.strftime('%H:%M', time.localtime(t0))} ({int((now - t0) / 60)} min)")
+    for sl, ph in copy.items():
+        add_ = [f"M {sl} {k} {v}" for k in sorted(ph)]
+        with open(f"{D}/{n}.txt.lock", "w") as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            t = rd(f"{D}/{n}.txt"); d = set(rd(f"{D}/{n}.done"))
+            new = [x for x in add_ if x not in t or x in d]
+            if new:
+                open(f"{D}/{n}.done", "w").write("".join(x + "\n" for x in rd(f"{D}/{n}.done") if x not in new))
+                open(f"{D}/{n}.txt", "w").write("".join(x + "\n" for x in new + [y for y in t if y not in new]))
+        if new: alert(f"copy|{sl}|{n}|{','.join(map(str, sorted(ph)))}", f"PHOTO COPY {sl}: photo(s) {', '.join(map(str, sorted(ph)))} were on another account; 2K copy queued first in lane {n}")
 # ---- 3: posts, every 15 min
 if time.localtime().tm_min % 15 == 0 or "--posts" in sys.argv:
     for led in glob.glob(f"{KIT}/jobs/*/final/posted.json"):

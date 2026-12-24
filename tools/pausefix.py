@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""pausefix.py JOBDIR : owner 2026-12-24 ("the biggest problem is where we have to keep repeatedly re-rendering").
+Run by bin/finalize by itself when a render fails ONLY the 0.2 s dead-space check (DEAD_BAD, script OK). It turns the
+fix every chat wrote by hand on 2026-12-24 (freeze.py / joinfix.py / dropfix.py in /root) into one kit tool:
+  1. FREEZE   every clip's start/end is written into edit.start_at / edit.end_at exactly as the last render used them, and
+              edit.auto_trim is emptied, so the voice trim can no longer move them on the next render (it kept undoing
+              the join trims: Skincare 2026-12-24, 4 renders lost per video).
+  2. JOINS    a pause across a join of two clips: the end of the first and the start of the second are pulled in,
+              leaving 0.07 s of air each side (0.14 s in all, under 0.2 s).
+  3. INSIDE   a pause inside one clip (or across a split of the same clip): an edit.drop span cut out on camera, 0.07 s of
+              air kept each side (owner 2026-12-24: "with pauses you can just trim", "Cut pauses, jumps OK").
+  4. MERGE    drop spans of one clip that touch or overlap become one span (Joon 2026-12-24: one cut written 5 times,
+              each a bit narrower than the silence, so the pause never went).
+Reads edit/auto_report.json (pauses_left, caption_zones) and the last run's SEG lines in edit/auto_edit.log.
+Backs up input/pack.json to input/pack.json.pausefix_<try> first. Exit 0 = pack changed (render again),
+2 = nothing it can fix (Claude looks)."""
+import json, os, re, shutil, sys
+J = os.path.abspath(sys.argv[1]); AIR = 0.07; MAXGAP = 0.2
+rep = json.load(open(f"{J}/edit/auto_report.json"))
+z = rep.get("caption_zones") or ""; cta0 = float(z.split("-")[0]) if z else 10 ** 6
+P = [(float(t), float(d)) for t, d in rep.get("pauses_left") or [] if float(d) > MAXGAP and float(t) < cta0]
+segs = []
+for l in open(f"{J}/edit/auto_edit.log", encoding="utf-8", errors="replace"):
+    m = re.match(r"\s*SEG (C\d+) ([\d.]+)-([\d.]+) at ([\d.]+) len ([\d.]+)", l)
+    if m:
+        c, *v = m.groups(); s, e, o, n = map(float, v)
+        if segs and o < segs[-1][3]: segs = []   # a new run in the same log: keep only the last one
+        segs.append((c, s, e, o, n))
+if not P: print("PAUSEFIX nothing to fix (no pause over 0.2 s before the CTA)"); sys.exit(2)
+if not segs: print("PAUSEFIX no SEG lines in edit/auto_edit.log: cannot map the pauses to clips"); sys.exit(2)
+pk = f"{J}/input/pack.json"; p = json.load(open(pk, encoding="utf-8")); ed = p.setdefault("edit", {})
+tr = int(ed.get("pausefix_try", 0)) + 1; shutil.copy(pk, f"{pk}.pausefix_{tr}")
+EA, SA, DR = ed.setdefault("end_at", {}), ed.setdefault("start_at", {}), ed.setdefault("drop", {})
+k = lambda c: str(int(c[1:]))
+first, last = {}, {}
+for c, s, e, o, n in segs: first.setdefault(c, s); last[c] = e
+for c in first: SA[k(c)] = round(first[c], 2); EA[k(c)] = round(last[c], 2)   # 1. freeze
+log, miss = [], []
+for t, d in P:
+    j = next((i for i in range(len(segs) - 1) if t - 0.05 < segs[i + 1][3] < t + d + 0.05), None)
+    if j is not None:
+        X, Y = segs[j], segs[j + 1]; B = Y[3]; pre, post = max(0, B - t), max(0, t + d - B)
+        cp, cq = max(0, pre - AIR), max(0, post - AIR)
+        if X[0] != Y[0]:   # 2. join of two clips
+            if cp > 0.005: EA[k(X[0])] = round(EA[k(X[0])] - cp, 2) if X[2] == last[X[0]] else EA[k(X[0])]
+            if cq > 0.005: SA[k(Y[0])] = round(SA[k(Y[0])] + cq, 2) if Y[1] == first[Y[0]] else SA[k(Y[0])]
+            if X[2] != last[X[0]] and cp > 0.005: DR.setdefault(k(X[0]), []).append([round(X[2] - cp, 2), round(X[2], 2)])
+            if Y[1] != first[Y[0]] and cq > 0.005: DR.setdefault(k(Y[0]), []).append([round(Y[1], 2), round(Y[1] + cq, 2)])
+            log.append(f"{t:.2f}s join {X[0]}/{Y[0]} -{cp:.2f}/-{cq:.2f}")
+        else:              # 3. split inside one clip
+            DR.setdefault(k(X[0]), []).append([round(X[2] - cp, 2), round(Y[1] + cq, 2)]); log.append(f"{t:.2f}s split {X[0]}")
+        continue
+    x = next((x for x in segs if x[3] <= t < x[3] + x[4]), None)
+    if not x: miss.append(f"{t:.2f}s"); continue
+    c, s, e, o, n = x; a, b = round(s + (t - o) + AIR, 2), round(s + (t + d - o) - AIR, 2)
+    if b - a > 0.02: DR.setdefault(k(c), []).append([a, b]); log.append(f"{t:.2f}s in {c} {a}-{b}")
+for c, spans in list(DR.items()):   # 4. merge
+    out = []
+    for a, b in sorted((float(a), float(b)) for a, b in spans):
+        if out and a <= out[-1][1] + 0.02: out[-1][1] = max(out[-1][1], b)
+        else: out.append([a, b])
+    DR[c] = [[round(a, 2), round(b, 2)] for a, b in out]
+ed["auto_trim"] = {"end": [], "start": []}; ed["pausefix_try"] = tr
+json.dump(p, open(pk + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(pk + ".tmp", pk)
+print(f"PAUSEFIX try {tr}: {len(log)} pause(s) cut, every clip edge frozen" + (f", NOT FOUND {', '.join(miss)}" if miss else ""))
+for l in log: print("  " + l)
+sys.exit(0 if log else 2)
