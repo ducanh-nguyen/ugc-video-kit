@@ -53,8 +53,13 @@ def state(n, now):
     for l in L:
         t = stamp(l) or 0
         if " QUOTA " in l and now - t < QUOTA_S: q = True
-        if " REFUSED " in l and now - t < 3 * 3600: rf = True
+        if " REFUSED " in l and now - t < 900: rf = True
+    if resting(n): rf = True
     return q, rf, (now - (stamp(L[-1]) or now)) / 60 if L else 0
+def resting(n):
+    """NAME.rest = epoch until which the lane sleeps (written below when an account is refused 10 min in a row)"""
+    try: return float(open(f"{D}/{n}.rest").read().split()[0]) > time.time()
+    except (OSError, ValueError, IndexError): return False
 def dead(n, now):
     """lane ended, or its account hangs, in the last 3 h: never move clips onto it (12-24: E was dead, 34 clips moved there)"""
     for l in rd(f"{D}/{n}.out")[-80:]:
@@ -75,8 +80,8 @@ for n, v in L.items():
     for l in L_out[-20:]:
         t = stamp(l) or 0
         if now - t > 1800: continue
-        for w in ("LANE_END", "REFUSED", "PREFLIGHT_FAIL"):
-            if f" {w}" in l: alert(f"{n}|{l[:14]}|{w}", f"LANE {n}: {l[15:200]}")
+        for w in ("LANE_END", "REFUSED", "PREFLIGHT_FAIL"):   # REFUSED: once an hour per lane (lanes retry every 2 min now)
+            if f" {w}" in l: alert(f"{n}|refused|{int(now // 3600)}" if w == "REFUSED" else f"{n}|{l[:14]}|{w}", f"LANE {n}: {l[15:200]}")
     if pend(n, "PC") and not q and not rf and quiet > 10:
         alert(f"{n}|quiet|{int(now // 3600)}", f"LANE {n} quiet {int(quiet)} min with {len(pend(n, 'PC'))} line(s) left")
     if not q: continue
@@ -100,6 +105,54 @@ for n, v in L.items():
         have = set(rd(f"{D}/{tgt}.txt"))
         open(f"{D}/{tgt}.txt", "a").write("".join(x + "\n" for x in dict.fromkeys(lines) if x not in have or x[0] == "C"))
     alert(f"{n}|moved|{now}", f"QUOTA on {n} ({L[n][-1]}): moved {len(mv)} clip(s) to {tgt} ({L[tgt][-1]}) with 2K photo copies")
+# ---- 1b: refusal streak (owner 2026-12-24: "Ok for move but only rest the account if continuously error for 10 min").
+# An account whose lanes have been REFUSED for 10+ min with no success in between (and still refused in the last 5 min):
+# its waiting jobs move to the least busy healthy account (fq move: 2K photo copies first), its first lane rests 30 min
+# and its other lanes rest until that first lane has made something again (then they are let go here). Any DONE ends a streak.
+import contextlib, io
+sys.path.insert(0, os.path.join(_KIT, "tools"))
+try: import fq as FQ0
+except Exception: FQ0 = None
+def evts(ns):
+    ev = []
+    for m in ns:
+        for l in rd(f"{D}/{m}.out")[-400:]:
+            t = stamp(l)
+            if t and now - t < 7200 and (" REFUSED " in l or " DONE " in l): ev.append((t, "R" if " REFUSED " in l else "D", m))
+    return sorted(ev)
+def rest_of(m):
+    try: return float(open(f"{D}/{m}.rest").read().split()[0])
+    except (OSError, ValueError, IndexError): return None
+letter = {v: k for k, v in (FQ0.ACCTS.items() if FQ0 else [])}
+for v, ns in acct.items():
+    ns = sorted(ns); ev = evts(ns); lead = ns[0]
+    # staged return: the first lane's rest is over and it has made something since => let the others go
+    r0 = rest_of(lead)
+    if r0 is not None and r0 <= now and any(k == "D" and m == lead and t > r0 for t, k, m in ev):
+        for m in ns:
+            try: os.remove(f"{D}/{m}.rest")
+            except OSError: pass
+        alert(f"{v}|back|{int(r0)}", f"ACCOUNT {letter.get(v, '?')}: first lane worked after its rest, all lanes back")
+        continue
+    if any(resting(m) for m in ns) or not FQ0 or v not in letter: continue
+    lastd = max([t for t, k, m in ev if k == "D"], default=0); st_ = [t for t, k, m in ev if k == "R" and t > lastd]
+    if not st_ or now - st_[-1] > 300 or st_[-1] - st_[0] < 600: continue
+    ok = [w for w, ms in acct.items() if w != v and w in letter and not any(st[m][1] or dead(m, now) for m in ms)]
+    slugs = sorted({x.split()[1] for m in ns for x in pend(m, "PC")})
+    moved = []
+    if ok:
+        for sl in slugs:
+            tgt = min(ok, key=lambda w: sum(len(pend(m, "PCM")) for m in acct[w]))
+            buf = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(buf): FQ0.move(sl, letter[tgt])
+                moved.append(f"{sl}->{letter[tgt]}")
+            except (Exception, SystemExit) as e: open(LOG, "a").write(f"  (guard: move {sl}: {type(e).__name__} {str(e)[:120]})\n")
+    open(f"{D}/{lead}.rest", "w").write(f"{now + 1800}\n")
+    for m in ns[1:]: open(f"{D}/{m}.rest", "w").write(f"{now + 3 * 3600}\n")
+    alert(f"{v}|streak|{int(st_[0])}", f"ACCOUNT {letter[v]}: refused for {int((st_[-1] - st_[0]) / 60)} min in a row; "
+          + (f"moved {', '.join(moved)} (2K photo copies first); " if moved else ("nothing waiting to move; " if ok or not slugs else "NO healthy account to move to; "))
+          + f"resting: lane {lead} until {time.strftime('%H:%M', time.localtime(now + 1800))}, the others until it works again")
 # ---- 2b: lines stuck on WAIT (owner 2026-12-24, approved: Skincare's photo lanes waited 1.5 h for picks and nothing fired,
 # because a waiting lane logs START/WAIT every minute and never looks quiet). A line that has waited 10+ min:
 #   no pick yet for the photo it needs  -> alert "NEEDS PICK" (the owner's PC plays a 3-minute sound: tools/pc_alarm.ps1)

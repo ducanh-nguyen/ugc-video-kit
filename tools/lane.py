@@ -2,8 +2,8 @@
 """lane.py NAME ACCOUNT_VAR [--gap 60] [--rest 10800] : one Flow request at a time on ONE account (user, 2026-12-19/20).
 Queue /root/lanes/NAME.txt, one item per line (add lines any time); finished lines go to NAME.done, log NAME.log.
   P slug n  make photo n   |  C slug n  make clip n  |  U slug n  1080p download of clip n  |  M slug n VAR  copy picked photo n (2K) to account VAR
-The first line that can run is run; a line whose photo is not here yet (NOT_MOVED / no pick) waits. A refusal ends the lane at once
-and the owner is told; --rest N seconds = rest, then go on by itself (user, 2026-12-21 later: "dont wait for me on these things, go ahead": start lanes with --rest 1800).
+The first line that can run is run; a line whose photo is not here yet (NOT_MOVED / no pick) waits. A refusal (owner 2026-12-24):
+wait 2 min and try again; 10 min of refusals in a row => the guard moves the work and writes NAME.rest (lane sleeps until then); --rest N seconds = rest, then go on by itself (user, 2026-12-21 later: "dont wait for me on these things, go ahead": start lanes with --rest 1800).
 A clip quota (USER_QUOTA_REACHED) pauses only the clips, 35 min. Two other failures of a line = it goes to NAME.bad and the lane goes on;
 3 bad lines in a row end the lane. Stop: touch /root/lanes/NAME.stop"""
 import argparse, fcntl, glob, os, re, signal, subprocess, sys, time
@@ -75,7 +75,16 @@ if a.no_u and not TOOL:   # owner 2026-12-22 "why did this happen": lanes ran wi
         say("download lane started:", a.name)
     else: say("download lane already running:", a.name)
 fails, badrow, waiting, noclip = {}, 0, {}, 0
+def rest_until():
+    """NAME.rest holds an epoch written by tools/guard.py (owner 2026-12-24: rest an account refused 10 min in a row)"""
+    try: return float(open(f"{B}.rest").read().split()[0])
+    except (OSError, ValueError, IndexError): return 0
+rested = False
 while not os.path.exists(f"{B}.stop"):
+    if rest_until() > time.time():
+        if not rested: say("RESTING until", time.strftime("%H:%M", time.localtime(rest_until()))); rested = True
+        time.sleep(5); continue
+    if rested: say("REST_OVER back to work"); rested = False
     skip = set(rd(f"{B}.done")) | set(rd(f"{B}.bad")); now = time.time()
     l = next((x for x in rd(f"{B}.txt") if x not in skip and waiting.get(x, 0) < now and not (a.no_u and x[0] == "U") and not (x[0] == "C" and noclip > now)), None)
     if not l: time.sleep(5); continue
@@ -87,7 +96,11 @@ while not os.path.exists(f"{B}.stop"):
     if o == "HUNG": waiting[l] = time.time() + 300; say("HUNG", l, "tried again in 5 min"); time.sleep(a.gap); continue
     if "NOT_MOVED" in o or "has no pick yet" in o or "has no picked photo yet" in o or "its picked Flow id does not match" in o: waiting[l] = time.time() + 60; say("WAIT", l); time.sleep(0.2); continue
     if "UNUSUAL_ACTIVITY" in U or "CAPTCHA" in U or "HTTP 403" in U:
-        if a.rest <= 0: say("REFUSED", l, "lane stopped, the owner decides"); say("LANE_END refused"); break
+        if a.rest <= 0:   # owner 2026-12-24: a refusal no longer stops the lane. Wait 2 min and try again on the same account;
+            # refused for 10 min in a row => tools/guard.py moves the account's waiting jobs (with 2K photo copies) and rests it
+            say("REFUSED", l, "try again in 2 min"); t = time.time() + 120
+            while time.time() < t and not os.path.exists(f"{B}.stop"): time.sleep(5)
+            continue
         say("REFUSED", l, "rest until", time.strftime("%H:%M", time.localtime(time.time() + a.rest)))
         t = time.time() + a.rest
         while time.time() < t and not os.path.exists(f"{B}.stop"): time.sleep(min(5, a.rest))

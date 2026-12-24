@@ -53,6 +53,10 @@ def pending(n):
     d = set(rd(f"{D}/{n}.done")) | set(rd(f"{D}/{n}.bad")); return [x for x in rd(f"{D}/{n}.txt") if x not in d]
 def locked(n):
     f = open(f"{D}/{n}.txt.lock", "a"); fcntl.flock(f, fcntl.LOCK_EX); return f
+def resting(n):
+    """the guard rests an account refused 10 min in a row: NAME.rest holds the epoch the lane sleeps until"""
+    try: return float(open(f"{D}/{n}.rest").read().split()[0]) > time.time()
+    except (OSError, ValueError, IndexError): return False
 def is_ed(line): return line.split()[1].startswith("ed-") if len(line.split()) > 1 else False
 def running(n, tool="lane.py"):
     for d in glob.glob("/proc/[0-9]*/cmdline"):
@@ -95,7 +99,8 @@ def add(slug, kind, which):
     if os.path.exists(af) and open(af).read().strip() in ACCTS: acct = open(af).read().strip(); how = "kept (job already on it)"
     else:
         load = {a: sum(len(pending(n)) for n in lanes(a)) for a in ACCTS}
-        acct = min(ACCTS, key=lambda a: (load[a], list(ACCTS).index(a))); open(af, "w").write(acct + "\n"); how = f"least busy {load}"
+        free = [a for a in ACCTS if not resting(lanes(a)[0])] or list(ACCTS)   # owner 2026-12-24: never a resting account
+        acct = min(free, key=lambda a: (load[a], list(ACCTS).index(a))); open(af, "w").write(acct + "\n"); how = f"least busy {load}"
     cfg = os.environ.get("KIT_CONFIG", OWNER_CFG); open(f"{j}/input/kit_config", "w").write(cfg + "\n")
     L = "P" if kind == "photos" else "C"; nums = items(j, kind, which)
     cp = need_copies(j, kind, nums, ACCTS[acct]); new = [f"M {slug} {k} {ACCTS[acct]}" for k in cp] + [f"{L} {slug} {n}" for n in nums]
