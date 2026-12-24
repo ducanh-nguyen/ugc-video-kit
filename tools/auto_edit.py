@@ -27,7 +27,8 @@ TCC = os.path.join(HERE, "talking-clip-cut"); PY = sys.executable
 FPS, LEAD = 24, 0.125
 # tight pacing (user reference 3.mp4, 2026-12-08: no pause over ~0.3 s, median 0.16 s): every pause over MAXP inside a
 # talking clip is shortened to KEEP under a cutaway; pauses at joins are trimmed to JOIN_IN / JOIN_END (after . ? !)
-MAXP, KEEP, JOIN_IN, JOIN_END = 0.25, 0.18, 0.16, 0.20
+MAXP, KEEP, JOIN_IN, JOIN_END = 0.20, 0.18, 0.16, 0.20
+DEADSPACE = 0.20   # owner 2026-12-24: no silence over 0.2 s anywhere (plain mode too, on camera and under overlays)
 MIN_BACK = 1.2  # the speaker never shows for less than this between two overlays (no flashes)
 MAXP_CTA = 0.6   # CTA: fewer cutaways so viewers stay on the speaker and the book (user, 2026-12-08)
 
@@ -387,15 +388,15 @@ def main():
             ok = [sp for sp in USPAN.get(s["clip"], [])]
             # Filmora-style silence removal (user 2026-12-09): silences over 0.5 s go, 0.1 s of air kept each side of speech.
             # Under an overlay the cut is invisible; on camera it becomes a 0.2 s dissolve (no jump).
-            for p0, p1 in pauses(vo, 0.4):
+            for p0, p1 in pauses(vo, DEADSPACE):
                 under = any(u0 + 0.1 <= s["s"] + p0 and s["s"] + p1 <= u1 - 0.1 for u0, u1 in ok)
                 a0 = s["s"] + p0 + 0.1; b0 = s["s"] + p1 - 0.1
                 if not under and auto_keep: continue
                 if not under:
                     # user 2026-12-11: "with the pauses, we just need to trim it": a pause over 0.4 s on camera is cut
                     # down to ~0.24 s of air (0.12 s each side of speech), a plain cut in the middle of the silence
-                    if not spec.get("trim_on_camera", True) or p1 - p0 <= 0.4: continue
-                    a0 = s["s"] + p0 + 0.12; b0 = s["s"] + p1 - 0.12
+                    if not spec.get("trim_on_camera", True) or p1 - p0 <= DEADSPACE: continue
+                    a0 = s["s"] + p0 + 0.09; b0 = s["s"] + p1 - 0.09
                 prev = [(w0, e1) for w0, e1, ss in sw.get(s["clip"], []) if ss and w0 < s["s"] + p0 + 0.05 and e1 > s["s"] + p0]
                 if prev: a0 = max(a0, min(max(e1 for _, e1 in prev), s["s"] + p0 + 0.22))
                 if b0 - a0 > 0.08:
@@ -610,6 +611,7 @@ def main():
     rep["lufs"] = float(re.search(r"I:\s+(-?[\d.]+) LUFS", summ).group(1))
     rep["true_peak_db"] = float(re.search(r"Peak:\s+(-?[\d.]+) dBFS", summ).group(1))
     rep["pauses_over_0.3s_left"] = [(round(x, 2), round(y - x, 2)) for x, y in pauses(voiced(aud), 0.3)]
+    rep["pauses_left"] = [(round(x, 2), round(y - x, 2)) for x, y in pauses(voiced(aud), DEADSPACE)]
     cap = os.path.join(E, "captions"); os.makedirs(cap, exist_ok=True)
     wav = os.path.join(cap, "final.wav")
     sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", aud, "-ac", "1", "-ar", "16000", wav])
@@ -708,7 +710,7 @@ def main():
     # 4K delivery (user, 2026-12-14): a 2160x3840 file from the same pass, upscaled (lanczos) from the 1080p clips BEFORE the
     # grain and captions, so the captions are drawn at 4K (sharp) and the grain is fine. The 1080p file stays the working copy
     # that jumpcheck, the QC sheets and the board previews read. UHD=0 skips the 4K file.
-    uhd = os.environ.get("UHD", "0") == "1" and not spec.get("no4k")   # owner 2026-12-22: 1080p for every platform, 4K only on request (UHD=1)   # owner 2026-12-22: 4K only after the STOP 2 approval
+    uhd = os.environ.get("UHD", "0") == "1" and spec.get("allow4k") is True   # 2026-12-24 HARD BLOCK: 4K only when the owner asked and the pack has "allow4k": true   # owner 2026-12-22: 1080p for every platform, 4K only on request (UHD=1)   # owner 2026-12-22: 4K only after the STOP 2 approval
     grain = f",noise=alls={a.grain:g}:allf=t" if a.grain else ""
     if uhd:
         fc.append(f"[{prev}]split=2[pre1k][pre4k]"); prev = "pre1k"

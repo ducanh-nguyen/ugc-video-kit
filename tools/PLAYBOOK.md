@@ -32,6 +32,13 @@ Same steps, same order, every batch. This section wins over any other workflow, 
 - **A new character** needs one approved master photo before its first batch. That is done once per character, outside this workflow.
 - Steps overlap where they can: the other characters' packs are built while the user reviews the first one.
 
+## ENFORCED IN CODE (owner, 2026-12-24: "How can we rely less on you") - these run by themselves; never skip, loosen or work around them
+- **No 4K, ever.** `auto_edit.py` renders 1080p only (UHD=1 is ignored unless a pack sets `"allow4k": true`, which only the owner may ask for).
+- **Dead space 0.2 s.** Any silence over 0.2 s is cut, inside clips and at joins (`DEADSPACE`/`MAXP` in auto_edit.py, edge tail 0.20 s in edge_trim.py). 0.3 s was not tight enough (owner 2026-12-24).
+- **Script match + dead space gate.** `bin/finalize` runs `tools/final_check.py`: extra words (ad-libs), missing words, a phrase said twice, or a pause over 0.2 s => **FINAL_BAD** and the video does not go to the board. Fix the pack (end_at / start_at / drop, or re-make the clip); never edit the check to pass.
+- **Gemini 4 Neon checks every clip as it lands** (`tools/gemini_qc.py`, started by lane.py next to clip_qc_one). Targeted checklist from the clip's own prompt: object count every 0.5 s, hands, flips/throws land, face/mouth, stray text, hidden cuts, speech. Result in `/root/lanes/<lane>.qc.log` as `GEMINI OK` / `GEMINI FLAG`. Every FLAG gets a full-size frame look; a real glitch is re-made before editing. Model: `GEMINI_QC_MODEL` in the env file (default gemini-4-neon).
+- **Guard on cron every minute** (`tools/guard.py`): (1) a lane that hits QUOTA has its waiting clips moved at once to the least-busy lane on ANOTHER account; (2) alerts on lane end, refusal, preflight fail, or a lane quiet 10 min with work left; (3) every 15 min checks posts: failed, or not live 45 min after due => alert. Alerts go to `/root/alerts.log` (and the phone if ALERT_TG_* or ALERT_NTFY_TOPIC is set in the env file). At the start of every chat and every check-in: `tail -20 /root/alerts.log` and act on every new line.
+
 ## START HERE: how this kit is shared (read first in every chat; 2026-12-12)
 
 This kit is one public GitHub repo (github.com/ducanh-nguyen/ugc-video-kit; user, 2026-12-12: "I want it simply as possible" / "Yes, make it public"). Tokens, Flow accounts and server addresses are never in it. The owner's server holds the master copy; every editor's server holds a copy that updates from it. **This playbook is the only rule file.** Claude keeps no rules anywhere else: no memory files, no notes on the computer, no job notes. Whatever computer the editor uses, Claude connects to the editor's server and works from this file.

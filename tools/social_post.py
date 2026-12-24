@@ -276,7 +276,7 @@ def plan_or_post(a):
             save(j, led)      # written first: a lost reply must never lead to a double post
             code, r = send(f, d, rid)
             if code in (200, 202) and r.get("success") is not False:
-                for p in pfs: led[p].update(state="scheduled" if w else "sent", job_id=r.get("job_id"),
+                for p in pfs: led[p].update(state="scheduled" if w else "sent", job_id=r.get("job_id"), **({"at": w[0], "at_tz": w[1]} if w else {}),
                                             request_id=r.get("request_id") or rid)
                 print("    accepted; run status in a few minutes")
             elif 400 <= code < 500 and code != 408:

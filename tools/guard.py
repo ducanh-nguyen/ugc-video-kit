@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""guard.py : run by cron every minute (owner 2026-12-24: "how can we rely less on you").
+The server enforces the playbook itself instead of Claude remembering to:
+  1. QUOTA MOVE  a lane whose account hit Google's clip quota gets its waiting C lines moved to the least busy
+                 lane of another account that has no quota/refusal now (M line copies the 2K photo first, then C).
+  2. LANE ALERTS LANE_END / REFUSED / PREFLIGHT_FAIL / a lane quiet 10 min with work left.
+  3. POSTS       every 15 min: social_post status on every job with a post ledger from the last 2 days;
+                 alert on failed, or sending/sent/scheduled that is not live 45 min after it was due.
+                 YouTube's shared daily limit ("retry it automatically") is not an alert.
+Alerts go to /root/alerts.log and, when set in /root/ugc-kit.env, to Telegram (ALERT_TG_TOKEN + ALERT_TG_CHAT)
+or ntfy (ALERT_NTFY_TOPIC). Each alert is sent once (/root/.guard_seen). Never prints account emails."""
+import fcntl, glob, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
+KIT = "/root/ugc-video-kit"; D = "/root/lanes"; PY = "/opt/ugc-venv/bin/python"
+SEEN = "/root/.guard_seen"; LOG = "/root/alerts.log"; QUOTA_S = 2100
+ENV = {}
+for l in open("/root/ugc-kit.env"):
+    if "=" in l and not l.startswith("#"): k, v = l.strip().split("=", 1); ENV[k] = v.strip().strip('"')
+def rd(f): return [l.strip() for l in open(f) if l.strip()] if os.path.exists(f) else []
+def mask(s): return re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+", "<acct>", s)
+def stamp(line):
+    m = re.match(r"(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)", line)
+    return time.mktime(time.strptime(time.strftime("%Y-") + f"{m[1]}-{m[2]} {m[3]}:{m[4]}:{m[5]}", "%Y-%m-%d %H:%M:%S")) if m else None
+seen = set(rd(SEEN)); out = []
+def alert(key, msg):
+    if key in seen: return
+    seen.add(key); open(SEEN, "a").write(key + "\n"); msg = mask(msg); out.append(msg)
+    open(LOG, "a").write(time.strftime("%m-%d %H:%M ") + msg + "\n")
+    try:
+        if ENV.get("ALERT_TG_TOKEN") and ENV.get("ALERT_TG_CHAT"):
+            urllib.request.urlopen(f"https://api.telegram.org/bot{ENV['ALERT_TG_TOKEN']}/sendMessage",
+                urllib.parse.urlencode({"chat_id": ENV["ALERT_TG_CHAT"], "text": msg}).encode(), timeout=15)
+        if ENV.get("ALERT_NTFY_TOPIC"):
+            urllib.request.urlopen(urllib.request.Request(f"https://ntfy.sh/{ENV['ALERT_NTFY_TOPIC']}", msg.encode()), timeout=15)
+    except Exception as e: open(LOG, "a").write(f"  (send failed: {type(e).__name__})\n")
+def lanes():
+    r = {}
+    for d in glob.glob("/proc/[0-9]*/cmdline"):
+        try: c = [x.decode() for x in open(d, "rb").read().split(b"\0") if x]
+        except OSError: continue
+        if len(c) > 3 and c[1].endswith("/lane.py"): r[c[2]] = c[3]
+    return r
+def pend(n, kinds="C"):
+    skip = set(rd(f"{D}/{n}.done")) | set(rd(f"{D}/{n}.bad"))
+    return [x for x in rd(f"{D}/{n}.txt") if x[:1] in kinds and x not in skip]
+def started(n):
+    L = rd(f"{D}/{n}.out")
+    return L[-1].split(" ", 3)[-1].strip() if L and " START " in L[-1] else None
+def state(n, now):
+    """quota / refused / quiet minutes for one lane, from its log"""
+    L = rd(f"{D}/{n}.out")[-60:]; q = rf = False
+    for l in L:
+        t = stamp(l) or 0
+        if " QUOTA " in l and now - t < QUOTA_S: q = True
+        if " REFUSED " in l and now - t < 3 * 3600: rf = True
+    return q, rf, (now - (stamp(L[-1]) or now)) / 60 if L else 0
+def photo_of(slug, n):
+    j = sorted(glob.glob(f"{KIT}/jobs/*- {slug}"))[-1]
+    c = json.load(open(f"{j}/input/pack.json"))["clips"]
+    c = next((x for x in c if str(x.get("n")) == str(n)), None) or c[int(n) - 1]
+    return str(c.get("image") or "").replace("P", "").strip() or None
+now = time.time(); L = lanes()
+# ---- 1 + 2: lanes
+acct = {}
+for n, v in L.items(): acct.setdefault(v, []).append(n)
+st = {n: state(n, now) for n in L}
+for n, v in L.items():
+    q, rf, quiet = st[n]; L_out = rd(f"{D}/{n}.out")
+    for l in L_out[-20:]:
+        t = stamp(l) or 0
+        if now - t > 1800: continue
+        for w in ("LANE_END", "REFUSED", "PREFLIGHT_FAIL"):
+            if f" {w}" in l: alert(f"{n}|{l[:14]}|{w}", f"LANE {n}: {l[15:200]}")
+    if pend(n, "PC") and not q and not rf and quiet > 10:
+        alert(f"{n}|quiet|{int(now // 3600)}", f"LANE {n} quiet {int(quiet)} min with {len(pend(n, 'PC'))} line(s) left")
+    if not q: continue
+    mv = [x for x in pend(n) if x != started(n)]
+    if not mv: continue
+    ok = [w for w, ns in acct.items() if w != v and not any(st[m][0] or st[m][1] for m in ns)]
+    if not ok:
+        alert(f"{n}|noacct|{int(now // 1800)}", f"QUOTA on {n}: {len(mv)} clip(s) waiting and no other account is free"); continue
+    tgt = min((m for w in ok for m in acct[w]), key=lambda m: len(pend(m, "PCM")))
+    lines = []
+    for x in mv:
+        p = x.split(); ph = photo_of(p[1], p[2])
+        if ph: lines.append(f"M {p[1]} {ph} {L[tgt]}")
+        lines.append(x)
+    with open(f"{D}/{n}.txt.lock", "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        keep = [x for x in rd(f"{D}/{n}.txt") if x not in mv]
+        open(f"{D}/{n}.txt", "w").write("".join(x + "\n" for x in keep))
+    with open(f"{D}/{tgt}.txt.lock", "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        have = set(rd(f"{D}/{tgt}.txt"))
+        open(f"{D}/{tgt}.txt", "a").write("".join(x + "\n" for x in dict.fromkeys(lines) if x not in have or x[0] == "C"))
+    alert(f"{n}|moved|{now}", f"QUOTA on {n} ({L[n][-1]}): moved {len(mv)} clip(s) to {tgt} ({L[tgt][-1]}) with 2K photo copies")
+# ---- 3: posts, every 15 min
+if time.localtime().tm_min % 15 == 0 or "--posts" in sys.argv:
+    for led in glob.glob(f"{KIT}/jobs/*/final/posted.json"):
+        if now - os.path.getmtime(led) > 2 * 86400: continue
+        j = os.path.dirname(os.path.dirname(led)); name = os.path.basename(j)
+        subprocess.run([PY, "tools/social_post.py", "status", name], cwd=KIT, capture_output=True, timeout=120)
+        try: d = json.load(open(led))
+        except Exception: continue
+        for p, e in d.items():
+            s = e.get("state"); err = str(e.get("error") or "")
+            due = e.get("at") or (e.get("sent") if s != "scheduled" else "") or ""
+            try:
+                from zoneinfo import ZoneInfo; import datetime as dt
+                t = dt.datetime.strptime(due[:16], "%Y-%m-%dT%H:%M").replace(tzinfo=ZoneInfo(e.get("at_tz") or "Europe/Berlin")).timestamp()
+            except ValueError: t = now
+            if s == "failed": alert(f"{name}|{p}|failed|{due}", f"POST FAILED {name} {p}: {err[:160]}")
+            elif s in ("sending", "sent", "scheduled") and "retry it automatically" not in err and now - t > 2700:
+                alert(f"{name}|{p}|stuck|{due}", f"POST STUCK {name} {p}: still '{s}' {int((now - t) / 60)} min after it was due")
+for m in out: print(m)

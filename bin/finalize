@@ -28,7 +28,7 @@ while [ $done_ = 0 ]; do
 done
 F=$(ls -t "$J"/final/*_1080p60_captions.mp4 2>/dev/null | head -1)
 # 4K delivery file (user, 2026-12-14): written by the same render; missing = the render did not finish
-[ -f "${F/_1080p60/_2160p60}" ] || echo "NO 4K FILE for $s" >> "logs/final_$s.log"
+# 2026-12-24: no 4K file check, 4K is off unless a pack has "allow4k": true
 # the call to action starts 2.5 s after the caption zone does (see auto_edit captions.zones); used by the long-hold check
 CTA=$("$PY" -c "import json,sys;z=json.load(open(sys.argv[1])).get('caption_zones') or '';print(float(z.split('-')[0])+2.5 if z else '')" "$J/edit/auto_report.json" 2>/dev/null)
 [ "$(stat -c %Y "$F" 2>/dev/null || echo 0)" -ge "$T0" ] || { echo "$(date +%H:%M) FINAL_BAD $s :: EDIT CRASHED, final not rewritten (see logs/final_$s.log)"; exit 1; }
@@ -37,5 +37,8 @@ r=$("$PY" tools/jumpcheck.py "$F" ${CTA:+--cta $CTA} 2>&1 | tail -4); echo "$r" 
 G=$("$PY" tools/glitch_scan.py "$F" --job "$J" --sheets "$J/qc/morph" 2>&1); echo "$G" >> "logs/final_$s.log"
 GN=$(echo "$G" | grep -c "^GLITCH "); GS=$(echo "$G" | grep -c "_morph[0-9]*.jpg")
 GL="| GLITCH SCAN: $GN flag(s) (logs/final_$s.log) + $GS morph sheet(s) in qc/morph: look at all of them before the board"
+# owner 2026-12-24: the video must say the script word for word, with no silence over 0.2 s, or it never reaches the board
+FC=$("$PY" tools/final_check.py "$J" 2>&1); FCR=$?; echo "$FC" >> "logs/final_$s.log"
 suggest_check "video $s finished"
+if [ $FCR != 0 ]; then echo "$(date +%H:%M) FINAL_BAD $s :: $(echo "$FC" | grep -E "_BAD" | tr "\n" " ") $GL"; exit 1; fi
 if echo "$r" | grep -q "FLASHES (shot shorter than 0.4 s): \[\]" && echo "$r" | grep -q "FREEZES (picture still >= 0.3 s): \[\]"; then echo "$(date +%H:%M) FINAL_OK $s $(echo "$r" | grep -q "LONG HOLDS.*: \[\]" || echo "(LONG HOLDS: see log)") $GL"; else echo "$(date +%H:%M) FINAL_BAD $s :: $r"; fi
