@@ -680,6 +680,11 @@ def main():
         r = subprocess.run([PY, "-I", "-X", "utf8", os.path.join(fd, "cove_subs.py"), fixed, "final", ass, fd,
                             capspec.get("serif", "auto"), os.path.join(E, "script.txt")], capture_output=True, text=True, env=env)
         if r.returncode: sys.exit(r.stderr[-2000:])
+        if capspec.get("from_clip"):   # word captions only from this clip on: the inspo has its own text overlays and no word captions before the CTA (five creams, 2026-12-25)
+            t0c = first(C(capspec["from_clip"])) - 0.15; L = open(ass, encoding="utf-8").read().split("\n")
+            def _t(l): h, m_, s_ = l.split(",")[1].split(":"); return int(h) * 3600 + int(m_) * 60 + float(s_)
+            keep = [l for l in L if not l.startswith("Dialogue:") or _t(l) >= t0c]; open(ass, "w", encoding="utf-8").write("\n".join(keep))
+            print(f"  word captions only from {t0c:.2f}s (clip {capspec['from_clip']}): {len(L) - len(keep)} caption events before it left out")
         # libass opens files with plain fopen: Windows paths over 260 characters fail -> work in a short temp folder
         import tempfile
         short = tempfile.mkdtemp(prefix="cove")
@@ -745,6 +750,7 @@ def main():
         fc.append(f"[{i}:v]trim=start={src - pre:.3f}:duration={(e0 - s0) / SLOW[j] + pre + 0.2:.3f},setpts=(PTS-STARTPTS)*{SLOW[j]}+{s0 - pre * SLOW[j]:.4f}/TB,fps=24,setsar=1,format=yuv420p[c{j}]")
         fc.append(f"[{prev}][c{j}]overlay=0:0:enable='between(t,{w0:.3f},{w1:.3f})':eof_action=repeat[base{j + 1}]")
         prev = f"base{j + 1}"
+    # "over_cuts": true in a card = it stays on screen over the cutaways too (five creams inspo: name, benefit and tube run across several shots, 2026-12-25)
     # 2026-12-25 (owner: "the original videos had overlays in there"): picture cards over the talking shot and the speaker cut out in
     # the corner over a full-screen cutaway, as in the slugging reference. Pack: edit.cards [{img, start, end, y, w}], edit.cutout {clip, w, x, y, hair}
     xin, xi = [], len(ins) + 1   # their inputs come after the audio input
@@ -765,7 +771,7 @@ def main():
     for k in spec.get("cards", []):
         c0, c1 = snap(pos(k["start"])), snap(pos(k["end"]))
         for _, s0, e0, _src in CUT:      # a card never runs into the full-screen shot after it (2026-12-25, lock diagram over the bed shot)
-            if c0 < s0 - 0.042 < c1: c1 = s0 - 0.042   # however long the overlap: Claire's acne card lay 0.5 s over the cut-out speaker
+            if not k.get("over_cuts") and c0 < s0 - 0.042 < c1: c1 = s0 - 0.042   # however long the overlap: Claire's acne card lay 0.5 s over the cut-out speaker
         if c1 - c0 < 0.4: sys.exit(f"card {k['img']}: only {c1 - c0:.2f}s on screen")
         xin += ["-loop", "1", "-framerate", "24", "-t", f"{c1 - c0 + 0.2:.3f}", "-i", os.path.join(os.path.dirname(E), k["img"])]
         fc.append(f"[{xi}:v]scale={k.get('w', 800)}:-2,format=rgba" + ("" if k.get("nofade") else ",fade=t=in:st=0:d=0.12:alpha=1") + f",setpts=PTS-STARTPTS+{c0:.3f}/TB[card{xi}]")

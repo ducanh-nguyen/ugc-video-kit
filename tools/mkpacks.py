@@ -354,6 +354,7 @@ NEW = "Natural handheld micro-shake; the only camera move is the smooth zoom des
 NEWFACE = ("FACE ONLY (user 2026-12-21: only the face changes): take ONLY the face, hair and skin from the attached face photo. Ignore everything else in it: "
            "its clothes, its kitchen and any necklace or cross. The clothes, jewellery and kitchen are exactly as written in OUTFIT and ENVIRONMENT; no cross necklace.")
 
+import framing
 # 2026-12-23: FRAMING FIRST + larger held food on every talking photo (rule 2026-12-22, was /root/stop1_22.py)
 FIRST = "DISTANCE (owner 2026-12-25): the phone is 25 cm from {his} face. The face alone, from chin to forehead, is about 45 percent of the picture height and {his} cheeks nearly reach the side edges; only a thin strip of the room shows left and right, no wall or ceiling above. Never a waist-up or chest-up view. FRAMING FIRST (user 2026-12-22): the top edge of the frame crops through the top of {his} head, zero dead space above it; the held food is big and close to the lens. "
 def talk_fix(t):
@@ -364,7 +365,7 @@ def talk_fix(t):
              .replace("it fills the bottom 55-60% of the frame", "it is very large in the frame (user 2026-12-22: larger and closer to the camera) and fills the bottom 60-65% of the frame"))
 for p in allp.values():
     for f in p["frames"]:
-        if f["kind"] == "talking" and f.get("framing") != "inspo": f["prompt"] = talk_fix(f["prompt"])   # framing "inspo": a shot that copies the framing of the inspo video (owner 2026-12-25, five creams)
+        if f["kind"] == "talking" and f.get("framing") != "inspo": f["prompt"] = framing.deco(framing.tight(talk_fix(f["prompt"]))) if f["n"] == 1 else framing.tight(talk_fix(f["prompt"]))   # framing.py: one close distance text, decoration in view; framing "inspo": a shot that copies the framing of the inspo video (owner 2026-12-25, five creams)
 
 # 2026-12-23: remedy characters (presets.json pack.remedy = true) are outdoors making herbal remedies, not cooking.
 # Only the photo and clip PROMPTS change; spoken lines, script and captions stay word for word. Cooking packs are untouched.
