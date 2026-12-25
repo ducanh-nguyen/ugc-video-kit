@@ -95,6 +95,7 @@ def cutout(frames, outdir, width=486, hair=0.0, shape=None):
     for i, f in enumerate(frames):
         a = np.mean([masks[j] for j in range(max(0, i - 1), min(len(masks), i + 2))], axis=0).astype(np.float32)   # 3 frames together: no flicker at the edge
         a = cv2.GaussianBlur(cv2.resize(a, (width, hh), interpolation=cv2.INTER_CUBIC), (0, 0), 2.2); a = np.clip((a - 0.45) / 0.35, 0, 1)
+        r = np.clip((width - 1 - np.arange(width)) / (width * .11), 0, 1); a = a * (r * r * (3 - 2 * r))   # hair and shoulder that leave the clip on the right fade out: no straight cut line (Claire, 2026-12-25)
         rgb = cv2.resize(cv2.imread(f), (width, hh), interpolation=cv2.INTER_AREA)
         cv2.imwrite(os.path.join(outdir, f"{i:04d}.png"), np.dstack([rgb, (a * 255).astype(np.uint8)]))
 
