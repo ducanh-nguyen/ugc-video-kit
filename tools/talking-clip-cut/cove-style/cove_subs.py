@@ -80,6 +80,13 @@ if len(sys.argv) > 6:
                 p, c, n = shown(b, -1), norm(words[b]["w"]), shown(b, 1)
                 if RAWCLIP and c not in (p, n) and (((p, c) not in RAWCLIP and (c, n) not in RAWCLIP) or ((p, n) in RAWCLIP and (p, c, n) not in RAW3)):   # 2nd case: the clip says "and never", "and it" is only said elsewhere
                     words[b]["dup"] = True; print(f"  caption: '{words[b]['w']}' left out, no raw clip says it")
+            # a doubled phrase of two or more words ("then fry [them. Fry] again"): the raw clips say the line without it and never with it (2026-12-25)
+            run = [norm(words[b]["w"]) for b in range(b1, b2) if not words[b].get("dup")]; p, n = shown(b1, -1), shown(b2 - 1, 1)
+            if RAWCLIP and len(run) > 1 and p and n and (p, n) in RAWCLIP:
+                q = [p] + run + [n]
+                if not any(g in RAW3 for g in (tuple(q[:3]), tuple(q[-3:]))):
+                    for b in range(b1, b2): words[b]["dup"] = True
+                    print(f"  caption: '{' '.join(run)}' left out, no raw clip says it there")
             # then repeats, seen past the words just left out: "wait for [them. For] it" showed "for for it" (2026-12-25)
             for b in range(b1, b2):
                 if not words[b].get("dup") and norm(words[b]["w"]) in (shown(b, -1), shown(b, 1)): words[b]["dup"] = True
