@@ -234,6 +234,9 @@ FB_IG = f"{KIT}/assets/cast/facebook_from_instagram.json"
 def fb_rule(j, want, a):
     """Owner test from 2026-12-22: these characters get Facebook through Instagram's own auto-share
     (Accounts Center), so the kit does not post to Facebook for them unless --platforms names facebook."""
+    if "facebook" in want and os.path.exists(f"{j}/final/fb_share.json"):   # shared by phone before 2026-12-25: never twice
+        print(f"{os.path.basename(j)}: Facebook skipped, already shared from Instagram (final/fb_share.json)")
+        want = [x for x in want if x != "facebook"]
     try: skip = set(json.load(open(FB_IG)).get("characters", []))
     except FileNotFoundError: skip = set()
     try: manual = set(json.load(open(FB_IG)).get("manual_share", []))
