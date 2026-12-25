@@ -35,6 +35,34 @@ for k in range(len(cuts) - 1):
     o.writeframes((seg * 32767).astype(np.int16).tobytes()); o.close()
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "asr.py"), WD, os.path.join(WD, "parts.json")], check=True, capture_output=True)
 P = json.load(open(os.path.join(WD, "parts.json"), encoding="utf-8"))
+# A cut without a real pause can fall inside a word pair: both pieces then hear it and the caption shows it twice
+# ("wait for it." + "For it.", 2026-12-25). A phrase repeated over a seam is listened to again with the sound around the
+# seam in one piece; the copy goes only if that hears it ONCE. A phrase really said twice stays, so final_check still sees it.
+def wd(t):   # [(word, first token, last token + 1)]
+    out = []
+    for i, a in enumerate(t):
+        if a.startswith(" ") or not out: out.append([a, i, i + 1])
+        else: out[-1][0] += a; out[-1][2] = i + 1
+    return [(re.sub(r"[^a-z0-9']", "", a.lower()), i, j) for a, i, j in out]
+seams = {}
+for k in range(1, len(cuts) - 1):
+    A, B = [wd(P[f"p{q:03d}.wav"]["tokens"]) for q in (k - 1, k)]
+    for n in (3, 2, 1):
+        if len(A) >= n and len(B) > n and [w[0] for w in A[-n:]] == [w[0] for w in B[:n]]: seams[k] = ([w[0] for w in B[:n]], B[n][1]); break
+if seams:
+    SD = os.path.join(WD, "seams"); os.makedirs(SD, exist_ok=True)
+    for q in os.listdir(SD): os.remove(os.path.join(SD, q))
+    for k in seams:
+        o = wave.open(os.path.join(SD, f"s{k:03d}.wav"), "wb"); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr)
+        o.writeframes((x[int(max(0, cuts[k] - 4) * sr):int(min(dur, cuts[k] + 3) * sr)] * 32767).astype(np.int16).tobytes()); o.close()
+    subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "asr.py"), SD, os.path.join(WD, "seams.json")], check=True, capture_output=True)
+    Q = json.load(open(os.path.join(WD, "seams.json"), encoding="utf-8"))
+    for k, (ph, cutto) in seams.items():
+        h = [w[0] for w in wd(Q[f"s{k:03d}.wav"]["tokens"])]; n = len(ph)
+        once = any(h[i:i + n] == ph for i in range(len(h))) and not any(h[i:i + 2 * n] == ph * 2 for i in range(len(h)))
+        print("seam", round(cuts[k], 2), ph, "heard once: copy removed" if once else "really said twice: kept")
+        if once:
+            r = P[f"p{k:03d}.wav"]; r["tokens"] = r["tokens"][cutto:]; r["timestamps"] = r["timestamps"][cutto:]; r["text"] = "".join(r["tokens"]).strip()
 toks, ts, text = [], [], []
 for k in range(len(cuts) - 1):
     r = P[f"p{k:03d}.wav"]
