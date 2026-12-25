@@ -57,10 +57,11 @@ if len(sys.argv) > 6:
     sw = [x for x in txt.split() if norm(x)]
     sm = difflib.SequenceMatcher(a=[norm(x) for x in sw], b=[norm(w["w"]) for w in words], autojunk=False)
     inserts = []
+    RAW3 = set()
     RAWCLIP = set()          # word pairs heard in the raw clips (edit/plan.json next to edit/captions)
     pj = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(OUT))), "plan.json")
     if os.path.exists(pj):
-        pw = [norm(x["w"]) for x in json.load(open(pj, encoding="utf-8")).get("words", [])]; RAWCLIP = set(zip([""] + pw, pw + [""]))
+        pw = [norm(x["w"]) for x in json.load(open(pj, encoding="utf-8")).get("words", [])]; RAWCLIP = set(zip([""] + pw, pw + [""])); RAW3 = set(zip(pw, pw[1:], pw[2:]))
     for op, a1, a2, b1, b2 in sm.get_opcodes():
         if op == "delete" and 0 < b1 < len(words):     # script word the ASR missed (e.g. "a" in "a spoon"): show it anyway
             t0, t1 = words[b1 - 1]["t"], words[b1]["t"]
@@ -77,7 +78,7 @@ if len(sys.argv) > 6:
             # first: a word heard only in the joined sound and not in the raw clips was never spoken ("They also give keep"): not shown (2026-12-25)
             for b in range(b1, b2):
                 p, c, n = shown(b, -1), norm(words[b]["w"]), shown(b, 1)
-                if RAWCLIP and c not in (p, n) and (p, c) not in RAWCLIP and (c, n) not in RAWCLIP:
+                if RAWCLIP and c not in (p, n) and (((p, c) not in RAWCLIP and (c, n) not in RAWCLIP) or ((p, n) in RAWCLIP and (p, c, n) not in RAW3)):   # 2nd case: the clip says "and never", "and it" is only said elsewhere
                     words[b]["dup"] = True; print(f"  caption: '{words[b]['w']}' left out, no raw clip says it")
             # then repeats, seen past the words just left out: "wait for [them. For] it" showed "for for it" (2026-12-25)
             for b in range(b1, b2):
