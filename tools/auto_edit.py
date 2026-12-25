@@ -762,6 +762,8 @@ def main():
         print(f"  CUTOUT over {c}: {s0:.2f}-{e0:.2f}s")
     for k in spec.get("cards", []):
         c0, c1 = snap(pos(k["start"])), snap(pos(k["end"]))
+        for _, s0, e0, _src in CUT:      # a card never runs into the full-screen shot after it (2026-12-25, lock diagram over the bed shot)
+            if c0 < s0 - 0.042 < c1 <= s0 + 0.3: c1 = s0 - 0.042
         if c1 - c0 < 0.4: sys.exit(f"card {k['img']}: only {c1 - c0:.2f}s on screen")
         xin += ["-loop", "1", "-framerate", "24", "-t", f"{c1 - c0 + 0.2:.3f}", "-i", os.path.join(os.path.dirname(E), k["img"])]
         fc.append(f"[{xi}:v]scale={k.get('w', 800)}:-2,format=rgba" + ("" if k.get("nofade") else ",fade=t=in:st=0:d=0.12:alpha=1") + f",setpts=PTS-STARTPTS+{c0:.3f}/TB[card{xi}]")

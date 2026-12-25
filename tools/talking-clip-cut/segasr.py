@@ -35,6 +35,28 @@ for k in range(len(cuts) - 1):
     o.writeframes((seg * 32767).astype(np.int16).tobytes()); o.close()
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "asr.py"), WD, os.path.join(WD, "parts.json")], check=True, capture_output=True)
 P = json.load(open(os.path.join(WD, "parts.json"), encoding="utf-8"))
+# The recogniser sometimes skips a whole spoken sentence inside a piece ("Blend everything together with a cup of water",
+# 2026-12-25). A hole of 1.4 s or more between two words that is full of voice is listened to again on its own.
+holes = []
+for k in range(len(cuts) - 1):
+    t = [0.0] + list(P[f"p{k:03d}.wav"]["timestamps"]) + [cuts[k + 1] - cuts[k]]
+    for i in range(len(t) - 1):
+        a, b = cuts[k] + t[i] + (0.2 if i else 0.0), cuts[k] + t[i + 1] - 0.04
+        if b - a >= 1.05 and np.mean(~quiet[int(a / 0.02):int(b / 0.02)]) > 0.6: holes.append((k, i, a, b))
+if holes:
+    HD = os.path.join(WD, "holes"); os.makedirs(HD, exist_ok=True)
+    for q in os.listdir(HD): os.remove(os.path.join(HD, q))
+    for n, (k, i, a, b) in enumerate(holes):
+        o = wave.open(os.path.join(HD, f"h{n:03d}.wav"), "wb"); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr)
+        z = np.zeros(int(0.3 * sr)); o.writeframes((np.concatenate([z, x[int(a * sr):int(b * sr)], z]) * 32767).astype(np.int16).tobytes()); o.close()
+    subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "asr.py"), HD, os.path.join(WD, "holes.json")], check=True, capture_output=True)
+    H = json.load(open(os.path.join(WD, "holes.json"), encoding="utf-8"))
+    for n, (k, i, a, b) in reversed(list(enumerate(holes))):
+        h, r = H[f"h{n:03d}.wav"], P[f"p{k:03d}.wav"]
+        if not h["tokens"]: continue
+        r["tokens"] = list(r["tokens"][:i]) + list(h["tokens"]) + list(r["tokens"][i:])
+        r["timestamps"] = list(r["timestamps"][:i]) + [min(b, max(a, v - 0.3 + a)) - cuts[k] for v in h["timestamps"]] + list(r["timestamps"][i:])
+        r["text"] = "".join(r["tokens"]).strip(); print("hole", round(a, 2), round(b, 2), "heard again:", h["text"])
 # A cut without a real pause can fall inside a word pair: both pieces then hear it and the caption shows it twice
 # ("wait for it." + "For it.", 2026-12-25). A phrase repeated over a seam is listened to again with the sound around the
 # seam in one piece; the copy goes only if that hears it ONCE. A phrase really said twice stays, so final_check still sees it.
