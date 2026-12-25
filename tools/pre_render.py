@@ -65,7 +65,7 @@ def before_clip(job, p, c):
     d = script_diff(job, talk)
     if d is None and "SCRIPT FILE" not in okd: return "input/script_owner.txt is missing: paste the owner's spoken text from the chat message, never from the pack"
     if d: return "the spoken lines are not the owner's script: " + "; ".join(d[:4])
-    if slug.endswith(FOOD) and "ZOOM" not in okd and c in talk[:2] and not any(re.search(r"push(es|ing)? in|zooms? in", x.get("prompt", ""), re.I) for x in talk[:2]):
+    if slug.endswith(FOOD) and "ZOOM" not in okd and c in talk[:2] and not any(re.search(r"\b(push(es|ing)?|zoom(s|ing)?|mov(es|ing) (in|closer))( \w+){0,3}? (in|into|closer|down into)\b", x.get("prompt", ""), re.I) for x in talk[:2]):
         return "food video without a push into the food in clip 1 or 2: write it in the Motion (owner flagged this on 11 of 12 food videos, 2026-12-25)"
 
 def main(job, eye=None):
