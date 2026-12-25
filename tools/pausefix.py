@@ -76,6 +76,20 @@ for c in first:
     if q in DR:
         DR[q] = [list(z) for sp in DR[q] for z in ([sp] if sp in DR0.get(q, []) else VC.guard_cut(sp[0], sp[1], bl))]
         if not DR[q]: del DR[q]
+# 2026-12-25: a word's last "s" that stands alone after a tiny gap ("Grape-s", "thi-s") reads as silence: the gap in front of it is
+# closed (the sound itself stays), so it belongs to the word again
+for t, d in P:
+    for c, s, e, o, n in segs:
+        x, y = max(t, o), min(t + d, o + n)
+        if y - x < 0.05: continue
+        f = VC.take(J, int(c[1:]), p); a, b = s + x - o, s + y - o
+        if not f: continue
+        for u, v in VC.word_blobs(f, VC.script_words(W.get(int(c[1:]), []), LN.get(int(c[1:]), ""))):
+            if a + 0.05 < u < b and a > s + 0.02:
+                g0, g1 = round(up(a + 0.01), 3), round(up(u - 0.015), 3)   # a = end of the sound before this gap
+                if g1 > g0 and [g0, g1] not in DR.get(k(c), []): DR.setdefault(k(c), []).append([g0, g1]); log.append(f"{t:.2f}s gap before the end of a word closed in {c} {g0}-{g1}")
+            if u >= b: break
+            a = max(a, v)
 if (EA, SA, DR) == (EA0, SA0, DR0): print("PAUSEFIX nothing to fix (what is left is a soft word, not a pause)"); sys.exit(2)
 for c, spans in list(DR.items()):   # 4. merge
     out = []
