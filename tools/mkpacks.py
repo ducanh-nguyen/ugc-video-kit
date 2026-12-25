@@ -275,7 +275,7 @@ def build(key, ch):
     PLACE, WORD, WHO = NAT[key]
     if not ch.get("cta"): sys.exit(f"MKPACKS_ERROR {ch['preset']} has no cta (4 lines) in assets/cast/presets.json")
     CTA22 = list(ch["cta"])   # the 4 CTA lines, only copy: presets.json cta (2026-12-23)
-    CTASERIF = ch.get("cta_words") or f",{WORD},life,expectancy,simple,real,food,cookbook,99,recipes,link,Christmas,discount,yes,follow"
+    CTASERIF = ch.get("cta_words") or f",{WORD},life,expectancy,simple,real,food,cookbook,99,recipes,link,New,Year,discount,yes,follow"
     _len0 = length_for
     def length_for(line, minimum=4): return _len0(line, 6 if len(line.split()) >= 7 else minimum)   # 2026-12-19: 7 words or more never in 4 s
     def ZT(obj): return lambda L: f"[0-3s: {ZOOM(obj)} and his face] [3-{L}s: the camera stays close, only natural handheld micro-shake]."
