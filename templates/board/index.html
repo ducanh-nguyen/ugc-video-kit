@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review board</title>
+<meta name="claude:search" content="A review board for short videos and their storyboard photos, sorted into Food, Health and Skin drop-downs with one page per character. You open a character, watch the videos, look at the photos, and flag problems at a moment or on a photo. Flags stay saved in one list until they are fixed and removed. Also: video approval board, flag tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500;100,700;112,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141517;--card:#1e2023;--line:#30333a;--ink:#f2f2f0;--mute:#a0a4aa;--red:#ff4d3d;--amb:#ffc23d;--ok:#3ecf7a;--food:#ff7a1a;--health:#4cc38a;--skin:#e99ac0}
+:root[data-theme=light]{color-scheme:light;--bg:#ecebe7;--card:#fff;--line:#d6d4ce;--ink:#141517;--mute:#5a5e64;--amb:#b07800;--ok:#18865a;--food:#d65a00;--health:#18865a;--skin:#b5447c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100dvh}
+@media(max-width:820px){.app{grid-template-columns:1fr}}
+nav{border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100dvh;overflow:auto}
+@media(max-width:820px){nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 4px 14px;cursor:pointer;background:none;border:0;padding:0;text-align:left;width:calc(100% - 8px)}
+.brand b{font:800 22px/1.05 Archivo;font-stretch:112%}
+.brand small{color:var(--mute);font-size:13px}
+.fbtn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;margin-bottom:14px;cursor:pointer;font-weight:700}
+.fbtn[aria-current=true]{border-color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 9px;font:700 13px Archivo;font-variant-numeric:tabular-nums}
+.pill.o{background:var(--red);color:#fff}.pill.f{background:var(--amb);color:#141517}.pill.g{background:var(--line);color:var(--ink)}.pill.k{background:var(--ok);color:#0c1a12}:root[data-theme=light] .pill.k{color:#fff}
+details.cat{border-radius:10px;margin-bottom:8px;background:var(--card);border:1px solid var(--line)}
+details.cat>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:50px;padding:8px 12px;cursor:pointer;font:800 17px Archivo}
+details.cat>summary::-webkit-details-marker{display:none}
+details.cat>summary::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+details.cat>summary::after{content:"▾";margin-left:auto;color:var(--mute);transition:transform .2s}
+details.cat:not([open])>summary::after{transform:rotate(-90deg)}
+details.cat>summary .pill{margin-left:auto}
+details.cat>summary .pill+.pill{margin-left:0}
+.chars{padding:0 6px 8px}
+.ch{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:0;background:none;border-radius:8px;padding:6px 10px 6px 18px;cursor:pointer;text-align:left}
+.ch:hover{background:var(--bg)}
+.ch[aria-current=true]{background:var(--c);color:#141517;font-weight:700}
+.ch span:first-child{flex:1}
+main{padding:20px max(3vw,14px) 80px}
+h1{font:800 clamp(28px,4vw,44px)/1.05 Archivo;font-stretch:112%;margin:0 0 6px}
+h2{font:800 22px/1.1 Archivo;margin:28px 0 12px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.kick{display:inline-block;border-radius:6px;padding:2px 10px;font:700 13px Archivo;background:var(--c);color:#141517;margin-bottom:8px}
+.jtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.jt{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:700}
+.jt[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.jt .pill{margin-left:6px}
+.vwrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.vwrap{grid-template-columns:1fr}}
+.vbox{background:#000;border-radius:12px;overflow:hidden}
+.vbox video{display:block;width:100%;aspect-ratio:9/16;max-height:80dvh;background:#000}
+.vsel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.flagbtn{flex:1 1 180px;background:var(--red);color:#fff;border:0;border-radius:10px;min-height:52px;font:800 17px Archivo;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:700}
+.new{display:none;gap:8px;margin-top:10px}
+.new.on{display:flex;flex-wrap:wrap}
+.new select,.new input{flex:1 1 100%;width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:2px solid var(--red);border-radius:8px;padding:8px 10px;font:16px Archivo}
+.new input{border-color:var(--line)}
+.new .miss{border-color:var(--red);outline:2px solid var(--red)}
+.new .btn{flex:1 1 90px}.new .sv{background:var(--red);border-color:var(--red);color:#fff}
+.okbtn{flex:1 1 180px;background:transparent;color:var(--ok);border:2px solid var(--ok);border-radius:10px;min-height:52px;font:800 17px Archivo;cursor:pointer}
+.okbtn[aria-pressed=true]{background:var(--ok);color:#0c1a12}
+:root[data-theme=light] .okbtn[aria-pressed=true]{color:#fff}
+.okline{margin:8px 0 0;color:var(--mute);font-size:14px}
+.vbox.good{outline:4px solid var(--ok)}
+.fl{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:8px;padding:8px 10px}
+.vwrap .fl li{grid-template-columns:auto minmax(0,1fr)}.vwrap .fl .nt{grid-column:1/-1;grid-row:2}.vwrap .fl .rm{justify-self:end}
+.fl li.fixed{border-left-color:var(--amb)}
+.fl .where{font:700 14px Archivo;font-variant-numeric:tabular-nums;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 9px;cursor:pointer;min-height:38px;white-space:nowrap}
+.fl .nt{overflow-wrap:anywhere}
+.fl .fx{display:block;color:var(--amb);font-size:14px;margin-top:2px}
+.fl .meta{display:block;color:var(--mute);font-size:13px}
+.rm{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:6px 10px;cursor:pointer;font:700 14px Archivo;white-space:nowrap}
+.fixed .rm{background:var(--amb);color:#141517;border-color:var(--amb)}
+.none{color:var(--mute);padding:6px 2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card.flagged{border-color:var(--red)}.card.fixd{border-color:var(--amb)}
+.ph{position:relative;aspect-ratio:9/16;background:#000;border:0;padding:0;cursor:zoom-in;display:block;width:100%}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.75);color:#fff;border-radius:6px;padding:2px 8px;font:700 14px Archivo}
+.kind{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);color:#ddd;border-radius:6px;padding:2px 7px;font:500 12px Archivo}
+.what{padding:8px 10px 0;font-size:14px;color:var(--mute)}
+.card .flagbtn{flex:none;margin:10px;min-height:44px;font-size:15px;background:transparent;color:var(--red);border:2px solid var(--red)}
+.card .new{margin:0 10px 10px}
+.card .fl{margin:0 10px 10px}
+.card .fl li{grid-template-columns:minmax(0,1fr) auto;font-size:14px}
+.script{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:14px 0}
+.script summary{cursor:pointer;font-weight:700;min-height:46px;display:flex;align-items:center}
+.script ol{margin:0 0 14px;padding-left:22px;max-width:75ch}
+.script p{margin:0 0 14px;color:var(--mute)}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:8px}
+.hc{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:14px 16px}
+.hc h3{margin:0 0 8px;font:800 20px Archivo}
+.hc .ch{padding-left:8px}
+.empty{color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:22px}
+.loupe{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center}
+.loupe.on{display:flex}
+.loupe img{max-width:100vw;max-height:100dvh;object-fit:contain}
+.lb{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:72px;border:0;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font:700 28px Archivo;cursor:pointer}
+.lb.p{left:10px}.lb.n{right:10px}
+.lx{position:absolute;top:12px;right:12px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:700 22px Archivo;cursor:pointer}
+.lc{position:absolute;left:12px;top:16px;color:#fff;font:700 16px Archivo;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:6px}
+.lf{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;border:0;border-radius:10px;min-height:50px;padding:0 22px;font:800 16px Archivo;cursor:pointer}
+.status{font-size:13px;color:var(--mute);margin:-8px 4px 12px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav aria-label="Characters">
+  <button class="brand" id="home"><b>Review board</b><small id="batch"></small></button>
+  <p class="status" id="dbs">Loading…</p>
+  <button class="fbtn" id="allf"><span>⚑ All flags</span><span id="fsum"></span></button>
+  <div id="cats"></div>
+</nav>
+<main id="main"><p class="empty">Loading the board…</p></main>
+</div>
+<div class="loupe" id="loupe" role="dialog" aria-label="Full-size photo">
+  <img id="limg" alt="">
+  <span class="lc" id="lc"></span>
+  <button class="lx" id="lx" aria-label="Close">✕</button>
+  <button class="lb p" id="lp" aria-label="Previous photo">‹</button>
+  <button class="lb n" id="ln" aria-label="Next photo">›</button>
+  <button class="lf" id="lf">⚑ Flag this photo</button>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL={food:'var(--food)',health:'var(--health)',skin:'var(--skin)'};
+const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
+let M={cats:[]},F={},K={},db=null,view={c:null,j:0,v:0},pend=null,li=-1;
+const chars=()=>M.cats.flatMap(c=>(c.chars||[]).map(h=>Object.assign({cat:c.id,catName:c.name},h)));
+const charBy=k=>chars().find(h=>h.key===k);
+const jobBy=j=>{for(const h of chars())for(const x of h.jobs||[])if(x.job===j)return{h,x};return null};
+const live=()=>Object.values(F).filter(f=>f&&f.note);
+const of=(pred)=>live().filter(pred);
+const cnt=list=>({o:list.filter(f=>f.status!=='fixed').length,f:list.filter(f=>f.status==='fixed').length});
+const pills=c=>(c.o?`<span class="pill o">${c.o}</span>`:'')+(c.f?`<span class="pill f">${c.f} fixed</span>`:'');
+const PT=[['dead-space-head','Remove the dead space above the head'],['closer','Move the object closer'],['both','Remove the dead space above the head and move the object closer'],['other','Something else (write it below)']];
+const VT=[['dead-space','Remove dead space'],['glitch','A glitch happened'],['zoom','Add zoom motion to this scene'],['other','Something else (write it below)']];
+const lastV=x=>{const a=x.videos||[];return a.length?a.reduce((m,y)=>(+y.v||0)>(+m.v||0)?y:m):null};
+const okOf=x=>{const v=lastV(x),k=K[x.job];return v&&k&&String(k.v)===String(v.v)};
+const okc=jobs=>{const a=jobs.filter(x=>(x.videos||[]).length);return{n:a.filter(okOf).length,t:a.length}};
+const okPill=jobs=>{const c=okc(jobs);return c.n?`<span class="pill k" title="Videos good to go">✓ ${c.n}/${c.t}</span>`:''};
+const form=(list,where,pre)=>`<select ${pre}t aria-label="What is wrong ${where}"><option value="">What's wrong ${where}?</option>${list.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select><input ${pre}d aria-label="Details" placeholder="Details (optional)"><button class="btn sv" ${pre}s>Save flag</button><button class="btn" ${pre}x>Cancel</button>`;
+const whereTxt=f=>f.kind==='video'?(f.v?'v'+f.v+' ':'')+fmt(f.t||0):'P'+f.n;
+
+function nav(){
+  $('batch').textContent=M.batch||'';
+  const all=cnt(live());$('fsum').innerHTML=pills(all)||'<span class="pill g">0</span>';
+  $('allf').setAttribute('aria-current',view.c==='#flags');
+  const open=JSON.parse(sessionStorage.getItem('rb-open')||'null');
+  $('cats').innerHTML=M.cats.map(c=>{const cc=cnt(of(f=>f.cat===c.id));const isOpen=open?open.includes(c.id):true;
+    return `<details class="cat" data-c="${esc(c.id)}" style="--c:${COL[c.id]||'var(--ink)'}" ${isOpen?'open':''}><summary>${esc(c.name)}${pills(cc)}</summary><div class="chars">${(c.chars||[]).map(h=>{const hc=cnt(of(f=>f.char===h.key));return `<button class="ch" data-k="${esc(h.key)}" aria-current="${view.c===h.key}"><span>${esc(h.name)}</span>${okPill(h.jobs||[])}${pills(hc)}</button>`}).join('')}</div></details>`}).join('');
+}
+$('cats').addEventListener('toggle',()=>{try{sessionStorage.setItem('rb-open',JSON.stringify([...document.querySelectorAll('details.cat[open]')].map(d=>d.dataset.c)))}catch(e){}},true);
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b)go(b.dataset.k)});
+$('home').onclick=()=>go('');$('allf').onclick=()=>go('flags');
+
+function flagRow(f,full){
+  const jb=jobBy(f.job);const label=full?`${esc(f.charName||f.char)} · ${esc(f.jobTitle||f.job)} · `:'';
+  return `<li class="${f.status==='fixed'?'fixed':''}"><button class="where" data-go="${esc(f.id)}" ${jb?'':'disabled'} aria-label="Go to it">${esc(whereTxt(f))}</button>
+  <span class="nt">${label}${esc(f.note)}${f.status==='fixed'?`<span class="fx">Fixed${f.fix?': '+esc(f.fix):''} · check it, then remove</span>`:''}<span class="meta">${esc(f.at||'')}${jb?'':' · older batch'}</span></span>
+  <button class="rm" data-rm="${esc(f.id)}">${f.status==='fixed'?'Seen, remove':'Remove'}</button></li>`;
+}
+function flagsPage(){
+  const L=live().sort((a,b)=>(a.status==='fixed')-(b.status==='fixed')||String(a.char).localeCompare(b.char)||String(a.job).localeCompare(b.job)||(a.t||a.n||0)-(b.t||b.n||0));
+  const o=L.filter(f=>f.status!=='fixed'),x=L.filter(f=>f.status==='fixed');
+  const grp=list=>M.cats.map(c=>{const g=list.filter(f=>f.cat===c.id);return g.length?`<h3 style="margin:18px 0 6px"><span class="kick" style="--c:${COL[c.id]}">${esc(c.name)}</span></h3><ul class="fl">${g.map(f=>flagRow(f,true)).join('')}</ul>`:''}).join('')+(list.filter(f=>!M.cats.some(c=>c.id===f.cat)).map(f=>`<ul class="fl">${flagRow(f,true)}</ul>`).join(''));
+  return `<h1>All flags</h1><p class="lead">Red = still open. Yellow = fixed by Claude: look at it, then tap <b>Seen, remove</b>. A flag stays here until you remove it.</p>
+  <h2>Open <span class="pill o">${o.length}</span></h2>${o.length?grp(o):'<p class="none">Nothing open.</p>'}
+  <h2>Fixed, waiting for you <span class="pill f">${x.length}</span></h2>${x.length?grp(x):'<p class="none">Nothing waiting.</p>'}`;
+}
+function homePage(){
+  return `<h1>${esc(M.title||'Review board')}</h1><p class="lead">${esc(M.note||'Open a character to watch the videos and check the photos. Flag anything wrong, or mark the video good to go.')}</p>
+  <p class="lead"><span class="pill k">✓ ${okc(chars().flatMap(h=>h.jobs||[])).n}</span> of ${okc(chars().flatMap(h=>h.jobs||[])).t} videos marked good to go.</p>
+  <div class="home">${M.cats.map(c=>`<section class="hc" style="--c:${COL[c.id]}"><h3>${esc(c.name)}</h3>${(c.chars||[]).map(h=>{const v=(h.jobs||[]).reduce((a,x)=>a+(x.videos||[]).length,0),p=(h.jobs||[]).reduce((a,x)=>a+(x.photos||[]).length,0);return `<button class="ch" data-k="${esc(h.key)}"><span>${esc(h.name)}<br><small style="color:var(--mute)">${v} video${v===1?'':'s'} · ${p} photos</small></span>${okPill(h.jobs||[])}${pills(cnt(of(f=>f.char===h.key)))}</button>`}).join('')}</section>`).join('')}</div>`;
+}
+function charPage(h){
+  const jobs=h.jobs||[];if(!jobs.length)return `<span class="kick" style="--c:${COL[h.cat]}">${esc(h.catName)}</span><h1>${esc(h.name)}</h1><p class="empty">Nothing for ${esc(h.name)} yet. Photos and videos show here as they are made.</p>`;
+  const j=jobs[Math.min(view.j,jobs.length-1)];const vids=j.videos||[];const v=vids[Math.min(view.v,vids.length-1)];
+  const vf=of(f=>f.job===j.job&&f.kind==='video').sort((a,b)=>(a.v||0)-(b.v||0)||a.t-b.t);
+  return `<span class="kick" style="--c:${COL[h.cat]}">${esc(h.catName)}</span><h1>${esc(h.name)}</h1>
+  <div class="jtabs" role="tablist">${jobs.map((x,i)=>`<button class="jt" role="tab" data-j="${i}" aria-selected="${x===j}">${esc(x.title)}${okOf(x)?'<span class="pill k">✓ Good to go</span>':''}${pills(cnt(of(f=>f.job===x.job)))}</button>`).join('')}</div>
+  ${j.script?`<details class="script"><summary>Script${j.caption?' and caption':''}</summary><ol>${(Array.isArray(j.script)?j.script:[j.script]).map(l=>`<li>${esc(l)}</li>`).join('')}</ol>${j.yt?`<p>YouTube title: ${esc(j.yt)}</p>`:''}${j.caption?`<p>Caption: ${esc(j.caption)}</p>`:''}</details>`:''}
+  <h2>Video</h2>${v?`<div class="vwrap"><div><div class="vbox ${okOf(j)&&v===lastV(j)?'good':''}"><video id="vp" controls playsinline preload="metadata" src="${esc(v.src)}"></video></div></div>
+   <div>${vids.length>1?`<div class="vsel">${vids.map((x,i)=>`<button class="jt" data-v="${i}" aria-selected="${x===v}">Version ${esc(x.v)}</button>`).join('')}</div>`:''}
+   ${v.meta?`<p class="lead" style="margin-bottom:6px">${esc(v.meta)}</p>`:''}
+   <div class="ctl"><button class="flagbtn" id="vflag">⚑ Flag this moment</button>${v===lastV(j)?`<button class="okbtn" id="vok" aria-pressed="${!!okOf(j)}">${okOf(j)?'✓ Good to go':'Mark good to go'}</button>`:''}</div>
+   ${okOf(j)?'<p class="okline">Marked good to go. Tap it again to undo.</p>':K[j.job]?`<p class="okline">You marked version ${esc(K[j.job].v)} good to go. This is a newer version.</p>`:''}
+   <div class="new" id="vnew">${form(VT,'here','data-q')}</div>
+   <ul class="fl">${vf.length?vf.map(f=>flagRow(f)).join(''):'<li style="border-left-color:var(--line)"><span class="none nt">No flags on this video.</span></li>'}</ul></div></div>`:'<p class="empty">The video is not finished yet.</p>'}
+  <h2>Photos <small style="color:var(--mute);font-weight:500">${(j.photos||[]).length}</small></h2>
+  ${(j.photos||[]).length?`<div class="grid">${j.photos.map((p,i)=>photoCard(j,p,i)).join('')}</div>`:'<p class="empty">Photos are still being made.</p>'}`;
+}
+function photoCard(j,p,i){
+  const pf=of(f=>f.job===j.job&&f.kind==='photo'&&+f.n===+p.n);const c=cnt(pf);
+  return `<article class="card ${c.o?'flagged':c.f?'fixd':''}" data-i="${i}"><button class="ph" data-z="${i}" aria-label="Open photo ${esc(p.n)} full size"><img loading="lazy" src="${esc(p.src)}" alt="Photo ${esc(p.n)}"><span class="tag">P${esc(p.n)}</span>${p.kind?`<span class="kind">${esc(p.kind)}</span>`:''}</button>
+  ${p.what?`<div class="what">${esc(p.what)}</div>`:''}
+  <button class="flagbtn" data-pf="${i}">⚑ Flag</button>
+  <div class="new" data-pn="${i}">${form(PT,'with P'+esc(p.n),'data-q')}</div>
+  ${pf.length?`<ul class="fl">${pf.map(f=>`<li class="${f.status==='fixed'?'fixed':''}"><span class="nt">${esc(f.note)}${f.status==='fixed'?`<span class="fx">Fixed${f.fix?': '+esc(f.fix):''}</span>`:''}</span><button class="rm" data-rm="${esc(f.id)}">${f.status==='fixed'?'Seen, remove':'Remove'}</button></li>`).join('')}</ul>`:''}</article>`;
+}
+function render(keepVideo){
+  nav();const m=$('main');
+  const vp=$('vp');const t=keepVideo&&vp?{src:vp.getAttribute('src'),ct:vp.currentTime,paused:vp.paused}:null;
+  if(view.c==='#flags')m.innerHTML=flagsPage();
+  else if(view.c&&charBy(view.c))m.innerHTML=charPage(charBy(view.c));
+  else m.innerHTML=homePage();
+  const nv=$('vp');if(t&&nv&&nv.getAttribute('src')===t.src){nv.currentTime=t.ct;if(!t.paused)nv.play().catch(()=>{})}
+  showForm();
+}
+const formBox=()=>!pend?null:pend.kind==='video'?$('vnew'):document.querySelector(`[data-pn="${pend.i}"]`);
+function showForm(focus){document.querySelectorAll('.new.on').forEach(x=>x.classList.remove('on'));const b=formBox();if(!b)return;
+  b.classList.add('on');const s=b.querySelector('[data-qt]'),d=b.querySelector('[data-qd]');
+  if(pend.kind==='video')s.options[0].textContent=`What's wrong at ${fmt(pend.t)}?`;
+  s.value=pend.type||'';d.value=pend.draft||'';d.placeholder=pend.type==='other'?'Write what to change':'Details (optional)';if(focus)s.focus()}
+function closeForm(){pend=null;render(true)}
+function saveForm(){const b=formBox();if(!b)return;const s=b.querySelector('[data-qt]'),d=b.querySelector('[data-qd]');const type=s.value,txt=d.value.trim();
+  s.classList.toggle('miss',!type);d.classList.toggle('miss',type==='other'&&!txt);
+  if(!type){s.focus();return}if(type==='other'&&!txt){d.focus();return}
+  const lab=(pend.kind==='video'?VT:PT).find(x=>x[0]===type)[1];const note=type==='other'?txt:lab+(txt?': '+txt:'');
+  const h=charBy(view.c),j=h.jobs[view.j];const P=pend;pend=null;
+  if(P.kind==='video'){const v=(j.videos||[])[view.v];if(K[j.job]&&okOf(j))setOk(j,h,false);
+    put(Object.assign(base(j,h),{id:mkid(j.job+'__v'+(v?.v||'')),kind:'video',v:v?.v||'',t:P.t,tc:fmt(P.t),type,note}))}
+  else{const p=j.photos[P.i];put(Object.assign(base(j,h),{id:mkid(j.job+'__P'+p.n),kind:'photo',n:p.n,type,note}))}}
+async function setOk(j,h,on){const old=K[j.job];if(on)K[j.job]={job:j.job,jobTitle:j.title,char:h.key,cat:h.cat,batch:M.batch||'',v:lastV(j).v,at:new Date().toLocaleString()};else delete K[j.job];
+  render(true);if(!db){alertSave();return}
+  try{const r=db.collection('good').doc(j.job);on?await r.set(K[j.job]):await r.delete()}catch(e){if(old)K[j.job]=old;else delete K[j.job];render(true);$('dbs').textContent='Could not save good to go. Try again.'}}
+function go(k){view={c:k==='flags'?'#flags':(k||null),j:0,v:0};pend=null;history.replaceState(null,'',k?'#'+k:location.pathname+location.search);render();scrollTo({top:0})}
+function route(){const h=decodeURIComponent(location.hash.slice(1));view.c=h==='flags'?'#flags':(h||null);view.j=0;view.v=0;render()}
+addEventListener('hashchange',route);
+
+async function put(f){F[f.id]=f;render(true);if(!db){alertSave();return}
+  try{await db.collection('flags').doc(f.id).set(f)}catch(e){$('dbs').textContent='Could not save the last flag. Try again.'}}
+async function del(id){const f=F[id];delete F[id];render(true);if(!db||!f)return;
+  try{await db.collection('flags').doc(id).delete()}catch(e){F[id]=f;render(true);$('dbs').textContent='Could not remove it. Try again.'}}
+function alertSave(){$('dbs').textContent='Not saving: open this page signed in to claude.ai.'}
+function base(j,h){return{job:j.job,jobTitle:j.title,char:h.key,charName:h.name,cat:h.cat,batch:M.batch||'',status:'open',at:new Date().toLocaleString()}}
+const mkid=(s)=>(s+'__'+Date.now().toString(36)).replace(/[^A-Za-z0-9_-]/g,'_');
+
+$('main').addEventListener('click',e=>{
+  const T=e.target;const h=charBy(view.c);
+  const ch=T.closest('.ch');if(ch){go(ch.dataset.k);return}
+  const jt=T.closest('[data-j]');if(jt){view.j=+jt.dataset.j;view.v=0;pend=null;render();return}
+  const vs=T.closest('[data-v]');if(vs){view.v=+vs.dataset.v;pend=null;render();return}
+  const rm=T.closest('[data-rm]');if(rm){del(rm.dataset.rm);return}
+  const g=T.closest('[data-go]');if(g){const f=F[g.dataset.go],jb=f&&jobBy(f.job);if(!jb)return;pend=null;
+    view={c:jb.h.key,j:jb.h.jobs.indexOf(jb.x),v:0};if(f.kind==='video'&&f.v){const vi=(jb.x.videos||[]).findIndex(x=>String(x.v)===String(f.v));if(vi>=0)view.v=vi}
+    history.replaceState(null,'','#'+jb.h.key);render();
+    if(f.kind==='video'){const p=$('vp');if(p){p.scrollIntoView({block:'center'});const seek=()=>{p.currentTime=Math.max(0,(f.t||0)-1);p.play().catch(()=>{})};p.readyState>0?seek():p.addEventListener('loadedmetadata',seek,{once:true})}}
+    else{const i=(jb.x.photos||[]).findIndex(p=>+p.n===+f.n);document.querySelector(`.card[data-i="${i}"]`)?.scrollIntoView({block:'center'})}
+    return}
+  if(T.id==='vflag'){const p=$('vp');p.pause();pend={kind:'video',t:+p.currentTime.toFixed(2),type:'',draft:''};showForm(true);return}
+  if(T.id==='vok'){const j=h.jobs[view.j];setOk(j,h,!okOf(j));return}
+  if(T.closest('[data-qs]')){saveForm();return}
+  if(T.closest('[data-qx]')){closeForm();return}
+  const z=T.closest('[data-z]');if(z){openL(+z.dataset.z);return}
+  const pf=T.closest('[data-pf]');if(pf){pend={kind:'photo',i:+pf.dataset.pf,type:'',draft:''};showForm(true);return}
+});
+$('main').addEventListener('keydown',e=>{if(!e.target.closest('.new'))return;if(e.key==='Enter'&&e.target.tagName==='INPUT')saveForm();if(e.key==='Escape')closeForm()});
+$('main').addEventListener('input',e=>{if(!pend)return;if(e.target.matches('[data-qt]')){pend.type=e.target.value;e.target.classList.remove('miss');const d=formBox().querySelector('[data-qd]');d.classList.remove('miss');d.placeholder=pend.type==='other'?'Write what to change':'Details (optional)';if(pend.type==='other')d.focus()}
+  if(e.target.matches('[data-qd]')){pend.draft=e.target.value;e.target.classList.remove('miss')}});
+
+function openL(i){const j=charBy(view.c).jobs[view.j],p=j.photos[i];if(!p)return;li=i;$('limg').src=p.src;$('lc').textContent=`${j.title} · P${p.n} (${i+1}/${j.photos.length})`;$('loupe').classList.add('on');$('lx').focus()}
+function closeL(){$('loupe').classList.remove('on');li=-1}
+const stepL=d=>{const n=charBy(view.c).jobs[view.j].photos.length;openL((li+d+n)%n)};
+$('lx').onclick=closeL;$('lp').onclick=()=>stepL(-1);$('ln').onclick=()=>stepL(1);
+$('lf').onclick=()=>{const i=li;closeL();pend={kind:'photo',i,type:'',draft:''};showForm(true);formBox()?.scrollIntoView({block:'center'})};
+$('loupe').addEventListener('click',e=>{if(e.target.id==='loupe')closeL()});
+addEventListener('keydown',e=>{if(li<0)return;if(e.key==='Escape')closeL();if(e.key==='ArrowRight')stepL(1);if(e.key==='ArrowLeft')stepL(-1)});
+
+window.claude?.hot?.snapshot?.(()=>({h:location.hash,j:view.j,v:view.v,pend}));
+fetch('manifest.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{M=m;M.cats=M.cats||[];
+  const hd=window.claude?.hot?.data;route();if(hd&&hd.h===location.hash){view.j=hd.j|0;view.v=hd.v|0;pend=hd.pend||null;render()}
+  (async()=>{try{db=await claude.use('db')}catch(e){db=null}
+    if(!db){alertSave();return}
+    $('dbs').textContent='Flags save for you automatically.';
+    const to=setTimeout(()=>{$('dbs').textContent='Flags are slow to load…'},10000);
+    try{db.collection('flags').onSnapshot(s=>{clearTimeout(to);const N={};for(const d of s.docs)N[d.id]=Object.assign({id:d.id},d.data());F=N;$('dbs').textContent='Flags save for you automatically.';if(document.activeElement?.closest?.('.new'))return;render(true)},()=>{clearTimeout(to);$('dbs').textContent='Flags did not load. Reload the page.'})}catch(e){clearTimeout(to)}
+    try{db.collection('good').onSnapshot(s=>{const N={};for(const d of s.docs)N[d.id]=d.data();K=N;if(document.activeElement?.closest?.('.new'))return;render(true)},()=>{$('dbs').textContent='Good-to-go marks did not load. Reload the page.'})}catch(e){}
+  })();
+}).catch(()=>{$('main').innerHTML='<p class="empty">The board did not load. Reload the page.</p>'});
+}
+</script>
+</body>
+</html>

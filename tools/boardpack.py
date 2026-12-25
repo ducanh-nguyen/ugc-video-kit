@@ -3,9 +3,10 @@ one page per character, flags that stay until the owner removes them).
 
   python tools/boardpack.py [batch]  ->  $REVIEW/board<MMDD>/  manifest.json + ph/<slug>_PNN.jpg (picked photos, 720 px)
                                           + vid/<slug>_vN.mp4 (hard links to the 540p previews from bin/previews)
-The board page itself lives in the artifact (index.html); upload this folder with publish_files (patch mode, <=256 files
+The board page lives in the artifact (index.html; source: templates/board/index.html, change it there and publish it); upload this folder with publish_files (patch mode, <=256 files
 a call, manifest.json last). Flags are in the board db, collection `flags`: {job, char, cat, kind photo|video, n | v+t,
-note, status open|fixed, fix}. Claude sets status 'fixed' + fix (what was done) with db_write after fixing; only the owner
+note, type, status open|fixed, fix}; type = the owner's drop-down pick (photo: dead-space-head, closer, both, other;
+video: dead-space, glitch, zoom, other). Collection `good`: {job, v, at} = the owner marked version v good to go. Claude sets status 'fixed' + fix (what was done) with db_write after fixing; only the owner
 removes a flag (the page deletes it). The manifest is rebuilt from the server each time, so nothing needs merging."""
 import json, os, re, sys, glob
 from PIL import Image
@@ -34,10 +35,10 @@ for jd in jobs:
     title = re.sub(r"\s*\(.*\)\s*$", "", p.get("name", slug)).strip()
     script = [c["line"] for c in p.get("clips", []) if c.get("kind") == "talking" and c.get("line")]
     cat = next(c for c, _, ks in CATS if key in ks)
-    cap = CAPTION[cat]
+    cap = CAPTION[cat]; yt = ""
     for pj in (f"{jd}/post.json", f"{jd}/final/post.json"):
         if os.path.exists(pj):
-            try: cap = json.load(open(pj)).get("caption") or cap
+            try: _p = json.load(open(pj)); cap = _p.get("caption") or cap; yt = _p.get("title") or yt
             except Exception: pass
     photos = []
     for f in p["frames"]:
@@ -53,7 +54,7 @@ for jd in jobs:
         if not os.path.exists(d): os.link(v, d)
         vids.append({"v": int(re.search(r"_v(\d+)", b).group(1)), "src": f"vid/{b}"})
     vids.reverse()   # newest first
-    found.setdefault(key, []).append({"job": slug, "title": title, "script": script, "caption": cap, "photos": photos, "videos": vids})
+    found.setdefault(key, []).append({"job": slug, "title": title, "script": script, "caption": cap, "yt": yt, "photos": photos, "videos": vids})
 M = {"batch": batch, "title": f"Review board · {batch}",
      "cats": [{"id": c, "name": n, "chars": [{"key": k, "name": NAMES[k], "jobs": found[k]} for k in ks if k in found]} for c, n, ks in CATS]}
 json.dump(M, open(f"{out}/manifest.json", "w"), ensure_ascii=False, indent=1)

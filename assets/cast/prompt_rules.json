@@ -33,6 +33,20 @@
    "if": "\\brice\\b",
    "unless": "(brown|red|yellow|wild|black|fried|saffron|jollof|coconut|spanish|mexican) rice|rice (vinegar|paper|wine|noodle|flour)",
    "text": "The rice is plain steamed white rice."
+  },
+  {
+   "kinds": [
+    "photo"
+   ],
+   "if": "\\b(packag\\w*|packet|pouch|cartons?|bottles?|tubs?|tubes?|sachets?|jars? of|bags? of|box(es)? of|cans? of|tins? of|squeeze bottle)\\b",
+   "text": "Every product package in view (store bottle, product jar, tub, tube, bag, box, carton, can) carries its real printed brand label, facing the camera, sharp and correctly spelled; never blank, plain or turned away. Bowls, blender jars, cookware and home storage jars are not product packages and stay plain."
+  },
+  {
+   "kinds": [
+    "clip"
+   ],
+   "if": "\\b(packag\\w*|packet|pouch|cartons?|bottles?|tubs?|tubes?|sachets?|jars? of|bags? of|box(es)? of|cans? of|tins? of|squeeze bottle)\\b",
+   "text": "Every label on a product package stays exactly as in the first frame: same words, sharp, facing the camera, never changing, melting or disappearing."
   }
  ]
 }
