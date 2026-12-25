@@ -43,7 +43,7 @@ def build(key, ch):
               f"Only his two hands and sleeve cuffs show ({ch['sleeves']}, skin tone and age exactly as the person in the attached reference), BOTH entering from the BOTTOM edge of the frame. "
               "Exactly two hands, five normal fingers each; no other arm or person. Every object rests on the counter or is held by one of these two hands; nothing floats. "
               "No window, wall, shelves or stove in frame: only a thin blurred sliver of counter around the food. Vertical 9:16.")
-    STILL = "The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo."
+    STILL = "Each hand keeps its own job on its own side of the picture from the first frame to the last; nothing is passed from one hand to the other and the hands never swap sides. The background stays exactly as in the photo: same room, same objects, same light, no cut, nothing new appears. Handheld phone movement only, natural micro-shake, no smooth zoom. Characters eyes must remain the exact color as the referenced photo."
     FACE = f"{ch['preset']} face"
     def photo(n, comp, kind, outfit=None, env=None):
         comp = G(props(comp))
