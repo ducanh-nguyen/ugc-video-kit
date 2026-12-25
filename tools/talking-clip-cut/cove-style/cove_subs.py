@@ -57,6 +57,10 @@ if len(sys.argv) > 6:
     sw = [x for x in txt.split() if norm(x)]
     sm = difflib.SequenceMatcher(a=[norm(x) for x in sw], b=[norm(w["w"]) for w in words], autojunk=False)
     inserts = []
+    RAWCLIP = set()          # word pairs heard in the raw clips (edit/plan.json next to edit/captions)
+    pj = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(OUT))), "plan.json")
+    if os.path.exists(pj):
+        pw = [norm(x["w"]) for x in json.load(open(pj, encoding="utf-8")).get("words", [])]; RAWCLIP = set(zip([""] + pw, pw + [""]))
     for op, a1, a2, b1, b2 in sm.get_opcodes():
         if op == "delete" and 0 < b1 < len(words):     # script word the ASR missed (e.g. "a" in "a spoon"): show it anyway
             t0, t1 = words[b1 - 1]["t"], words[b1]["t"]
@@ -66,6 +70,9 @@ if len(sys.argv) > 6:
         if op == "insert":     # the ASR wrote a word twice ("a thick Thick Mexican crema") that the script has once: show it once (2026-12-20)
             for b in range(b1, b2):
                 if norm(words[b]["w"]) in {norm(words[x]["w"]) for x in (b - 1, b + 1) if 0 <= x < len(words)}: words[b]["dup"] = True
+                # a word heard only in the joined sound and not in the raw clips was never spoken ("They also give keep"): not shown (2026-12-25)
+                elif RAWCLIP and not any(q in RAWCLIP for q in ((norm(words[b - 1]["w"]) if b else "", norm(words[b]["w"])), (norm(words[b]["w"]), norm(words[b + 1]["w"]) if b + 1 < len(words) else ""))):
+                    words[b]["dup"] = True; print(f"  caption: '{words[b]['w']}' left out, no raw clip says it")
         if op == "replace" and a2 - a1 != b2 - b1:   # misheard as more or fewer words ("the softest" -> "a soft. This"): show the script's words over the same stretch of sound (2026-12-25)
             t0, t1, n = words[b1]["t"], words[b2 - 1]["end"], a2 - a1
             for k in range(n):
