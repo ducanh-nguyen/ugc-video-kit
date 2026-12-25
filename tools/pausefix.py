@@ -105,10 +105,13 @@ for t, d in P:
         f = VC.take(J, int(c[1:]), p)
         if not f: continue
         r = VC.level(f); top = sorted(r)[int(len(r) * .99)]
-        for i in range(math.ceil((max(a, s) + 0.01) * FPS), int((min(b, e) - 0.01) * FPS)):
+        for i in range(math.ceil((max(a, s) - 0.012) * FPS), int((min(b, e) + 0.012) * FPS)):
             x, y = i / FPS, (i + 1) / FPS; v = max(r[int(x * 100):int(y * 100) + 1] or [0]) - top
-            if v < -16 and x > s + 0.04 and y < e - 0.04 and not cov(DR, c, x, y): cand.append((v, c, x, y))
-    for v, c, x, y in sorted(cand)[:math.ceil(need * FPS)]:
+            if v < -16 and not cov(DR, c, x, y): cand.append((v, c, x, y, s, e))
+    for v, c, x, y, s, e in sorted(cand)[:math.ceil(need * FPS)]:
+        # a quiet frame on the very start or end of a clip moves that edge; anywhere else it is cut out
+        if s == first[c] and x < s + 0.03: SA[k(c)] = round(max(SA[k(c)], y), 3); log.append(f"{t:.2f}s quiet frame off the start of {c} {y:.3f}"); continue
+        if e == last[c] and y > e - 0.03: EA[k(c)] = round(min(EA[k(c)], x), 3); log.append(f"{t:.2f}s quiet frame off the end of {c} {x:.3f}"); continue
         DR.setdefault(k(c), []).append([round(x, 3), round(y, 3)]); log.append(f"{t:.2f}s quiet frame cut in {c} {x:.3f}-{y:.3f}")
 if (EA, SA, DR) == (EA0, SA0, DR0): print("PAUSEFIX nothing to fix (what is left is a soft word, not a pause)"); sys.exit(2)
 for c, spans in list(DR.items()):   # 4. merge
