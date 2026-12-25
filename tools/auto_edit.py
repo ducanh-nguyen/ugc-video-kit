@@ -296,7 +296,8 @@ def main():
             ea = spec.get("end_at", {}).get(str(int(s["clip"][1:])))
             s["s"] = round(max(s["s"], a0 - 0.08, min(0.3, a0 - 0.03)), 3)   # only ever tighten the head; skip the take's first frames
             sa = spec.get("start_at", {}).get(str(int(s["clip"][1:])))
-            if sa: s["s"] = float(sa)   # user flag 2026-12-16: cut an extra word the model added before the line ("Do you have")
+            if sa is not None: s["s"] = float(sa)   # 0.0 counts too (2026-12-25: "Yours?" lost its first 0.17 s)
+            #   # user flag 2026-12-16: cut an extra word the model added before the line ("Do you have")
             s["e"] = round(min(Dc, ea if ea else (b0 + 0.18 if s["e"] < b0 + 0.05 else min(s["e"], b0 + 0.25))), 3)   # never cut into the last word, never add dead air
             if (s["s"], s["e"]) != (s0, s1): print(f"  {s['clip']}: dead space trimmed {s0:.2f}-{s1:.2f} -> {s['s']:.2f}-{s['e']:.2f}")
     # safeguard (queso 2026-12-10, 0.8 s of dead air after "weight."): the ASR stretches a sentence's last word into the
