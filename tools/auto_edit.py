@@ -451,7 +451,9 @@ def main():
     last = lambda c: [g["o"] + g["e"] - g["s"] for g in segs if g["clip"] == c][-1]
 
     def at(word, clip, k=0):
-        _n = lambda w: re.sub(r"[^a-z0-9']", "", w["w"].lower())
+        _num = dict(zip("0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20".split(), "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split()))   # 2026-12-26: STT writes "3" for a spoken "three"; the cue word was not found and the overlay started at the clip start (honey poured over "cinnamon")
+        _raw = lambda w: re.sub(r"[^a-z0-9']", "", w["w"].lower())
+        _n = lambda w: _num.get(_raw(w), _raw(w))
         _cw = [re.sub(r"[^a-z0-9']", "", word.lower())] + ([re.sub(r"[^a-z0-9']", "", word.split("-")[0].lower())] if "-" in word else [])   # hyphen cues (2026-12-12): STT writes "high protein"
         ws = []
         for _q in _cw:
