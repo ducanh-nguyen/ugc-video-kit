@@ -486,6 +486,9 @@ def main():
     pool = [C(n) for n in (spec.get("pool") or cutaways) if int(n) not in spec.get("skip", [])]; used = {}
     def filler(s0, dur=1.0):
         c = pool[len([x for x in CUT if x[4] == "fill"]) % len(pool)]
+        before = [x for x in CUT if x[4] == "cue" and x[1] <= s0]
+        if spec.get("plain") and not spec.get("pool") and before:   # never go back a step: whole grapes came back after the drink was blended (Japanese Man kidney, 2026-12-25)
+            c = max(before, key=lambda x: x[1])[0]
         # early seconds only: AI clips drift away from the photo over time (Korean knife/hand glitches came after ~2 s)
         srcs = [0.3, 1.0, 0.6]; src = srcs[used.get(c, 0) % 3]; used[c] = used.get(c, 0) + 1
         CUT.append([c, s0, s0 + dur, src, "fill"])
