@@ -1,0 +1,31 @@
+# Recipe file for tools/mkpacks.py: 2026-12-26 BURNT LEMON (Sardinian, Georgian, Japanese Man). Owner script 2026-12-25 word for word ("keep it as it is"); only [COUNTRY] changes.
+CT = ch["counter"]
+CHAR = "one whole lemon, its yellow skin charred black in patches, blistered and smoking"
+HALFC = "one half of a fire-charred lemon, blackened skin outside, the cut side bright yellow, wet and glistening"
+FIRE = "low open flames of a small wood fire"
+SP = "a large old metal spoon full of cloudy yellow lemon juice"
+fr = [T(1, f"He leans in very close to the camera and holds {CHAR} right up at the lens with long iron tongs in his right hand, {FIRE} just below it at the bottom of the frame.", "charred lemon", f"In the tongs: {CHAR}. Exactly one lemon." + SCALE("lemon"), "Secretive, knowing look straight into the lens."),
+ T(2, f"He leans in very close to the camera and holds {HALFC} right up at the lens in his right hand, one eyebrow raised.", "charred lemon half", f"In his right hand: {HALFC}." + SCALE("lemon half"), "'I will tell you why' look straight into the lens."),
+ T(3, f"He leans in very close to the camera behind {FIRE} at the bottom of the frame right against the lens. His right hand turns one whole lemon in the flames with long iron tongs, its yellow skin starting to blacken, sparks and smoke rising.", "lemon in the flames", "In the tongs: one whole lemon, half yellow, half charred, the flames licking around it. Only the tongs touch the fire; his hand stays well above it."),
+ X(4, f"Looking down at {CHAR} on a small wooden board: a small knife cuts it in half, hot juice and steam coming out.", "holds the small knife", "holds the lemon steady with a folded cloth, fingers away from the blade", "REMEDY LOCK: one lemon, one knife."),
+ T(5, f"He leans in very close to the camera. His right hand squeezes {HALFC} right up at the lens, juice running down into a huge old metal spoon that his left hand holds just below it, the spoon's bowl right against the lens and as wide as his face, filling the bottom of the frame; nothing below his chest is visible.", "lemon half and the spoon", f"In his right hand: {HALFC}, squeezed. In his left hand: one large metal spoon filling with lemon juice. " + LIQ("lemon juice", "lemon half")),
+ T(6, f"He leans in very close to the camera and holds {SP} right up at the lens with his left hand, level; the thumb and fingertips of his right hand drop a pinch of coarse white salt onto it, the grains falling.", "spoon of lemon juice and the pinch of salt", f"In his left hand: {SP}. White salt grains falling from his right fingertips." + SCALE("spoon")),
+ T(7, f"He leans in very close to the camera and holds two halves of a fire-charred lemon right up at the lens, one in each hand, the wet bright yellow insides facing the lens.", "two charred lemon halves", "In his hands: exactly two halves of one charred lemon, juicy and glistening." + SCALE("lemon halves"), "Caring, knowing look straight into the lens."),
+ T(8, f"He leans in very close to the camera and holds a small wooden bowl of coarse white salt right up at the lens with his left hand, tilted toward it; salt runs from his right fingertips back into the bowl.", "bowl of coarse salt", "In the bowl: coarse white salt, a thin stream of grains falling from his right fingertips." + SCALE("bowl"), "Teaching, calm look straight into the lens."),
+ T(9, f"He leans in very close to the camera and holds {SP} right up at the lens with his right hand; his left hand holds {HALFC} beside it.", "spoon of lemon syrup", f"In his right hand: {SP}. In his left hand: {HALFC}." + SCALE("spoon"), "Warm, amazed smile straight into the lens.")]
+lines = [("l1", 1, f"Did you know that in {PLACE} we burn a lemon when we have a cough?", ZT("charred lemon"), "He holds the tongs still; smoke rises from the lemon.", None),
+ ("l2", 2, "This is why.", ZT("lemon half"), "He holds the lemon half still.", None),
+ ("l3", 3, "Heat a lemon over the fire for a while,", ZT("lemon in the flames"), "His right hand turns the lemon slowly with the tongs.", None),
+ ("l4", 5, "then cut it and squeeze the juice onto a spoon.", ZT("lemon and the spoon"), "His right hand squeezes slowly; the left hand holds the spoon still.", None),
+ ("l5", 6, "Add a pinch of salt, you'll have a powerful cough syrup.", ZT("spoon"), "The salt falls once, then his right hand holds still; the left hand holds the spoon level.", None),
+ ("l6", 7, "Lemon is full of vitamin C which fights the cold behind that cough.", ZT("lemon halves"), "He holds both halves still.", None),
+ ("l7", 8, "And the salt helps loosen thick mucus.", ZT("bowl of salt"), "The salt keeps running slowly from his right fingertips; the left hand holds the bowl still.", None),
+ ("l8", 9, "It's amazing and completely natural.", ZT("spoon"), "He holds the spoon and the lemon still and does not drink.", None)]
+cs = [("cut", 4, 4, f"the knife cuts the charred lemon open and steam comes out; {ZOOM('lemon')}", "One knife, one lemon; the fingers stay away from the blade.")]
+cues = [("cut", S("l4", 0.0), W("l4", "squeeze"), 0.3, "jf")]
+ACT = ["holds a charred, smoking lemon in tongs", "shows the inside of the charred lemon", "turns a lemon in the flames", "cuts the charred lemon open", "squeezes the lemon onto a spoon", "drops a pinch of salt onto the spoon", "holds the juicy charred halves at the lens", "lets coarse salt run through the fingers", "holds the finished spoon of syrup"]
+talk = {l[1]: l[2] for l in lines}
+rows = [(i + 1, "talking" if i + 1 in talk else "overlay", talk.get(i + 1, "cut"), a, "as in the photo", "as in the photo", "as in the photo", "as in the action") for i, a in enumerate(ACT)]
+finish(f"burntlemon-{K}", "Burnt lemon cough syrup", fr, lines, cs, cues, f"{PLACE},burn,lemon,cough,why,Heat,fire,squeeze,juice,spoon,pinch,salt,powerful,syrup,vitamin,C,fights,cold,loosen,mucus,amazing,natural",
+ rows, ("charred lemon halves", "a small wooden board", "On the board: two juicy halves of one fire-charred lemon and a small heap of coarse salt, nothing else.", "board"),
+ ("spoon of lemon syrup", "a large old metal spoon", "On the spoon: cloudy yellow lemon juice with a few salt grains, nothing else.", "spoon"))

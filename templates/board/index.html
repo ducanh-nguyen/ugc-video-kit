@@ -84,6 +84,7 @@ h2{font:800 22px/1.1 Archivo;margin:28px 0 12px}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.75);color:#fff;border-radius:6px;padding:2px 8px;font:700 14px Archivo}
 .kind{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);color:#ddd;border-radius:6px;padding:2px 7px;font:500 12px Archivo}
+.say{padding:10px 10px 0;font-size:16px;line-height:1.35;font-weight:600}.say b{display:block;font-size:13px;color:var(--mute);font-weight:500}
 .what{padding:8px 10px 0;font-size:14px;color:var(--mute)}
 .card .flagbtn{flex:none;margin:10px;min-height:44px;font-size:15px;background:transparent;color:var(--red);border:2px solid var(--red)}
 .card .new{margin:0 10px 10px}
@@ -203,7 +204,8 @@ function charPage(h){
 function photoCard(j,p,i){
   const pf=of(f=>f.job===j.job&&f.kind==='photo'&&+f.n===+p.n);const c=cnt(pf);
   return `<article class="card ${c.o?'flagged':c.f?'fixd':''}" data-i="${i}"><button class="ph" data-z="${i}" aria-label="Open photo ${esc(p.n)} full size"><img loading="lazy" src="${esc(p.src)}" alt="Photo ${esc(p.n)}"><span class="tag">P${esc(p.n)}</span>${p.kind?`<span class="kind">${esc(p.kind)}</span>`:''}</button>
-  ${p.what?`<div class="what">${esc(p.what)}</div>`:''}
+  ${(p.says||[]).map(s=>`<div class="say">${s.on?`<b>Cutaway on “${esc(s.on)}”</b>`:''}“${esc(s.t)}”</div>`).join('')}
+  ${p.what?`<div class="what">We see: ${esc(p.what)}</div>`:''}
   <button class="flagbtn" data-pf="${i}">⚑ Flag</button>
   <div class="new" data-pn="${i}">${form(PT,'with P'+esc(p.n),'data-q')}</div>
   ${pf.length?`<ul class="fl">${pf.map(f=>`<li class="${f.status==='fixed'?'fixed':''}"><span class="nt">${esc(f.note)}${f.status==='fixed'?`<span class="fx">Fixed${f.fix?': '+esc(f.fix):''}</span>`:''}</span><button class="rm" data-rm="${esc(f.id)}">${f.status==='fixed'?'Seen, remove':'Remove'}</button></li>`).join('')}</ul>`:''}</article>`;
@@ -269,7 +271,7 @@ $('main').addEventListener('keydown',e=>{if(!e.target.closest('.new'))return;if(
 $('main').addEventListener('input',e=>{if(!pend)return;if(e.target.matches('[data-qt]')){pend.type=e.target.value;e.target.classList.remove('miss');const d=formBox().querySelector('[data-qd]');d.classList.remove('miss');d.placeholder=pend.type==='other'?'Write what to change':'Details (optional)';if(pend.type==='other')d.focus()}
   if(e.target.matches('[data-qd]')){pend.draft=e.target.value;e.target.classList.remove('miss')}});
 
-function openL(i){const j=charBy(view.c).jobs[view.j],p=j.photos[i];if(!p)return;li=i;$('limg').src=p.src;$('lc').textContent=`${j.title} · P${p.n} (${i+1}/${j.photos.length})`;$('loupe').classList.add('on');$('lx').focus()}
+function openL(i){const j=charBy(view.c).jobs[view.j],p=j.photos[i];if(!p)return;li=i;$('limg').src=p.src;$('lc').textContent=`${j.title} · P${p.n} (${i+1}/${j.photos.length})${(p.says||[]).length?' · “'+p.says.map(s=>s.t).join('” / “')+'”':''}`;$('loupe').classList.add('on');$('lx').focus()}
 function closeL(){$('loupe').classList.remove('on');li=-1}
 const stepL=d=>{const n=charBy(view.c).jobs[view.j].photos.length;openL((li+d+n)%n)};
 $('lx').onclick=closeL;$('lp').onclick=()=>stepL(-1);$('ln').onclick=()=>stepL(1);

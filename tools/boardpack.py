@@ -40,6 +40,21 @@ for jd in jobs:
         if os.path.exists(pj):
             try: _p = json.load(open(pj)); cap = _p.get("caption") or cap; yt = _p.get("title") or yt
             except Exception: pass
+    # owner 2026-12-25: every photo shows the line it is used for in the video
+    byn = {c["n"]: c for c in p.get("clips", [])}; says = {}
+    for c in p.get("clips", []):
+        if c.get("kind") == "talking" and c.get("line"): says.setdefault(int(c["image"]), []).append({"t": c["line"]})
+    for q in (p.get("edit") or {}).get("cuts", []):
+        c = byn.get(q["clip"]); a = byn.get(q["start"].get("clip"))
+        if not c or not a: continue
+        w = q["start"].get("word"); it = {"t": a.get("line", ""), "on": w or "start of the line"}
+        L = says.setdefault(int(c["image"]), []); L.append(it) if it not in L else None
+    doing = {int(r["photo"]): r.get("action", "") for r in p.get("shotplan", []) if str(r.get("photo", "")).isdigit()}
+    order = {}; vo = {int(c["image"]) for c in p.get("clips", []) if c.get("voiceover")}
+    for i, c in enumerate(p.get("clips", [])):
+        if c.get("kind") == "talking": order.setdefault(int(c["image"]), i)
+    for q in (p.get("edit") or {}).get("cuts", []):
+        if q["clip"] in byn: order.setdefault(int(byn[q["clip"]]["image"]), q["start"].get("clip", 99) - 0.5)
     photos = []
     for f in p["frames"]:
         n = int(f["n"]); src = f"{jd}/frames/F{n:02d}.png"
@@ -47,7 +62,8 @@ for jd in jobs:
         dst = f"{out}/ph/{slug}_P{n:02d}.jpg"
         if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
             im = Image.open(src).convert("RGB"); im.thumbnail((720, 1280)); im.save(dst, quality=80)
-        photos.append({"n": n, "kind": f.get("kind", ""), "src": f"ph/{slug}_P{n:02d}.jpg?{int(os.path.getmtime(dst))}"})
+        photos.append({"n": n, "kind": "cutaway" if says.get(n) and all("on" in q for q in says[n]) else "voice-over" if n in vo else "talking", "says": says.get(n, []), "what": doing.get(n, ""), "src": f"ph/{slug}_P{n:02d}.jpg?{int(os.path.getmtime(dst))}"})
+    photos.sort(key=lambda x: (order.get(x["n"], 99), x["n"]))   # in the order they play
     vids = []
     for v in sorted(glob.glob(f"{REVIEW}/vid/{slug}_v*.mp4"), key=lambda s: int(re.search(r"_v(\d+)", s).group(1))):
         b = os.path.basename(v); d = f"{out}/vid/{b}"

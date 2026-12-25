@@ -332,7 +332,7 @@ def build(key, ch):
         assemble(slug, title, fr, lines, cs, cues, serif + CTASERIF, {"shotplan": [dict(zip(PK, r)) for r in rows]})
     OVENV = "VIEW FROM INSIDE THE OVEN: the phone sits at the back of the oven, looking out through the closed glass door. "
     ONRACK = " sits on the rack VERY CLOSE to the lens, cut off by the left and right edges and filling the bottom 60 percent of the frame"
-    OVENE = "Inside an oven: dark walls and a metal rack. Beyond the glass door, the kitchen with Christmas lights, soft and out of focus. No reflection of any person in the glass."
+    OVENE = "Inside an oven: dark walls and a metal rack. Beyond the glass door, the kitchen with small warm lights, soft and out of focus. No reflection of any person in the glass."
     GLOW = " The glowing heating element along the top edge, warm orange light."
     K = key
 
@@ -364,12 +364,12 @@ def talk_fix(t):
              .replace("it fills the bottom 55-60% of the frame", "it is very large in the frame (user 2026-12-22: larger and closer to the camera) and fills the bottom 60-65% of the frame"))
 for p in allp.values():
     for f in p["frames"]:
-        if f["kind"] == "talking": f["prompt"] = talk_fix(f["prompt"])
+        if f["kind"] == "talking" and f.get("framing") != "inspo": f["prompt"] = talk_fix(f["prompt"])   # framing "inspo": a shot that copies the framing of the inspo video (owner 2026-12-25, five creams)
 
 # 2026-12-23: remedy characters (presets.json pack.remedy = true) are outdoors making herbal remedies, not cooking.
 # Only the photo and clip PROMPTS change; spoken lines, script and captions stay word for word. Cooking packs are untouched.
 REMEDY_WORDS = [
-    ("the kitchen with Christmas lights", "the outdoor scene"),
+    ("the kitchen with small warm lights", "the outdoor scene"),
     ("the kitchen is just a thin soft blur", "the outdoor background is just a thin soft blur"),
     ("the whole kitchen", "the whole scene"),
     ("its clothes, its kitchen", "its clothes, its background"),
@@ -400,7 +400,7 @@ for slug, p in allp.items():
 # 2026-12-24: skincare characters (presets.json pack.skincare = true: CLAIRE, JOON, NAOMI) are at home in their own lived-in bathroom
 # selling a skincare book, not cooking. Same idea as remedy mode: only the photo and clip PROMPTS change; spoken lines, script and captions stay word for word.
 SKIN_WORDS = [
-    ("the kitchen with Christmas lights", "the bathroom"),
+    ("the kitchen with small warm lights", "the bathroom"),
     ("the kitchen is just a thin soft blur", "the bathroom is just a thin soft blur"),
     ("the whole kitchen", "the whole bathroom"),
     ("its clothes, its kitchen", "its clothes, its background"),

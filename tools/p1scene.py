@@ -14,10 +14,10 @@ def _batch():   # KIT_BATCH, else KIT_BATCH in the settings file named by KIT_CO
     return b
 batch = _batch()
 if not batch: sys.exit("No batch set: owner runs  kit batch <YYYY-MM-DD>; editor: export KIT_CONFIG=<your settings file> (it has KIT_BATCH)")
-TXT = ("SCENE CONTINUITY (user 2026-12-19): the SECOND attached image is photo 1 of this same video. This shot is filmed moments apart in the SAME room. Copy from it only: the kitchen (same windows and view, same cabinets, same counter, the same Christmas tree, garland and decorations in the same places), "
+TXT = ("SCENE CONTINUITY (user 2026-12-19): the SECOND attached image is photo 1 of this same video. This shot is filmed moments apart in the SAME room. Copy from it only: the kitchen (same windows and view, same cabinets, same counter, the same New Year decorations in the same places), "
        "the same clothes and watch, and the same light and colours. If the same pot or dish appears in this shot, it is the same one (shape, colour, handles). "
        "Do NOT copy its pose, hands, expression, camera framing or the food and its cooking state: those are exactly as described above.")
-TXT_REMEDY = ("SCENE CONTINUITY (user 2026-12-19): the SECOND attached image is photo 1 of this same video. This shot is filmed moments apart in the SAME place outdoors. Copy from it only: the place (same landscape and view, same table, same fire, the same Christmas touch in the same place, if any), "
+TXT_REMEDY = ("SCENE CONTINUITY (user 2026-12-19): the SECOND attached image is photo 1 of this same video. This shot is filmed moments apart in the SAME place outdoors. Copy from it only: the place (same landscape and view, same table, same fire, the same New Year touch in the same place, if any), "
        "the same clothes and the same light and colours. If the same pot, jar, bottle or teapot appears in this shot, it is the same one (shape, colour, handles). "
        "Do NOT copy its pose, hands, expression, camera framing or the remedy and its preparation state: those are exactly as described above.")
 TXT_SKIN = ("SCENE CONTINUITY (user 2026-12-19): the SECOND attached image is photo 1 of this same video. This shot is filmed moments apart in the SAME bathroom at home. Copy from it only: the bathroom (same tiles, mirror, sink, shelf, towels and the same everyday things in the same places), "
