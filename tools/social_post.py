@@ -14,6 +14,7 @@ Options for plan/post:
   --platforms instagram,facebook,threads,tiktok,youtube     default: all five
   --at "2026-12-20 18:00" --tz America/New_York    schedule instead of posting now
   --every 2                                        hours between two videos of the SAME character (needs --at)
+  --trial manual|auto --platforms instagram        Instagram Trial Reel, shown to non-followers only; needs a public account, 1,000+ followers
   --fb-video                                       Facebook as a normal Page video, not a Reel (for videos over 90 s)
 
 JOB is a job folder name or its slug (potpie-korean-chef). The words come from <job>/final/post.json:
@@ -164,6 +165,7 @@ def save(job, led):
     os.replace(tmp, ledger_path(job))
 
 
+TRIAL = None   # --trial: Instagram Trial Reel, shown to non-followers only (owner 2026-12-25). docs.upload-post.com "Trial Reels (share_mode)"
 FB_VIDEO = False   # --fb-video: Facebook as a normal Page video (no 90 s limit, not a Reel); owner 2026-12-24
 
 
@@ -191,7 +193,7 @@ def build(job, want, when):
         if "youtube" in pfs: d += [("youtube_title", title), ("youtube_description", cap), ("privacyStatus", "public")]
         if "tiktok" in pfs: d += [("tiktok_title", cap), ("post_mode", "DIRECT_POST"),
                                   ("privacy_level", "PUBLIC_TO_EVERYONE"), ("disable_inbox_fallback", "true")]
-        if "instagram" in pfs: d += [("instagram_description", cap), ("media_type", "REELS")]
+        if "instagram" in pfs: d += [("instagram_description", cap), ("media_type", "REELS")] + ([("share_mode", TRIAL)] if TRIAL else [])
         if "facebook" in pfs: d += [("facebook_title", cap), ("facebook_description", cap),
                                     ("facebook_media_type", "VIDEO" if FB_VIDEO else "REELS"), ("facebook_is_ai_generated", "true")]
         if "threads" in pfs: d += [("threads_title", th)]
@@ -335,7 +337,7 @@ def plan_or_post(a):
         if not real:
             t, c, th = words(j)
             print(f"  YouTube title: {t}\n  Caption: {c}" + (f"\n  Threads: {th}" if th != c else ""))
-            print("  AI-generated label: on")
+            print("  AI-generated label: on" + (f"\n  TRIAL REEL, non-followers only ({a.trial}: " + ("the owner decides in the Instagram app" if a.trial == "manual" else "Instagram shares it with followers if it does well in 72 h") + ")" if TRIAL else ""))
     if not real: print("\nPLAN ONLY, nothing was posted.")
     if failed: sys.exit(1)
 
@@ -423,10 +425,14 @@ if __name__ == "__main__":
     ap.add_argument("jobs", nargs="*")
     ap.add_argument("--platforms"); ap.add_argument("--at"); ap.add_argument("--tz")
     ap.add_argument("--every", type=float); ap.add_argument("--yes", action="store_true")
+    ap.add_argument("--trial", choices=["manual", "auto"])   # Instagram only. manual = the owner shares it with followers in the app; auto = Instagram does if it does well in 72 h
     ap.add_argument("--fb-video", action="store_true")   # Facebook as a normal Page video instead of a Reel (videos over 90 s)
     ap.add_argument("--force-round", action="store_true")   # only when the owner asks in chat to break the 1-per-round rule
     a = ap.parse_args()
     FB_VIDEO = a.fb_video
+    TRIAL = {"manual": "TRIAL_REELS_DONT_SHARE_TO_FOLLOWERS", "auto": "TRIAL_REELS_SHARE_TO_FOLLOWERS_IF_LIKED"}.get(a.trial)
+    if TRIAL and a.platforms != "instagram": ap.error("--trial is Instagram only: add --platforms instagram")
+    if a.cmd in ("plan", "post") and not TRIAL and any("trial-" in j for j in a.jobs): ap.error("this job was made for a trial reel: add --trial manual --platforms instagram")
     if a.cmd != "check" and not a.jobs: ap.error(a.cmd + " needs a name")
     {"check": lambda: check(), "connect": lambda: [connect(c) for c in a.jobs], "page": lambda: page(a.jobs), "direct": lambda: direct(a.jobs),
      "plan": lambda: plan_or_post(a),
