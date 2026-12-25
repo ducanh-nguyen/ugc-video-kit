@@ -11,4 +11,4 @@ for i in 1 2 3 4 5 6; do
   [ $i = 6 ] && break
   "$PY" tools/pausefix.py "$J" || break
 done
-"$PY" tools/voice_cut.py "$J"; echo "PREDRY done in $(( $(date +%s)-T ))s"
+"$PY" tools/voice_cut.py "$J"; "$PY" tools/flash_plan.py "$J" 2>/dev/null; echo "PREDRY done in $(( $(date +%s)-T ))s"
