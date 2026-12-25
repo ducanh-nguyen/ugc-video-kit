@@ -455,6 +455,7 @@ def main():
         _raw = lambda w: re.sub(r"[^a-z0-9']", "", w["w"].lower())
         _n = lambda w: _num.get(_raw(w), _raw(w))
         _cw = [re.sub(r"[^a-z0-9']", "", word.lower())] + ([re.sub(r"[^a-z0-9']", "", word.split("-")[0].lower())] if "-" in word else [])   # hyphen cues (2026-12-12): STT writes "high protein"
+        if _cw[0] == "half": _cw.append("twelve")   # 2026-12-26: STT writes "1/2" for "half" (raw "12"): honey poured over "one teaspoon of cinnamon"
         ws = []
         for _q in _cw:
             ws = ws or [w for w in p["words"] if w["clip"] == clip and _n(w) == _q]   # exact word first: cue "blend" must not hit "blender" (queso 2026-12-10)
