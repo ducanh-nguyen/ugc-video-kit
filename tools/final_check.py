@@ -38,6 +38,10 @@ for n in (1, 2, 3):   # a word or phrase said twice in a row ("the eggs the eggs
     for i in range(len(heard) - 2 * n + 1):
         if heard[i:i + n] == heard[i + n:i + 2 * n] and " ".join(heard[i:i + 2 * n]) not in " ".join(script):
             bad.append(f"SAID TWICE \"{' '.join(heard[i:i + n])}\"")
+cw = f"{J}/edit/captions/cove_words.json"   # the words the viewer READS, against the script (2026-12-25: "the softest" was shown as "a soft. This")
+if os.path.exists(cw):
+    import caption_words
+    bad += ["CAPTION " + x for x in caption_words.check(json.load(open(cw, encoding="utf-8")), open(f"{J}/edit/script.txt", encoding="utf-8").read())]
 cta = r.get("caption_zones") or ""
 cta0 = float(cta.split("-")[0]) if cta else 10 ** 6
 gaps = [(t, d) for t, d in r.get("pauses_left") or r.get("pauses_over_0.3s_left") or [] if d > MAXGAP and t < cta0]

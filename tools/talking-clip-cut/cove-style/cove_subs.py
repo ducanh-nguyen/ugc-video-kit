@@ -66,6 +66,12 @@ if len(sys.argv) > 6:
         if op == "insert":     # the ASR wrote a word twice ("a thick Thick Mexican crema") that the script has once: show it once (2026-12-20)
             for b in range(b1, b2):
                 if norm(words[b]["w"]) in {norm(words[x]["w"]) for x in (b - 1, b + 1) if 0 <= x < len(words)}: words[b]["dup"] = True
+        if op == "replace" and a2 - a1 != b2 - b1:   # misheard as more or fewer words ("the softest" -> "a soft. This"): show the script's words over the same stretch of sound (2026-12-25)
+            t0, t1, n = words[b1]["t"], words[b2 - 1]["end"], a2 - a1
+            for k in range(n):
+                q = t0 + (t1 - t0) * k / n
+                inserts.append((b1, {"w": sw[a1 + k], "t": q, "last": q, "end": t0 + (t1 - t0) * (k + 1) / n, "serif": norm(sw[a1 + k]) in serif_set}))
+            for b in range(b1, b2): words[b]["dup"] = True
         if op == "equal" or (op == "replace" and a2 - a1 == b2 - b1):
             for k in range(b2 - b1):
                 src = sw[a1 + k]      # script spelling wins, also for mis-heard words ("bacon" -> "baking", "Toped" -> "topped")
@@ -75,7 +81,7 @@ if len(sys.argv) > 6:
                 if not punct and asr_p and a1 + k + 1 < len(sw) and sw[a1 + k + 1][:1].isupper():
                     punct = asr_p      # script forgot the full stop ("maple syrup Bake until golden")
                 words[b1 + k]["w"] = core + punct
-    for pos, w in sorted(inserts, key=lambda x: -x[0]): words.insert(pos, w)
+    for pos, w in sorted(inserts, key=lambda x: (-x[0], -x[1]["t"])): words.insert(pos, w)
     words[:] = [w for w in words if not w.get("dup")]
     PROPER = {"thanksgiving": "Thanksgiving", "christmas": "Christmas", "halloween": "Halloween", "easter": "Easter"}
     for i, w in enumerate(words):           # sentence case: capitalise after . ? ! even when the script did not
@@ -83,6 +89,8 @@ if len(sys.argv) > 6:
         if core.lower() in PROPER: w["w"] = PROPER[core.lower()] + w["w"][len(core):]
         if (i == 0 or re.search(r"[.?!]$", words[i - 1]["w"])) and w["w"][:1].islower():
             w["w"] = w["w"][0].upper() + w["w"][1:]
+
+json.dump([w["w"] for w in words], open(os.path.splitext(OUT)[0] + "_words.json", "w", encoding="utf-8"), ensure_ascii=False)   # what the viewer reads: tools/caption_words.py
 
 # ---------- fonts / measuring ----------
 _cache = {}
