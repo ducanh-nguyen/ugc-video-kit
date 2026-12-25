@@ -355,7 +355,7 @@ NEWFACE = ("FACE ONLY (user 2026-12-21: only the face changes): take ONLY the fa
            "its clothes, its kitchen and any necklace or cross. The clothes, jewellery and kitchen are exactly as written in OUTFIT and ENVIRONMENT; no cross necklace.")
 
 # 2026-12-23: FRAMING FIRST + larger held food on every talking photo (rule 2026-12-22, was /root/stop1_22.py)
-FIRST = "FRAMING FIRST (user 2026-12-22): the top edge of the frame crops through the top of {his} head, zero dead space above it; the held food is big and close to the lens. "
+FIRST = "DISTANCE (owner 2026-12-25): the phone is 25 cm from {his} face. The face alone, from chin to forehead, is about 45 percent of the picture height and {his} cheeks nearly reach the side edges; only a thin strip of the room shows left and right, no wall or ceiling above. Never a waist-up or chest-up view. FRAMING FIRST (user 2026-12-22): the top edge of the frame crops through the top of {his} head, zero dead space above it; the held food is big and close to the lens. "
 def talk_fix(t):
     m = re.search(r"cuts straight through the top of (his|her) ", t); h = m.group(1) if m else "his"
     if "FRAMING FIRST (user 2026-12-22)" not in t:
