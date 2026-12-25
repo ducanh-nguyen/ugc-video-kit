@@ -240,7 +240,7 @@ Other modes (say which when you start): **copy-format** (keep format and pacing,
 
 ## 5. Prompt prep (before generating)
 
-1. **Script is word for word.** Only fix obvious typos and say so. Script wording beats clip-prompt wording.
+1. **Script is word for word.** Only fix obvious typos and say so. Script wording beats clip-prompt wording. **A line that can't be made as written (for example a promise that a drink improves a disease) is shown to the owner BEFORE photos or clips are made: the exact words left out and why. Never swap in other words silently (owner, 2026-12-25: "why did the script change for all the health. i said dont change it").** A blank such as "[supported benefit]" is filled inside the owner's own sentence, keeping its first words.
 2. **Character:** change only references to the on-camera character (he/she, voice line). Never other people. Flag conflicts (age etc.).
 3. **Word budget:** on-camera talking ≤ 3.5–4 words/s; voice-over ≤ 3.3 words/s (13+ words → at least 6 s). Over budget → split the clip. No added pauses or freezes.
 4. **Products:** every product comes from a clean `_pro` photo (section 7), never from text alone and never a raw video screenshot.
