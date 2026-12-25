@@ -31,6 +31,7 @@ while not os.path.exists(f"{B}.dlstop"):
             json.dump(st, open(p + ".dl", "w"), indent=2); os.replace(p + ".dl", p)
         open(f"{B}.done", "a").write(l + "\n"); say("DONE", l)
     elif re.search(r"UNUSUAL_ACTIVITY|CAPTCHA|HTTP 403", U.upper()): say("REFUSED", l, "downloads rest 10 min"); time.sleep(600)
+    elif "503, retrying" in U: wait[l] = time.time() + 600; say("WAIT503", l, "service refused before running (captcha money?), again in 10 min")   # 2026-12-25: 3 of these used to drop the 1080p for good
     else: fails[l] = fails.get(l, 0) + 1; say("FAIL", l, fails[l], U[-400:].replace("\n", " / "))
     time.sleep(a.gap)
 say("DL_END stop file")
