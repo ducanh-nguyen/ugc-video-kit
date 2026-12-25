@@ -217,7 +217,7 @@ if K in SAL:
     SALBOWL = "a wide shallow white ceramic salad bowl"
     REAL = f"{D['ingl']}, generously piled, glistening"
     FINALS = f"{REAL}, {D['dressl'].split(',')[0]} pooled at the bottom of the bowl" + (f", {D['keyl']} on top" if K in ("greek-grandma", "mexican-grandma") else "")
-    BOTTLE = "a plastic squeeze bottle of creamy white salad dressing from the store, its label turned away from the camera"
+    BOTTLE = "a plastic squeeze bottle of creamy white salad dressing from the store, its real brand label facing the camera"
     # owner 2026-12-25 board flag: "In the hook have the two salad bowls side by side to compare"
     fr = [T(1, f"He leans in very close to the camera behind two bowls standing side by side on the counter at the bottom of the frame right against the lens: on the left, {FAKE}; on the right, {SALBOWL} full of {FINALS}. His right hand points a fork at the lettuce bowl on the left, pulling a face at it; his left hand rests on the counter beside the right bowl.",
             "two salad bowls side by side", f"On the left: {FAKE}. On the right: {SALBOWL} full of {FINALS}, no lettuce at all. Exactly two bowls, both fully in view side by side, the same size; one fork in his right hand." + SCALE("bowls"), "Disapproving, playful frown straight into the lens."),
