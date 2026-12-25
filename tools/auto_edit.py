@@ -477,12 +477,13 @@ def main():
         return v + x.get("offset", 0.0)
 
     # cue cutaways from the template
-    CUT = []
+    CUT = []; FIXED = []   # "fix": true in a cut = it starts exactly on its cue, never pulled forward to hide a jump (Naomi: bed shot over "it locks it in", 2026-12-25)
     for k in spec.get("cuts", []):
         if int(k["clip"]) in spec.get("skip", []): continue
         s0 = pos(k["start"]); e0 = pos(k["end"]) if "end" in k else s0 + k.get("dur", 1.0)
         if e0 - s0 < 0.4: e0 = s0 + 0.8
         CUT.append([C(k["clip"]), s0, e0, k.get("src", 0.3), "cue"])
+        if k.get("fix"): FIXED.append(CUT[-1])
     pool = [C(n) for n in (spec.get("pool") or cutaways) if int(n) not in spec.get("skip", [])]; used = {}
     def filler(s0, dur=1.0):
         c = pool[len([x for x in CUT if x[4] == "fill"]) % len(pool)]
@@ -494,6 +495,7 @@ def main():
         CUT.append([c, s0, s0 + dur, src, "fill"])
     # 3b. a cutaway starts 3 frames before every shortened pause
     for J in JOINS:
+        if any(J - 0.3 <= x[1] <= J + 2.5 for x in FIXED): continue
         near = [x for x in CUT if J - 0.3 <= x[1] <= J + 1.0]
         cover = [x for x in CUT if x[1] <= J - LEAD and x[2] >= J + 0.2]
         if cover: continue
@@ -767,7 +769,8 @@ def main():
         if c1 - c0 < 0.4: sys.exit(f"card {k['img']}: only {c1 - c0:.2f}s on screen")
         xin += ["-loop", "1", "-framerate", "24", "-t", f"{c1 - c0 + 0.2:.3f}", "-i", os.path.join(os.path.dirname(E), k["img"])]
         fc.append(f"[{xi}:v]scale={k.get('w', 800)}:-2,format=rgba" + ("" if k.get("nofade") else ",fade=t=in:st=0:d=0.12:alpha=1") + f",setpts=PTS-STARTPTS+{c0:.3f}/TB[card{xi}]")
-        _lay(f"card{xi}", "(W-w)/2", k["y"], c0, c1 - 0.001); xi += 1
+        nxt = any(0 <= snap(pos(q["start"])) - c1 < 0.05 for q in spec["cards"] if q is not k)   # the next card lies on top: this one stays 2 frames under it, no empty frame between them
+        _lay(f"card{xi}", "(W-w)/2", k["y"], c0, c1 + (0.084 if nxt else -0.001)); xi += 1
         print(f"  CARD {k['img']}: {c0:.2f}-{c1:.2f}s")
     if missing: print("  cue words not heard after cards:", ", ".join(missing))
     # 4K delivery (user, 2026-12-14): a 2160x3840 file from the same pass, upscaled (lanczos) from the 1080p clips BEFORE the
