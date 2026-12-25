@@ -112,7 +112,7 @@ def word_blobs(f, ws):
         hit = any(a - 0.10 <= t <= b + 0.02 or (loud and a - 0.02 <= l <= b + 0.02) for _, t, l in ws)
         if hit or (last is not None and a - last < 0.16 and b - a < 0.22): keep.append((a, b)); last = b
     # a fading tail or breath at the edge of a sound (no word begins in it) is protected for its first 0.07 s only
-    top = sorted(r)[int(len(r) * .99)]; out = []; hush = sorted(r)[int(len(r) * .1)] + 8   # under this = the room, not a voice
+    top = sorted(r)[int(len(r) * .99)]; out = []; hush = sorted(r)[int(len(r) * .1)] + 12   # under this = the room, not a voice
     for a, b in keep:
         if b - a > 0.07 and max(r[int(a * 100):int(b * 100) + 1]) < top - 16 and not says((a, b), ws): b = a + 0.07   # a hissing "s" that only fades
         q = quiet_runs(r, a, b, top, 14)

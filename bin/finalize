@@ -20,9 +20,9 @@ if "$PY" tools/check_1080p.py "$J" | tee -a "logs/upscale_$s.log" | grep -q "RES
 # 0.2 s dead-space check is fixed and rendered again here by itself (tools/pausefix.py: freeze every clip edge, trim each
 # pause, merge drops), up to PAUSEFIX_TRIES (3) times, with no wait for Claude between tries. A script failure is never auto-fixed.
 # 2026-12-25: trims and pause cuts are worked out on the sound alone first (1-3 min), so the picture is rendered once, not 2-3 times
-# (3 at a time: the speech checks are heavy on this server)
+# (5 at a time: the speech checks are heavy on this server)
 pd_=0; while [ $pd_ = 0 ]; do
-  for l in predry1 predry2 predry3; do flock -n -E 75 /root/$l.lock bash tools/predry.sh "$J" > "logs/predry_$s.log" 2>&1; [ $? -ne 75 ] && { pd_=1; break; }; done
+  for l in predry1 predry2 predry3 predry4 predry5; do flock -n -E 75 /root/$l.lock bash tools/predry.sh "$J" > "logs/predry_$s.log" 2>&1; [ $? -ne 75 ] && { pd_=1; break; }; done
   [ $pd_ = 1 ] || sleep 5
 done
 PF=0; PFMAX=${PAUSEFIX_TRIES:-3}

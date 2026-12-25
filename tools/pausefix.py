@@ -90,6 +90,26 @@ for t, d in P:
                 if g1 > g0 and [g0, g1] not in DR.get(k(c), []): DR.setdefault(k(c), []).append([g0, g1]); log.append(f"{t:.2f}s gap before the end of a word closed in {c} {g0}-{g1}")
             if u >= b: break
             a = max(a, v)
+# 2026-12-25: a pause a hair over the limit that is all inside a word (the closed lips of "s-kin", "c-alled"): only the quietest
+# frames go, as few as needed, and only where the sound is near silence. A pause something above already shortened is left alone.
+for t, d in P:
+    if d > MAXGAP + 0.13: continue
+    parts = [(c, s + max(t, o) - o, s + min(t + d, o + n) - o, s, e) for c, s, e, o, n in segs if min(t + d, o + n) - max(t, o) > 0.03]
+    # how much this try already takes out of this pause (a guarded cut often comes back as a sliver that changes nothing)
+    cov = lambda D, c, a, b: sum(any(float(z[0]) <= u / 100 < float(z[1]) for z in D.get(k(c), [])) for u in range(round(a * 100), round(b * 100))) / 100
+    gone = sum(cov(DR, c, a, b) - cov(DR0, c, a, b) + (max(0, min(b, SA[k(c)]) - a) if s == first[c] else 0) + (max(0, b - max(a, EA[k(c)])) if e == last[c] else 0) for c, a, b, s, e in parts)
+    need = d - MAXGAP + 0.015 - gone
+    if need <= 0.005: continue
+    cand = []
+    for c, a, b, s, e in parts:
+        f = VC.take(J, int(c[1:]), p)
+        if not f: continue
+        r = VC.level(f); top = sorted(r)[int(len(r) * .99)]
+        for i in range(math.ceil((max(a, s) + 0.01) * FPS), int((min(b, e) - 0.01) * FPS)):
+            x, y = i / FPS, (i + 1) / FPS; v = max(r[int(x * 100):int(y * 100) + 1] or [0]) - top
+            if v < -16 and x > s + 0.04 and y < e - 0.04 and not cov(DR, c, x, y): cand.append((v, c, x, y))
+    for v, c, x, y in sorted(cand)[:math.ceil(need * FPS)]:
+        DR.setdefault(k(c), []).append([round(x, 3), round(y, 3)]); log.append(f"{t:.2f}s quiet frame cut in {c} {x:.3f}-{y:.3f}")
 if (EA, SA, DR) == (EA0, SA0, DR0): print("PAUSEFIX nothing to fix (what is left is a soft word, not a pause)"); sys.exit(2)
 for c, spans in list(DR.items()):   # 4. merge
     out = []
