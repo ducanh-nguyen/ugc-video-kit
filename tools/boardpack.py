@@ -1,0 +1,62 @@
+"""boardpack: build the review board folder for one batch (owner 2026-12-25: one board, Food / Health / Skin drop-downs,
+one page per character, flags that stay until the owner removes them).
+
+  python tools/boardpack.py [batch]  ->  $REVIEW/board<MMDD>/  manifest.json + ph/<slug>_PNN.jpg (picked photos, 720 px)
+                                          + vid/<slug>_vN.mp4 (hard links to the 540p previews from bin/previews)
+The board page itself lives in the artifact (index.html); upload this folder with publish_files (patch mode, <=256 files
+a call, manifest.json last). Flags are in the board db, collection `flags`: {job, char, cat, kind photo|video, n | v+t,
+note, status open|fixed, fix}. Claude sets status 'fixed' + fix (what was done) with db_write after fixing; only the owner
+removes a flag (the page deletes it). The manifest is rebuilt from the server each time, so nothing needs merging."""
+import json, os, re, sys, glob
+from PIL import Image
+KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REVIEW = os.environ.get("KIT_REVIEW_DIR", "/root/review")
+batch = sys.argv[1] if len(sys.argv) > 1 else open(f"{KIT}/.batch").read().strip()
+CATS = [("food", "Food", ["korean-chef", "mexican-grandma", "greek-grandma", "japanese-grandma", "american-2", "american-10"]),
+        ("health", "Health", ["georgian-man", "sardinian-man", "japanese-man"]),
+        ("skin", "Skin", ["claire", "joon", "naomi"])]
+NAMES = {"korean-chef": "Korean Chef", "mexican-grandma": "Mexican Grandma", "greek-grandma": "Greek Grandma",
+         "japanese-grandma": "Japanese Grandma", "american-2": "American 2", "american-10": "American 10",
+         "georgian-man": "Georgian Man", "sardinian-man": "Sardinian Man", "japanese-man": "Japanese Man",
+         "claire": "Claire", "joon": "Joon", "naomi": "Naomi"}
+CAPTION = {"food": "Comment your state if you’re from USA #usa #healthyrecipes",
+           "health": "Comment your state if you're from USA #usa #healthtips #healthremedy",
+           "skin": "Comment your state if you’re from USA #usa #skincaretips"}
+out = f"{REVIEW}/board{batch[5:7]}{batch[8:10]}"
+os.makedirs(f"{out}/ph", exist_ok=True); os.makedirs(f"{out}/vid", exist_ok=True)
+jobs = sorted(glob.glob(f"{KIT}/jobs/{batch} - *"))
+found = {}
+for jd in jobs:
+    slug = jd.split(" - ", 1)[1]
+    key = next((k for _, _, ks in CATS for k in ks if slug.endswith("-" + k)), None)
+    if not key: continue
+    p = json.load(open(f"{jd}/input/pack.json"))
+    title = re.sub(r"\s*\(.*\)\s*$", "", p.get("name", slug)).strip()
+    script = [c["line"] for c in p.get("clips", []) if c.get("kind") == "talking" and c.get("line")]
+    cat = next(c for c, _, ks in CATS if key in ks)
+    cap = CAPTION[cat]
+    for pj in (f"{jd}/post.json", f"{jd}/final/post.json"):
+        if os.path.exists(pj):
+            try: cap = json.load(open(pj)).get("caption") or cap
+            except Exception: pass
+    photos = []
+    for f in p["frames"]:
+        n = int(f["n"]); src = f"{jd}/frames/F{n:02d}.png"
+        if not os.path.exists(src): continue
+        dst = f"{out}/ph/{slug}_P{n:02d}.jpg"
+        if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+            im = Image.open(src).convert("RGB"); im.thumbnail((720, 1280)); im.save(dst, quality=80)
+        photos.append({"n": n, "kind": f.get("kind", ""), "src": f"ph/{slug}_P{n:02d}.jpg?{int(os.path.getmtime(dst))}"})
+    vids = []
+    for v in sorted(glob.glob(f"{REVIEW}/vid/{slug}_v*.mp4"), key=lambda s: int(re.search(r"_v(\d+)", s).group(1))):
+        b = os.path.basename(v); d = f"{out}/vid/{b}"
+        if not os.path.exists(d): os.link(v, d)
+        vids.append({"v": int(re.search(r"_v(\d+)", b).group(1)), "src": f"vid/{b}"})
+    vids.reverse()   # newest first
+    found.setdefault(key, []).append({"job": slug, "title": title, "script": script, "caption": cap, "photos": photos, "videos": vids})
+M = {"batch": batch, "title": f"Review board · {batch}",
+     "cats": [{"id": c, "name": n, "chars": [{"key": k, "name": NAMES[k], "jobs": found[k]} for k in ks if k in found]} for c, n, ks in CATS]}
+json.dump(M, open(f"{out}/manifest.json", "w"), ensure_ascii=False, indent=1)
+tot = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(out) for f in fs)
+print(f"BOARDPACK {out}: {sum(len(j['photos']) for v in found.values() for j in v)} photos, "
+      f"{sum(len(j['videos']) for v in found.values() for j in v)} videos, {tot/1e6:.0f} MB (board cap 256 MB)")
