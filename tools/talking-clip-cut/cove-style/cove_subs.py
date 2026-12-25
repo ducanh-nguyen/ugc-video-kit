@@ -68,11 +68,20 @@ if len(sys.argv) > 6:
                 inserts.append((b1, {"w": sw[a1 + k], "t": t0 + (t1 - t0) * (k + 1) / (a2 - a1 + 1),
                                      "last": t0, "end": t1, "serif": norm(sw[a1 + k]) in serif_set}))
         if op == "insert":     # the ASR wrote a word twice ("a thick Thick Mexican crema") that the script has once: show it once (2026-12-20)
+            def shown(b, step):          # the nearest word before/after b that is really shown
+                x = b + step
+                while 0 <= x < len(words):
+                    if not words[x].get("dup"): return norm(words[x]["w"])
+                    x += step
+                return ""
+            # first: a word heard only in the joined sound and not in the raw clips was never spoken ("They also give keep"): not shown (2026-12-25)
             for b in range(b1, b2):
-                if norm(words[b]["w"]) in {norm(words[x]["w"]) for x in (b - 1, b + 1) if 0 <= x < len(words)}: words[b]["dup"] = True
-                # a word heard only in the joined sound and not in the raw clips was never spoken ("They also give keep"): not shown (2026-12-25)
-                elif RAWCLIP and not any(q in RAWCLIP for q in ((norm(words[b - 1]["w"]) if b else "", norm(words[b]["w"])), (norm(words[b]["w"]), norm(words[b + 1]["w"]) if b + 1 < len(words) else ""))):
+                p, c, n = shown(b, -1), norm(words[b]["w"]), shown(b, 1)
+                if RAWCLIP and c not in (p, n) and (p, c) not in RAWCLIP and (c, n) not in RAWCLIP:
                     words[b]["dup"] = True; print(f"  caption: '{words[b]['w']}' left out, no raw clip says it")
+            # then repeats, seen past the words just left out: "wait for [them. For] it" showed "for for it" (2026-12-25)
+            for b in range(b1, b2):
+                if not words[b].get("dup") and norm(words[b]["w"]) in (shown(b, -1), shown(b, 1)): words[b]["dup"] = True
         if op == "replace" and a2 - a1 != b2 - b1:   # misheard as more or fewer words ("the softest" -> "a soft. This"): show the script's words over the same stretch of sound (2026-12-25)
             t0, t1, n = words[b1]["t"], words[b2 - 1]["end"], a2 - a1
             for k in range(n):
