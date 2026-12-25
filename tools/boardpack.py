@@ -70,6 +70,7 @@ for jd in jobs:
         if not os.path.exists(d): os.link(v, d)
         vids.append({"v": int(re.search(r"_v(\d+)", b).group(1)), "src": f"vid/{b}"})
     vids.reverse()   # newest first
+    if not photos and not vids: continue   # nothing to review yet: no empty page on the board
     found.setdefault(key, []).append({"job": slug, "title": title, "script": script, "caption": cap, "yt": yt, "photos": photos, "videos": vids})
 M = {"batch": batch, "title": f"Review board · {batch}",
      "cats": [{"id": c, "name": n, "chars": [{"key": k, "name": NAMES[k], "jobs": found[k]} for k in ks if k in found]} for c, n, ks in CATS]}
