@@ -34,7 +34,7 @@ for op, a0, a1, b0, b1 in difflib.SequenceMatcher(None, script, heard, autojunk=
         bad.append(f"ADDED \"{' '.join(heard[b0:b1])}\" (script: \"{' '.join(script[a0:a1])}\")")
     if op in ("delete", "replace") and (a1 - a0) - (b1 - b0) >= 3:
         bad.append(f"MISSING \"{' '.join(script[a0:a1])}\"")
-for n in (2, 3):   # a phrase said twice in a row ("the eggs the eggs"), not in the script that way
+for n in (1, 2, 3):   # a word or phrase said twice in a row ("the eggs the eggs"), not in the script that way
     for i in range(len(heard) - 2 * n + 1):
         if heard[i:i + n] == heard[i + n:i + 2 * n] and " ".join(heard[i:i + 2 * n]) not in " ".join(script):
             bad.append(f"SAID TWICE \"{' '.join(heard[i:i + n])}\"")
