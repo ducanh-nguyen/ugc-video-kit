@@ -13,5 +13,6 @@ for f in $(ls "$J/clips" | grep -E '^C[0-9]+(_r[0-9]+)?\.mp4$' | sed -E 's/(_r[0
 done
 mapfile -t L < <(ls "$out"/R_*.jpg | sort -V); k=0
 for ((i=0;i<${#L[@]};i+=4)); do k=$((k+1)); part=("${L[@]:i:4}"); in=""; for x in "${part[@]}"; do in="$in -i $x"; done
-  ffmpeg -nostdin -v error -y $in -filter_complex "vstack=inputs=${#part[@]}" "/root/review/strips/S_${s}_$k.jpg"; done
+  if [ ${#part[@]} -eq 1 ]; then cp "${part[0]}" "/root/review/strips/S_${s}_$k.jpg"   # vstack needs 2+ rows: a last sheet with ONE clip was silently missing (2026-12-25)
+  else ffmpeg -nostdin -v error -y $in -filter_complex "vstack=inputs=${#part[@]}" "/root/review/strips/S_${s}_$k.jpg"; fi; done
 rm -f "$out"/.f*.jpg; ls /root/review/strips/S_${s}_*.jpg

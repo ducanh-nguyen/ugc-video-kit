@@ -4,6 +4,7 @@ The server enforces the playbook itself instead of Claude remembering to:
   1. QUOTA MOVE  a lane whose account hit Google's clip quota gets its waiting C lines moved to the least busy
                  lane of another account that has no quota/refusal now (M line copies the 2K photo first, then C).
   2. LANE ALERTS LANE_END / REFUSED / PREFLIGHT_FAIL / a lane quiet 10 min with work left.
+  2b. CAPTCHA    every 10 min: captcha providers' money; under $5 = CAPTCHA LOW, nothing left = CAPTCHA EMPTY (hourly).
   3. POSTS       every 15 min: social_post status on every job with a post ledger from the last 2 days;
                  alert on failed, or sending/sent/scheduled that is not live 45 min after it was due.
                  YouTube's shared daily limit ("retry it automatically") is not an alert.
@@ -198,6 +199,15 @@ for n, v in (L.items() if FQ else []):
                 open(f"{D}/{n}.done", "w").write("".join(x + "\n" for x in rd(f"{D}/{n}.done") if x not in new))
                 open(f"{D}/{n}.txt", "w").write("".join(x + "\n" for x in new + [y for y in t if y not in new]))
         if new: alert(f"copy|{sl}|{n}|{','.join(map(str, sorted(ph)))}", f"PHOTO COPY {sl}: photo(s) {', '.join(map(str, sorted(ph)))} were on another account; 2K copy queued first in lane {n}")
+# ---- 2b: captcha money, every 10 min (2026-12-25: both captcha accounts hit $0, all 12 lanes hung 30 min and no alert named the cause)
+if time.localtime().tm_min % 10 == 0 or "--captcha" in sys.argv:
+    try:
+        rq = urllib.request.Request("https://api.useapi.net/v1/google-flow/accounts/captcha-providers", headers={"Authorization": "Bearer " + ENV.get("USEAPI_TOKEN", "")})
+        bal = {k: float(v.get("balance") or 0) for k, v in (json.load(urllib.request.urlopen(rq, timeout=20)).get("balances") or {}).items()}
+        tot = sum(max(0, b) for b in bal.values()); txt = ", ".join(f"{k} ${b:.2f}" for k, b in sorted(bal.items()))
+        if bal and tot < 0.05: alert("captcha|empty|" + time.strftime("%m-%d %H"), f"CAPTCHA EMPTY ({txt}): no photo, clip or 1080p download can run until the owner tops one up; the lanes go on by themselves after that")
+        elif bal and tot < 5: alert("captcha|low|" + time.strftime("%m-%d"), f"CAPTCHA LOW ({txt}): tell the owner to top up now, before the lanes stop")
+    except Exception as e: print("captcha check:", type(e).__name__)
 # ---- 3: posts, every 15 min
 if time.localtime().tm_min % 15 == 0 or "--posts" in sys.argv:
     for led in glob.glob(f"{KIT}/jobs/*/final/posted.json"):
