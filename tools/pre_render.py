@@ -2,7 +2,7 @@
 """pre_render.py JOBDIR [--eye-ok "what I saw"] : problems the owner would flag, found on the CLIPS, before a render is spent on them
 (owner 2026-12-25: "for the fewer re-renders, how can we approach that ... tackle this challenge"; that day 18 videos took ~53 renders).
 Run by bin/finalize first. Prints PRE_OK, or PRE_BAD lines and exit 1 (= nothing is rendered). Tested on the owner's own notes of 2026-12-25.
-  SCRIPT  every spoken line, in order, is word for word input/script_owner.txt (the owner's text pasted as sent, spoken words only). No file = blocked.
+  SCRIPT  every spoken line, in order, is word for word input/script_owner.txt (the owner's text as sent or approved, spoken words only, [COUNTRY] blanks left in, no CTA). No file = blocked.
   ZOOM    food videos: the camera pushes into the food in clip 1 or 2 (x1.4 or more). Flagged clips measured 1.00-1.07, fixed ones 1.76+.
   LAUGH   0.45 s or more of voice after the last word: listen, then trim (edit.end_at) or re-make.
   HANDS   a photo prompt that puts a finished salad or dish in bare hands without a bowl, plate or board.
@@ -51,19 +51,32 @@ def after_last_word(f, end=None):
     return n / 100
 
 def script_diff(job, talk):
-    """differences between the owner's text and the pack's spoken lines; None = no owner file"""
+    """differences between the owner's text and the pack's spoken lines; [] = the same, None = no owner file.
+    Allowed, and nothing else: a [BLANK] the owner left (1-10 words go in) and the CTA after the owner's last line (up to 4 whole lines,
+    one of them naming the profile page). input/script_owner.txt = the owner's text as sent or as they approved it, [COUNTRY] blanks left in."""
     import difflib
     so = f"{job}/input/script_owner.txt"
     if not os.path.exists(so): return None
-    nz = lambda t: re.sub(r"[^a-z0-9$%]+", " ", t.lower().replace("’", "'").replace("'", "")).split()
-    a, b = nz(open(so, encoding="utf-8").read()), nz(" ".join(c["line"] for c in talk))
-    return [f"owner '{' '.join(a[i:j])}' / pack '{' '.join(b[k:l])}'" for o, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if o != "equal"]
+    nz = lambda t: re.sub(r"[^a-z0-9$%]+", " ", t.lower().replace("\u2019", "'").replace("'", "")).split()
+    a = []
+    for part in re.split(r"(\[[^\]]*\](?:['\u2019]s)?)", open(so, encoding="utf-8").read()): a += ["[]"] if part.startswith("[") else nz(part)
+    lines = [nz(c["line"]) for c in talk]
+    if not [x for x in a if x != "[]"]: return ["input/script_owner.txt is empty"]
+    rx = re.compile("".join(r"(?:\S+ ){1,10}?" if x == "[]" else re.escape(x) + " " for x in a))
+    for k in range(len(lines), -1, -1):   # k lines are the script, the rest is the CTA
+        tail = lines[k:]
+        if len(tail) > 4 or (tail and not any("profile page" in " ".join(l) for l in tail)): continue
+        if rx.fullmatch("".join(w + " " for l in lines[:k] for w in l)): return []
+    b = [w for l in lines for w in l]
+    d = [f"owner '{' '.join(a[p:q])}' / pack '{' '.join(b[r:s])[:120]}'" for o, p, q, r, s in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
+         if o != "equal" and a[p:q] != ["[]"] and not (o == "insert" and p == len(a))]
+    return d or ["the lines after the owner's text are not a CTA (up to 4 lines, naming the profile page): " + " ".join(b[-25:])]
 
 def before_clip(job, p, c):
     """flow_api.py run_clip: the same mistakes stopped before a clip is paid for. Returns the reason, or None."""
     talk = [x for x in p["clips"] if x.get("kind") == "talking" and x.get("line")]; slug = os.path.basename(os.path.abspath(job)).split(" - ", 1)[-1]; okd = p.get("edit", {}).get("pre_ok", {})
     d = script_diff(job, talk)
-    if d is None and "SCRIPT FILE" not in okd: return "input/script_owner.txt is missing: paste the owner's spoken text from the chat message, never from the pack"
+    if d is None and "SCRIPT FILE" not in okd: return "input/script_owner.txt is missing: paste the owner's spoken text from the chat message (blanks like [COUNTRY] stay in, no CTA), never from the pack"
     if d: return "the spoken lines are not the owner's script: " + "; ".join(d[:4])
     if slug.endswith(FOOD) and "ZOOM" not in okd and c in talk[:2] and not any(re.search(r"\b(push(es|ing)?|zoom(s|ing)?|mov(es|ing) (in|closer))( \w+){0,3}? (in|into|closer|down into)\b", x.get("prompt", ""), re.I) for x in talk[:2]):
         return "food video without a push into the food in clip 1 or 2: write it in the Motion (owner flagged this on 11 of 12 food videos, 2026-12-25)"
@@ -80,7 +93,7 @@ def main(job, eye=None):
     d = script_diff(job, talk)
     if d: bad.append(("SCRIPT", "; ".join(d[:4])))
     elif d is not None: pass
-    else: bad.append(("SCRIPT FILE", "input/script_owner.txt is missing: paste the owner's spoken text from the chat message, never from the pack"))
+    else: bad.append(("SCRIPT FILE", "input/script_owner.txt is missing: paste the owner's spoken text from the chat message (blanks like [COUNTRY] stay in, no CTA), never from the pack"))
     if slug.endswith(FOOD):
         z = {c["n"]: zoom(takes[int(c["n"])], e.get("start_at", {}).get(str(c["n"]), 0), e.get("end_at", {}).get(str(c["n"]))) for c in talk[:2] if takes[int(c["n"])]}
         if z and max(z.values()) < ZOOM_MIN: bad.append(("ZOOM", "no push into the food at the start (" + ", ".join(f"C{int(n):02d} x{v:.2f}" for n, v in z.items()) + ")"))
