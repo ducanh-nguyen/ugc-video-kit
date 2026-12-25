@@ -524,6 +524,8 @@ def photo_id(job, st, pack, n):
 
 
 def run_clip(job, pack, st, c, model, res, start_frame):
+    import pre_render; why = pre_render.before_clip(job, pack, c)   # owner 2026-12-25: fewer re-renders
+    if why: raise SystemExit(f"CLIP {c['n']} NOT SENT: {why}")
     n, img = int(c["n"]), int(c["image"])
     sent = prompt_rules.apply(pack, c, "clip"); prompt_rules.log_sent(job, "clip", n, sent)
     body = with_email({"prompt": sent, "model": model, "aspectRatio": "portrait",

@@ -3,6 +3,8 @@
 # the full edit log and jump-check result are in logs/final_<slug>.log
 . "$(dirname "$0")/kitenv"; s="$1"; J="$(jobdir "$s")"
 "$KIT/bin/idle_wait" "$s"; mkdir -p "$J/edit"
+# owner 2026-12-25 ("fewer re-renders ... tackle this challenge"): zoom, laugh, script and eye check on the clips BEFORE a render is spent
+"$PY" tools/pre_render.py "$J" > "logs/pre_$s.log" 2>&1 || { echo "$(date +%H:%M) FINAL_BAD $s :: NOT RENDERED, fix these first: $(grep -E "^PRE_BAD|Error" "logs/pre_$s.log" | cut -c1-220 | tr "\n" " ")"; exit 1; }
 T0=$(date +%s)   # 2026-12-22: a crashed edit left the old final; it must not pass as FINAL_OK
 # 1080p from Flow (user, 2026-12-13): upscale every clip's chosen take before the edit; skips ones already done
 # 4 at a time: the upscale gate in flow_api.py spaces every start on this server 15 s apart (2026-12-16)
@@ -30,10 +32,11 @@ while :; do
 RT0=$(date +%s)
 done_=0
 while [ $done_ = 0 ]; do
-  if [ -n "$RENDER_HOST" ]; then SLOTS="remote1 remote2 remote3 remote4"; else SLOTS="render1 render2"; fi
+  # owner 2026-12-25 ("Yes, turn it on"): when all 4 render-server slots are taken AND this server is quiet, up to 2 more render here
+  if [ -n "$RENDER_HOST" ]; then SLOTS="remote1 remote2 remote3 remote4"; bash tools/quiet.sh && SLOTS="$SLOTS render1 render2"; else SLOTS="render1 render2"; fi
   for l in $SLOTS; do
     case $l in
-      render*) flock -n -E 75 /root/$l.lock bash tools/reedit.sh "$BATCH - $s" > "logs/final_$s.log" 2>&1; [ $? -ne 75 ] && { done_=1; break; } ;;
+      render*) flock -n -E 75 /root/$l.lock bash tools/reedit.sh "$BATCH - $s" > "logs/final_$s.log" 2>&1; [ $? -ne 75 ] && { echo "rendered on: main server" >> "logs/final_$s.log"; done_=1; break; } ;;
       remote*) flock -n -E 75 /root/$l.lock bash tools/remote_render.sh "$BATCH - $s" > "logs/final_$s.log" 2>&1; rc=$?
                [ $rc = 0 ] && { done_=1; break; }; [ $rc = 75 ] || { echo "remote render failed, using this server" >> "logs/remote_$s.log"; RENDER_HOST=""; break; } ;;
     esac
