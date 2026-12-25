@@ -44,7 +44,7 @@ fr = [T(1, f"He leans in very close to the camera and holds {RAWB} right up at t
       T(15, f"He leans in very close to the camera and holds two fresh raw beets with their green leafy tops still on right up at the lens in his right hand; his left hand holds the plate with the chocolate cake slice lower in the frame.",
         "fresh beets", f"In his right hand: two fresh raw beets, dark red-purple, with long green leaves and red stems. On the plate: {SLICE}." + SCALE("beets"), "Caring, knowing look straight into the lens."),
       X(16, f"Close view of {SLICE} on a small white plate: a fork cuts down through it and lifts a dense, moist, fudgy bite.", "holds the fork", "holds the rim of the plate", "COUNT LOCK: one slice, one fork; the inside stays deep dark brown.")]
-lines = [("b1", 1, f"Did you know that in {PLACE}, we never eat beets?", ZT("beets"), "His right hand holds the beets still; the left hand holds the plate still.", None),
+lines = [("b1", 2, f"Did you know that in {PLACE}, we never eat beets?", ZT("pot"), "His right hand holds the spoon still in the water; the left hand stays on the handle.", None),
          ("b2", 2, "Instead, we boil two whole beets for 40 minutes, skin and all, until they're soft.", ZT("pot"), "His right hand lets the beet go and holds the spoon still; the left hand stays on the handle.", None),
          ("b3", 3, "Then peel them, the skin slides right off, and throw them in the blender.", ZT("beet"), "He keeps pulling the skin off slowly over the jar, then drops the beet into the jar.", None),
          ("b4", 4, "Your family will think you lost your mind, but wait for it.", ZT("blender jar"), "He holds the jar still with both hands.", None),
@@ -55,7 +55,7 @@ lines = [("b1", 1, f"Did you know that in {PLACE}, we never eat beets?", ZT("bee
          ("b9", 11, "Look how it rises like magic.", ZT("loaf"), "He holds the pan still with both hands.", None),
          ("b10", 13, "You just made yourself a fudgy chocolate cake with no wheat, no butter, and no white sugar.", ZT("cake"), STILLB("board"), None),
          ("b11", 14, "And no, it doesn't taste like beets.", ZT("cake slice"), "He holds the plate still; the fork stays in the slice; he does not eat it.", None),
-         ("b12", 13, "The cocoa takes that right out.", SLOW, STILLB("board"), None),
+         ("b12", 1, "The cocoa takes that right out.", SLOW, "His right hand holds the beets still; the left hand holds the plate still.", None),
          ("b13", 15, "Beets are great for your blood flow, and the fiber feeds the good bacteria in your gut.", ZT("beets"), "He holds the beets and the plate still.", None),
          ("b14", 14, "So you wake up light instead of bloated.", SLOW, "He holds the plate still; he does not eat it.", None)]
 cs = [("blend", 5, 4, f"the blade spins and the beets turn into a smooth deep red paste; {ZOOM('blender jar')}", "One jar; only beets; nothing new appears."),
@@ -125,7 +125,7 @@ fr = [T(1, f"He leans in very close to the camera and holds {LSLICED.replace(' o
       T(15, f"He holds {SANDW} right up at the lens with both hands, the cut side facing the camera.",
         "sandwich", f"In his hands: {SANDW}. The bread holds together perfectly." + SCALE("sandwich"), "Happy, satisfied look straight into the lens."),
       X(16, f"Close view of {LSLICE} held over a wooden board: two fingers bend it gently into a curve and it springs back without cracking or crumbling.", "bends the slice", "holds the board", "COUNT LOCK: one slice; it never breaks.")]
-lines = [("l1", 1, f"{WHO} will never tell you that.", ZT("bread"), STILLB("board"), None),
+lines = [("l1", 2, f"{WHO} will never tell you that.", ZT("sieve"), "His right hand keeps the bowl tipped; the left hand holds the sieve still.", None),
          ("l2", 2, "If you soak red lentils in water for about four hours, drain them,", ZT("sieve"), "His right hand keeps the bowl tipped; the left hand holds the sieve still.", None),
          ("l3", 3, "transfer them to a blender, and add sunflower seeds, pumpkin seeds,", ZT("blender jar"), "His right hand keeps tipping the sieve slowly; the left hand holds the bowl of seeds still.", None),
          ("l4", 4, "a pinch of salt, and a teaspoon of baking powder.", ZT("blender jar"), "His right hand tips the spoon slowly; the left hand lets a pinch of salt fall.", None),
@@ -218,8 +218,9 @@ if K in SAL:
     REAL = f"{D['ingl']}, generously piled, glistening"
     FINALS = f"{REAL}, {D['dressl'].split(',')[0]} pooled at the bottom of the bowl" + (f", {D['keyl']} on top" if K in ("greek-grandma", "mexican-grandma") else "")
     BOTTLE = "a plastic squeeze bottle of creamy white salad dressing from the store, its label turned away from the camera"
-    fr = [T(1, f"He leans in very close to the camera and holds {FAKE} right up at the lens with his right hand, tilted toward it, pulling a face at it.",
-            "bowl of lettuce salad", f"In the bowl: {FAKE}. Nothing else in his hands." + SCALE("bowl"), "Disapproving, playful frown straight into the lens."),
+    # owner 2026-12-25 board flag: "In the hook have the two salad bowls side by side to compare"
+    fr = [T(1, f"He leans in very close to the camera behind two bowls standing side by side on the counter at the bottom of the frame right against the lens: on the left, {FAKE}; on the right, {SALBOWL} full of {FINALS}. His right hand points a fork at the lettuce bowl on the left, pulling a face at it; his left hand rests on the counter beside the right bowl.",
+            "two salad bowls side by side", f"On the left: {FAKE}. On the right: {SALBOWL} full of {FINALS}, no lettuce at all. Exactly two bowls, both fully in view side by side, the same size; one fork in his right hand." + SCALE("bowls"), "Disapproving, playful frown straight into the lens."),
           T(2, f"He leans in very close to the camera and holds {SALBOWL} right up at the lens with both hands, tilted toward it, full of {FINALS}.",
             "bowl of salad", f"In the bowl: {FINALS}. No lettuce at all." + SCALE("bowl"), "Proud, knowing look straight into the lens."),
           T(3, f"He leans in very close to the camera and holds one whole head of pale iceberg lettuce right up at the lens with his right hand, shaking his head; his left hand holds {SALBOWL} of the real salad lower in the frame.",
@@ -241,9 +242,9 @@ if K in SAL:
           T(12, f"He leans in very close to the camera and holds a handful of the fresh whole vegetables of this salad right up at the lens in both hands: {D['ingl'].replace('big wedges of ', '').replace('thick half-moons of ', '')}, uncut where possible.",
             "fresh vegetables", f"In his hands: fresh whole vegetables, bright and crisp." + SCALE("vegetables"), "Caring, knowing look straight into the lens."),
           X(13, f"Close view into {SALBOWL}: {D['carbact'].replace('dips', 'a hand dips').replace('spoons', 'a spoon pours')}.", "holds it", "holds the rim of the bowl", "COUNT LOCK: one bowl; nothing else appears.")]
-    lines = [("v1", 1, D["you"], ZT("bowl"), "He holds the bowl still.", None),
+    lines = [("v1", 1, D["you"], ZT("two bowls"), "His fork stays pointed at the lettuce bowl; both bowls stay still on the counter.", None),
              ("v2", 2, D["here"], ZT("bowl"), "He holds the bowl still with both hands.", None),
-             ("v3", 1, "Same thing? No.", SLOW, "He holds the bowl still.", None),
+             ("v3", 1, "Same thing? No.", SLOW, "His fork stays pointed at the lettuce bowl; both bowls stay still on the counter.", None),
              ("v4", 3, "Yours? Lettuce. Mine? Never.", ZT("lettuce"), "He holds the lettuce and the bowl still.", None),
              ("v5", 4, D["ingr"], ZT("bowl"), "His right hand keeps tipping slowly; the left hand stays on the rim.", None),
              ("v6", 6, D["key"], ZT("bowl"), "His right hand finishes the movement slowly and holds still; the left hand stays on the rim.", None),
@@ -257,7 +258,7 @@ if K in SAL:
           ("payoff", 13, 4, f"the juice at the bottom of the bowl is scooped up; {ZOOM('bowl')}", "One bowl; nothing else appears.")]
     cues = [("ingr", W("v5", D["cue1"]), S("v6", 0.0), 0.3, "jf"), ("dress", W("v8", D["cue2"]), S("v9", 0.0), 0.3, "jf"),
             ("payoff", W("v9", "bottom"), S("v10", 0.0), 0.3, "jf")]
-    rows = [(1, "talking", D["you"] + " / Same thing? No.", "holds a lettuce salad, frowning", "right: bowl", "bowl", "fake salad", "unchanged"),
+    rows = [(1, "talking", D["you"] + " / Same thing? No.", "points a fork at the lettuce bowl beside the real salad", "right: fork, left: counter", "two bowls", "fake vs real", "unchanged"),
             (2, "talking", D["here"], "holds the real salad", "both: bowl", "bowl", "real salad", "unchanged"),
             (3, "talking", "Yours? Lettuce. Mine? Never.", "holds a head of lettuce, shaking head", "right: lettuce, left: bowl", "none", "lettuce", "unchanged"),
             (4, "talking while preparing", D["ingr"], "tips vegetables into the bowl", "right: board, left: rim", "bowl", "half full", "full"),

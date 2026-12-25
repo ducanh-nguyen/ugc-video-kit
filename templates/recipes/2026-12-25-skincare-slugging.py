@@ -4,7 +4,9 @@
 JARV = ("one jar of VASELINE ORIGINAL HEALING JELLY (the real product with its real label): a short round clear plastic tub of clear golden petroleum jelly with a blue screw lid, "
         "the blue front label reading 'Vaseline' in white letters; the label faces the camera, sharp and readable, spelled exactly 'Vaseline'")
 OPEN = JARV.replace("with a blue screw lid", "with its blue lid off, the smooth glossy jelly showing")
-MOIST = "one plain white jar of moisturizing cream with no brand name, lid off, thick white cream inside"
+# owner 2026-12-25 board flag: "Have a branded moisturizer" (REAL LOGOS rule: the real product with its real label)
+MOIST = ("one tub of CERAVE MOISTURIZING CREAM (the real product with its real label): a wide round white plastic tub, lid off, thick white cream inside, "
+         "the white front label with the blue 'CeraVe' logo and 'MOISTURIZING CREAM' in blue letters; the label faces the camera, sharp and readable, spelled exactly 'CeraVe'")
 GLASS = "smooth, clear, dewy, glowing 'glass skin' with a natural soft sheen, real pores still visible, no makeup"
 CT = ch["counter"]
 def CU(n, comp):
@@ -19,8 +21,8 @@ fr = [T(1, f"He leans in close to the camera and holds {OPEN} right up at the le
       TT(4, f"He smooths white moisturizing cream over his cheek with his right fingertips; {MOIST} is held in his left hand close to the lens; his face is fresh and slightly damp from washing, a towel over his shoulder.",
          f"On his cheek: a thin layer of white cream being rubbed in. In his left hand: {MOIST}."),
       CU(5, f"At a white bathroom sink: two cupped hands splash clear water up onto a face, drops flying, the tap running."),
-      T(6, f"He holds his right index fingertip right up at the lens with a tiny pea-sized dab of clear glossy jelly on it; {JARV} is held in his left hand lower in the frame.",
-        "fingertip with a dab of jelly", f"On his fingertip: a tiny pea-sized dab of jelly, no more. In his left hand: {JARV}." + SCALE("fingertip"), "Knowing, 'this much only' look straight into the lens."),
+      T(6, f"He holds {JARV} right up at the lens in his left hand, the jar big and close like in photo 1 (owner 2026-12-25: Vaseline larger and closer); right beside the jar he holds up his right index fingertip with a tiny pea-sized dab of clear glossy jelly on it.",
+        "jar of Vaseline and the fingertip with a dab of jelly", f"On his fingertip: a tiny pea-sized dab of jelly, no more. In his left hand: {JARV}." + SCALE("fingertip"), "Knowing, 'this much only' look straight into the lens."),
       TT(7, "He gently pats a very thin, even layer of clear jelly over his cheek with his right fingertips, the skin turning softly glossy.",
          "A very thin, even, glossy layer on his cheek, not thick, not white. Nothing else in his hands."),
       CU(8, "Side view of a cheek: two fingertips press and pat a very thin layer of clear jelly over the skin, the skin turning softly glossy, not thick or greasy."),
@@ -68,5 +70,5 @@ rows = [(1, "talking", lines[0][2], "holds an open jar, glob on cheek", "right: 
 finish(f"slugging-{K}", "Slugging for glass skin", fr, lines, cs, cues,
        f"{WHO.split()[0]},never,tell,Vaseline,skin,glass,instead,slugging,Step,wash,face,moisturizer,much,Spread,layers,moisture,locks,overnight,wait,acne-prone,slug,whole,dry,areas,morning,secret",
        rows, ("jar of Vaseline", "the jar of Vaseline", f"The jar: {JARV}, nothing else.", "jar"),
-       ("woven tray with the Vaseline and moisturizer", "a small round woven tray with the jar of Vaseline and the white jar of moisturizer on it",
+       ("woven tray with the Vaseline and moisturizer", "a small round woven tray with the jar of Vaseline and the tub of CeraVe moisturizing cream on it",
         f"On the tray: {JARV} and {MOIST.replace(', lid off, thick white cream inside', ', lid on')}, nothing else.", "tray"))

@@ -8,8 +8,9 @@ R4 = "Grapes, garlic and lemon are low in potassium and rich in antioxidants, wh
 R5 = "Drink this at night for three days, and if you're on dialysis, check with your doctor first."
 CUPW = {"georgian-man": "a small rustic brown clay cup", "sardinian-man": "a small rustic terracotta cup", "japanese-man": "a small handleless grey ceramic yunomi cup"}[K]
 CT = ch["counter"]
-KIDNEYS = (f"two life-size anatomical kidney models standing side by side on the {CT}: on the left, a worn-out kidney, dull grey-brown, dusty and dirty, its surface cracked, "
-           "with small hard yellow-white kidney stones stuck in it; on the right, a healthy kidney, smooth, glossy and deep reddish-pink")
+KIDNEYS = (f"two life-size anatomical kidney models standing side by side on the {CT}: on the left, a sick, junky kidney, dark muddy brown, almost black in patches, "
+           "filthy and grimy, caked with dirt and dark crusty grime, shrivelled, its surface deeply cracked, with many small hard yellow-white kidney stones stuck in it; "
+           "on the right, a healthy kidney, clean, smooth, glossy and bright deep reddish-pink; the two look night and day apart")  # owner 2026-12-25 board flag: left one browner, dirtier, junkier
 GRAPES = "a small wooden bowl heaped with a cup of fresh red grapes"
 GARLIC = "two peeled cloves of garlic"
 LEMON = "half a fresh lemon"
@@ -21,7 +22,7 @@ fr = [T(1, f"He sits behind {KIDNEYS}, the two kidneys large and close to the le
       T(2, f"He leans in very close to the camera and holds {GRAPES} right up at the lens with his right hand, tilted toward it; on the {CT} below: {GARLIC}, {LEMON} and a small clay saucer of black peppercorns.",
         "bowl of red grapes", f"In the bowl: fresh red grapes, about one cup. On the table: {GARLIC}, {LEMON}, black pepper." + SCALE("bowl")),
       X(3, f"Looking straight down into {BLENDER}: red grapes, {GARLIC}, a squeeze of lemon and a pinch of black pepper go into the jar.", "squeezes the lemon half", "holds the jar's handle", "REMEDY LOCK: only grapes, garlic, lemon and pepper; one jar."),
-      T(4, f"He leans in very close to the camera behind {BLENDER} at the bottom of the frame right against the lens, with red grapes, garlic and lemon juice in it. His right hand pours a cup of clear water into the jar from a clay jug; his left hand holds the jar's handle.",
+      T(4, f"He leans in very close to the camera behind {BLENDER} at the bottom of the frame pressed right against the lens, so close that the jar fills the whole bottom two-thirds of the frame, wider than his shoulders, its rim just below his chin (owner 2026-12-25: blender larger and closer), with red grapes, garlic and lemon juice in it. His right hand pours a cup of clear water into the jar from a clay jug; his left hand holds the jar's handle.",
         "blender jar", f"In the jar: red grapes, {GARLIC}, lemon juice, the water going in. " + LIQ("clear water", "clay jug")),
       X(5, f"Looking straight down into {BLENDER}: the blade spins and the grapes, garlic and water turn into {DRINK}.", "holds the lid down", "holds the jar's handle", "REMEDY LOCK: one jar; it turns smooth and light purple-red."),
       T(6, f"He leans in very close to the camera and holds {CUPF} right up at the lens with his right hand, tilted toward it; the healthy reddish-pink kidney model stands beside it on the {CT}, lower in the frame.",
