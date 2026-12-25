@@ -45,12 +45,12 @@ def script_words(ws, line):
 def guard_edges(s, e, blobs, dur):
     """clip start/end moved out over a spoken word they would cut"""
     for a, b in blobs:
-        if b > e + 0.03 and lost([(e, dur)], [(a, b)]): e = min(dur - 0.03, max(e, b + 0.06))
+        if b > e + 0.03 and lost([(e, dur)], [(a, b)]): e = min(dur - 0.03, max(e, b + 0.03))
         if a < s - 0.03 and lost([(0, s)], [(a, b)]): s = max(0.0, min(s, a - 0.04))
     return round(s, 3), round(e, 3)
 
-def guard_cut(a, b, blobs, air=0.04):
-    """a cut a-b with every spoken word inside it (and 0.04 s round it) left in: list of what may still go"""
+def guard_cut(a, b, blobs, air=0.02):
+    """a cut a-b with every spoken word inside it (and 0.02 s round it) left in: list of what may still go"""
     out = [(a, b)]
     for p, q in blobs:
         if min(b, q) - max(a, p) <= 0.03: continue
@@ -62,16 +62,36 @@ def guard_cut(a, b, blobs, air=0.04):
         out = nx
     return [(round(x, 3), round(y, 3)) for x, y in out]
 
-def lift(f, s, e, blobs):
-    """ffmpeg volume filters that bring a word said much softer than the rest of its clip up to a clear level (max 9 dB)"""
+def quiet_runs(r, a, b, top, under=10):
+    """stretches inside a sound a-b that are much softer than the clip's voice: [(start, end, loudest)]"""
+    out, i, n = [], int(a * 100), min(int(b * 100), len(r))
+    env = lambda k: max(r[max(0, k - 2):k + 3])
+    while i < n:
+        if env(i) < top - under:
+            j = i
+            while j < n and env(j) < top - under: j += 1
+            if j - i >= 5: out.append((i / 100, j / 100, max(r[i:j])))
+            i = j
+        else: i += 1
+    return out
+
+def says(run, ws):
+    """a word begins inside this quiet stretch: it is a softly spoken word, not a fading tail or an echo"""
+    return any(run[0] - 0.02 <= w[1] <= run[1] - 0.04 for w in ws)
+
+def lift(f, s, e, blobs, ws=()):
+    """ffmpeg volume filters that bring a softly spoken word up to a clear level (max 12 dB). Echoes and tails stay as they are."""
     r = level(f); out = ""
     if not r: return out
     top = sorted(r)[int(len(r) * .99)]
     for a, b in blobs:
-        x, y = max(a, s), min(b, e)
-        if y - x < 0.04: continue
-        g = min(9.0, top - 5 - max(r[int(x * 100):int(y * 100) + 1] or [top]))
-        if g > 1.5: out += f"volume=volume={g:.1f}dB:enable='between(t,{x - s:.3f},{y - s:.3f})',"
+        if any(b < x < b + 0.12 for x, _ in blobs): continue   # speech goes on: left exactly as recorded
+        runs = [q for q in quiet_runs(r, a, b, top, 7) if q[1] >= b - 0.03 and says(q, ws)]   # only at the end of a phrase, never inside running speech
+        if not runs: runs = [(a, b, max(r[int(a * 100):int(b * 100) + 1] or [top]))]
+        for p, q, m in runs:
+            x, y = max(p, s), min(q, e)
+            g = min(12.0 if q - p >= 0.1 else 8.0, top - 5 - m)
+            if y - x >= 0.04 and g > 1.5: out += f"volume=volume={g:.1f}dB:enable='between(t,{x - s:.3f},{y - s:.3f})',"
     return out
 
 def word_blobs(f, ws):
@@ -85,12 +105,21 @@ def word_blobs(f, ws):
             if j - i >= 4: out.append([i / 100, j / 100])
             i = j
         else: i += 1
-    keep, last = [], None
+    keep, last = [], None; top = sorted(r)[int(len(r) * .99)]
     for a, b in out:
         # the blob holds a word's time, or it is the rest of a word ("fir-st"): under 0.16 s after a blob that does
-        hit = any(a - 0.10 <= t <= b + 0.02 or a - 0.02 <= l <= b + 0.02 for _, t, l in ws)
+        loud = max(r[int(a * 100):int(b * 100) + 1]) > top - 16   # a word's END may be a guess of the speech recognition: room noise is not speech
+        hit = any(a - 0.10 <= t <= b + 0.02 or (loud and a - 0.02 <= l <= b + 0.02) for _, t, l in ws)
         if hit or (last is not None and a - last < 0.16 and b - a < 0.22): keep.append((a, b)); last = b
-    return keep
+    # a fading tail or breath at the edge of a sound (no word begins in it) is protected for its first 0.07 s only
+    top = sorted(r)[int(len(r) * .99)]; out = []
+    for a, b in keep:
+        q = quiet_runs(r, a, b, top, 14)
+        if q and q[-1][1] >= b - 0.02 and q[-1][0] > a + 0.05 and not says(q[-1], ws): b = min(b, q[-1][0] + 0.07)
+        if q and q[0][0] <= a + 0.02 and q[0][1] < b - 0.05 and not says(q[0], [w for w in ws if w[2] <= q[0][1]]): a = max(a, q[0][1] - 0.10)
+        if b - a < 0.12 and max(r[int(a * 100):int(b * 100) + 1]) < top - 12 and not says((a, b), ws): continue
+        out.append((a, b))
+    return out
 
 def lost(spans, blobs):
     """[(blob start, blob end, seconds lost)] for removed spans"""

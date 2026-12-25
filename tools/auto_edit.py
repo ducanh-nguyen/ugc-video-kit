@@ -341,12 +341,12 @@ def main():
     # 2026-12-25: a soft last word ("doctor first", "for you to try", "wash your face") was trimmed off as if it were silence.
     # VB = the sound of every script word per clip (tools/voice_cut.py); no automatic trim or pause cut may go into it.
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import voice_cut as VC
-    VB, offb, t0 = {}, {}, 0.0
+    VB, offb, t0 = {}, {}, 0.0; VW = {}
     for s in orig["plan"]: offb[s["clip"]] = t0 - s["s"]; t0 += s["e"] - s["s"]
     for s in p["plan"]:
         c = s["clip"]; k = str(int(c[1:])); path = os.path.join(V, c + ".mp4")
         ws = [(w["w"], w["t"] - offb[c], w["l"] - offb[c]) for w in p["words"] if w["clip"] == c] if c in offb else []
-        VB[c] = VC.word_blobs(path, VC.script_words(ws, clips[int(c[1:])].get("line", "")))
+        VW[c] = VC.script_words(ws, clips[int(c[1:])].get("line", "")); VB[c] = VC.word_blobs(path, VW[c])
         s0, s1 = s["s"], s["e"]; ns, ne = VC.guard_edges(s0, s1, VB[c], dur(path)); at = spec.get("auto_trim", {})
         if k not in spec.get("end_at", {}) or k in at.get("end", []): s["e"] = ne
         if k not in spec.get("start_at", {}) or k in at.get("start", []): s["s"] = ns
@@ -594,6 +594,16 @@ def main():
     qc_sheet(V, CUT, os.path.join(E, "qc_cutaways.jpg"))
     if missing: print("  cue word not heard, used the clip position instead:", ", ".join(missing))
 
+    # 2026-12-25: the "pauses kept natural" re-plan is decided HERE, before the sound and the speech recognition (it was done after them,
+    # so every run did them 2-3 times). Same rule as in step 8, which stays as the safeguard.
+    if spec.get("plain"):
+        _cov = lambda t: any(c0 <= t < c1 for _, c0, c1, _ in CUT)
+        _seen = [int(g["clip"][1:]) for k, g in enumerate(segs) if k and segs[k - 1]["clip"] == g["clip"] and not (_cov(g["o"] + 0.005) and _cov(g["o"] + 0.1))]
+        _seen = [n for n in _seen if os.environ.get("AE_KEEP", "").split(",").count(str(n)) < 2]
+        if _seen:
+            os.environ["AE_KEEP"] = ",".join([x for x in os.environ.get("AE_KEEP", "").split(",") if x] + [str(n) for n in sorted(set(_seen))])
+            print("  RE-PLAN (early): pauses kept natural in clips", os.environ["AE_KEEP"]); sys.stdout.flush()
+            os.execv(sys.executable, [sys.executable, "-u", os.path.abspath(__file__)] + sys.argv[1:])
     # 5. audio first (seconds), so QC and captions come from it and the video is encoded only ONCE, captions burned in
     #    the same pass (user, 2026-12-08: renders were slow; before, the video was encoded twice: edit, then captions)
     os.makedirs(os.path.join(job, "final"), exist_ok=True)
@@ -605,7 +615,7 @@ def main():
     afc, al = [], []
     for k, s in enumerate(segs):
         d = s["e"] - s["s"]
-        afc.append(f"[{k}:a]atrim=start={s['s']}:end={s['e']},asetpts=PTS-STARTPTS,{VC.lift(os.path.join(V, s['clip'] + '.mp4'), s['s'], s['e'], VB.get(s['clip'], []))}aresample=48000,aformat=channel_layouts=stereo,"
+        afc.append(f"[{k}:a]atrim=start={s['s']}:end={s['e']},asetpts=PTS-STARTPTS,{VC.lift(os.path.join(V, s['clip'] + '.mp4'), s['s'], s['e'], VB.get(s['clip'], []), VW.get(s['clip'], []))}aresample=48000,aformat=channel_layouts=stereo,"
                    f"afade=t=in:d=0.012,afade=t=out:st={max(0, d - 0.012):.3f}:d=0.012[a{k}]")
         al.append(f"[a{k}]")
     afc.append("".join(al) + f"concat=n={len(segs)}:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
@@ -629,6 +639,10 @@ def main():
     rep["true_peak_db"] = float(re.search(r"Peak:\s+(-?[\d.]+) dBFS", summ).group(1))
     rep["pauses_over_0.3s_left"] = [(round(x, 2), round(y - x, 2)) for x, y in pauses(voiced(aud), 0.3)]
     rep["pauses_left"] = [(round(x, 2), round(y - x, 2)) for x, y in pauses(voiced(aud), DEADSPACE)]
+    if os.environ.get("DRYRUN") == "sound":   # tools/predry.sh: only the pauses are needed, no speech recognition or captions (the real run does both)
+        rep["caption_zones"] = ",".join(f"{pos(z['start']):.2f}-{pos(z['end']) if z.get('end') != 'end' else 999:.2f}:{z['y']}" for z in capspec.get("zones", []))
+        for g in segs: print(f"  SEG {g['clip']} {g['s']:.2f}-{g['e']:.2f} at {g['o']:.2f} len {g['e']-g['s']:.2f}")
+        json.dump(rep, open(os.path.join(E, "auto_report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1); sys.exit(0)
     cap = os.path.join(E, "captions"); os.makedirs(cap, exist_ok=True)
     wav = os.path.join(cap, "final.wav")
     sh(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", aud, "-ac", "1", "-ar", "16000", wav])

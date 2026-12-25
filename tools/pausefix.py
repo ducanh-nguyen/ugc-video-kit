@@ -57,6 +57,14 @@ for t, d in P:
     if b - a > 0.02: DR.setdefault(k(c), []).append([a, b]); log.append(f"{t:.2f}s in {c} {a}-{b}")
 # 2026-12-25: never cut a soft word ("doctor [first]", "for you to [try]"): this try's own trims go round every script word
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import voice_cut as VC
+# 2026-12-25: auto_edit rounds every cut to a whole frame; a cut a hair short was rounded back, so the same 0.02 s came back on
+# every try. New cuts are widened to the next whole frame here (at most 0.04 s, the words are guarded below).
+import math; FPS = 24; dn = lambda x: math.floor(x * FPS + 1e-6) / FPS; up = lambda x: math.ceil(x * FPS - 1e-6) / FPS
+for q in EA:
+    if EA0.get(q) is not None and EA[q] < float(EA0[q]) - 0.004: EA[q] = round(dn(EA[q]), 3)
+for q in SA:
+    if SA0.get(q) is not None and SA[q] > float(SA0[q]) + 0.004: SA[q] = round(up(SA[q]), 3)
+for q in DR: DR[q] = [z if z in DR0.get(q, []) else [round(dn(float(z[0])), 3), round(up(float(z[1])), 3)] for z in DR[q]]
 W = VC.words(J); LN = {int(c["n"]): c.get("line", "") for c in p["clips"]}
 for c in first:
     f = VC.take(J, int(c[1:]), p)
@@ -74,7 +82,7 @@ for c, spans in list(DR.items()):   # 4. merge
     for a, b in sorted((float(a), float(b)) for a, b in spans):
         if out and a <= out[-1][1] + 0.02: out[-1][1] = max(out[-1][1], b)
         else: out.append([a, b])
-    DR[c] = [[round(a, 2), round(b, 2)] for a, b in out]
+    DR[c] = [[round(a, 3), round(b, 3)] for a, b in out]
 ed["auto_trim"] = {"end": [], "start": []}; ed["pausefix_try"] = tr
 json.dump(p, open(pk + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(pk + ".tmp", pk)
 print(f"PAUSEFIX try {tr}: {len(log)} pause(s) cut, every clip edge frozen" + (f", NOT FOUND {', '.join(miss)}" if miss else ""))
