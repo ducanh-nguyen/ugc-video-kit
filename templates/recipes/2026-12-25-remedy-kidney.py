@@ -1,10 +1,9 @@
 # Recipe file for tools/mkpacks.py: 2026-12-25, GRAPE GARLIC LEMON KIDNEY REMEDY (Georgian, Sardinian, Japanese Man).
-# Owner script 2026-12-25, word for word. R4 fills the owner's blank "[supported benefit no cures]". R5 leaves out only "and you will see how your kidney improves"
-# (it promises dialysis patients a result); nothing is added in its place, and the owner is told.
+# Owner script 2026-12-25. R4 fills the owner's blank "[supported benefit no cures]". R5 is the owner's own final wording (2026-12-25), word for word.
 # Build: python tools/mkpacks.py templates/recipes/2026-12-25-remedy-kidney.py /root/packs2026-12-25-remedy georgian-man,sardinian-man,japanese-man
 R1 = f"If you suffer from kidney failure and undergo dialysis, here is the {PLACE} secret remedy you should know."
 R4 = "This remedy is rich in antioxidants that help protect your cells."
-R5 = "Consume this at night for three days."
+R5 = "Consume this at night for 3 days because grapes and lemon are superfoods for your kidney."
 CUPW = {"georgian-man": "a small rustic brown clay cup", "sardinian-man": "a small rustic terracotta cup", "japanese-man": "a small handleless grey ceramic yunomi cup"}[K]
 CT = ch["counter"]
 KIDNEYS = (f"two life-size anatomical kidney models standing side by side on the {CT}: on the left, a sick, junky kidney, dark muddy brown, almost black in patches, "
@@ -49,6 +48,6 @@ rows = [(1, "talking behind two kidney models", R1, "sits behind a worn and a he
         (7, "talking (evening)", R5, "holds the cup in evening light", "both: cup", "cup", "drink", "unchanged"),
         (8, "payoff overlay", "antioxidants", "froth settles on the drink", "none", "cup", "drink", "unchanged")]
 finish(f"kidney-{K}", "Grape garlic lemon kidney drink", fr, lines, cs, cues,
-       f"{PLACE},kidney,failure,dialysis,secret,remedy,cup,grapes,cloves,garlic,pinch,black,pepper,lemon,blend,water,antioxidants,protect,cells,night,three,days",
+       f"{PLACE},kidney,failure,dialysis,secret,remedy,cup,grapes,cloves,garlic,pinch,black,pepper,lemon,blend,water,antioxidants,protect,cells,night,days,superfoods",
        rows, ("jar of grape drink", "the small clear glass blender jar, off its base,", f"In the jar: {DRINK}, nothing else.", "jar"),
        ("cup of grape drink", CUPW, f"In the cup: {DRINK}, nothing else.", "cup"))
