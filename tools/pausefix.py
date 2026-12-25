@@ -32,6 +32,7 @@ pk = f"{J}/input/pack.json"; p = json.load(open(pk, encoding="utf-8")); ed = p.s
 tr = int(ed.get("pausefix_try", 0)) + 1; shutil.copy(pk, f"{pk}.pausefix_{tr}")
 EA, SA, DR = ed.setdefault("end_at", {}), ed.setdefault("start_at", {}), ed.setdefault("drop", {})
 k = lambda c: str(int(c[1:]))
+import copy; EA0, SA0, DR0 = copy.deepcopy(EA), copy.deepcopy(SA), copy.deepcopy(DR); AT0 = copy.deepcopy(ed.get("auto_trim") or {})
 first, last = {}, {}
 for c, s, e, o, n in segs: first.setdefault(c, s); last[c] = e
 for c in first: SA[k(c)] = round(first[c], 2); EA[k(c)] = round(last[c], 2)   # 1. freeze
@@ -54,6 +55,20 @@ for t, d in P:
     if not x: miss.append(f"{t:.2f}s"); continue
     c, s, e, o, n = x; a, b = round(s + (t - o) + AIR, 2), round(s + (t + d - o) - AIR, 2)
     if b - a > 0.02: DR.setdefault(k(c), []).append([a, b]); log.append(f"{t:.2f}s in {c} {a}-{b}")
+# 2026-12-25: never cut a soft word ("doctor [first]", "for you to [try]"): this try's own trims go round every script word
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import voice_cut as VC
+W = VC.words(J); LN = {int(c["n"]): c.get("line", "") for c in p["clips"]}
+for c in first:
+    f = VC.take(J, int(c[1:]), p)
+    if not f: continue
+    bl = VC.word_blobs(f, VC.script_words(W.get(int(c[1:]), []), LN.get(int(c[1:]), ""))); q = k(c)
+    ns, ne = VC.guard_edges(SA[q], EA[q], bl, len(VC.level(f)) / 100)
+    if SA0.get(q) != SA[q] and (ns != SA[q]): log.append(f"{c} start kept off a word {SA[q]} -> {ns}"); SA[q] = round(ns, 2)
+    if EA0.get(q) != EA[q] and (ne != EA[q]): log.append(f"{c} end kept off a word {EA[q]} -> {ne}"); EA[q] = round(ne, 2)
+    if q in DR:
+        DR[q] = [list(z) for sp in DR[q] for z in ([sp] if sp in DR0.get(q, []) else VC.guard_cut(sp[0], sp[1], bl))]
+        if not DR[q]: del DR[q]
+if (EA, SA, DR) == (EA0, SA0, DR0): print("PAUSEFIX nothing to fix (what is left is a soft word, not a pause)"); sys.exit(2)
 for c, spans in list(DR.items()):   # 4. merge
     out = []
     for a, b in sorted((float(a), float(b)) for a, b in spans):

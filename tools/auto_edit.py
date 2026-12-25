@@ -338,6 +338,19 @@ def main():
             if k not in spec.get("end_at", {}) or k in at.get("end", []): s["e"] = ne
             if k not in spec.get("start_at", {}) or k in at.get("start", []): s["s"] = ns
             if (s["s"], s["e"]) != (s0, s1): print(f"  {s['clip']}: voice edge trimmed {s0:.2f}-{s1:.2f} -> {s['s']:.2f}-{s['e']:.2f}")
+    # 2026-12-25: a soft last word ("doctor first", "for you to try", "wash your face") was trimmed off as if it were silence.
+    # VB = the sound of every script word per clip (tools/voice_cut.py); no automatic trim or pause cut may go into it.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import voice_cut as VC
+    VB, offb, t0 = {}, {}, 0.0
+    for s in orig["plan"]: offb[s["clip"]] = t0 - s["s"]; t0 += s["e"] - s["s"]
+    for s in p["plan"]:
+        c = s["clip"]; k = str(int(c[1:])); path = os.path.join(V, c + ".mp4")
+        ws = [(w["w"], w["t"] - offb[c], w["l"] - offb[c]) for w in p["words"] if w["clip"] == c] if c in offb else []
+        VB[c] = VC.word_blobs(path, VC.script_words(ws, clips[int(c[1:])].get("line", "")))
+        s0, s1 = s["s"], s["e"]; ns, ne = VC.guard_edges(s0, s1, VB[c], dur(path)); at = spec.get("auto_trim", {})
+        if k not in spec.get("end_at", {}) or k in at.get("end", []): s["e"] = ne
+        if k not in spec.get("start_at", {}) or k in at.get("start", []): s["s"] = ns
+        if (s["s"], s["e"]) != (s0, s1): print(f"  {c}: soft word kept {s0:.2f}-{s1:.2f} -> {s['s']:.2f}-{s['e']:.2f}")
     json.dump(p, open(planf, "w", encoding="utf-8"), indent=1)
 
     # 3. pauses over MAXP inside talking clips -> shortened to KEEP
@@ -414,6 +427,10 @@ def main():
             prev = [(w0, e1) for w0, e1, ss in sw.get(s["clip"], []) if ss and w0 < s["s"] + p0 + 0.05 and e1 > s["s"] + p0]
             if prev: a0 = max(a0, min(max(e1 for _, e1 in prev), s["s"] + p0 + 0.22))
             if b0 - a0 > 0.08: CUTS.append((s["clip"], a0, b0))
+    # automatic pause cuts go round a soft word (2026-12-25); edit.drop spans are used exactly as written
+    hand = {(f"C{int(k):02d}", float(a), float(b)) for k, v in spec.get("drop", {}).items() for a, b in v}
+    def _round(L): return [(c, x, y) for c, a, b in L for x, y in ([(a, b)] if (c, a, b) in hand else VC.guard_cut(a, b, VB.get(c, [])))]
+    CUTS, ONCAM, BARE = _round(CUTS), _round(ONCAM), _round(BARE)
     plan = []
     for s in p["plan"]:
         pieces = [(s["s"], s["e"])]
@@ -588,7 +605,7 @@ def main():
     afc, al = [], []
     for k, s in enumerate(segs):
         d = s["e"] - s["s"]
-        afc.append(f"[{k}:a]atrim=start={s['s']}:end={s['e']},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
+        afc.append(f"[{k}:a]atrim=start={s['s']}:end={s['e']},asetpts=PTS-STARTPTS,{VC.lift(os.path.join(V, s['clip'] + '.mp4'), s['s'], s['e'], VB.get(s['clip'], []))}aresample=48000,aformat=channel_layouts=stereo,"
                    f"afade=t=in:d=0.012,afade=t=out:st={max(0, d - 0.012):.3f}:d=0.012[a{k}]")
         al.append(f"[a{k}]")
     afc.append("".join(al) + f"concat=n={len(segs)}:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
@@ -680,7 +697,8 @@ def main():
         os.execv(sys.executable, [sys.executable, "-u", os.path.abspath(__file__)] + sys.argv[1:])
     if any(fade.values()): print("  dissolve on same-photo joins at:", [round(segs[k]["o"], 2) for k in fade if fade[k]])
     for k, g in enumerate(segs): print(f"  SEG {g['clip']} {g['s']:.2f}-{g['e']:.2f} at {g['o']:.2f} len {g['e']-g['s']:.2f}{' DISSOLVE-IN' if fade[k] else ''}")
-    if os.environ.get("DRYRUN"): sys.exit(0)
+    if os.environ.get("DRYRUN"):   # 2026-12-25: the pauses left are written, so tools/predry.sh can fix them on the sound alone, before any picture render
+        json.dump(rep, open(os.path.join(E, "auto_report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1); sys.exit(0)
     for k, g in enumerate(segs):
         L = g["e"] - g["s"]; ext = XF if fade.get(k + 1) else 0.0
         fc.append(f"[{k}:v]trim=start={g['s']}:end={g['e'] + ext:.3f},setpts=PTS-STARTPTS,fps=24,setsar=1,format=yuv420p,"
