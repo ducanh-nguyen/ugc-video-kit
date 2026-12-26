@@ -199,7 +199,7 @@ function charPage(h){
    <div class="new" id="vnew">${form(VT,'here','data-q')}</div>
    <ul class="fl">${vf.length?vf.map(f=>flagRow(f)).join(''):'<li style="border-left-color:var(--line)"><span class="none nt">No flags on this video.</span></li>'}</ul></div></div>`:'<p class="empty">The video is not finished yet.</p>'}
   <h2>Photos <small style="color:var(--mute);font-weight:500">${(j.photos||[]).length}</small></h2>
-  ${(j.photos||[]).length?`<div class="grid">${j.photos.map((p,i)=>photoCard(j,p,i)).join('')}</div>`:'<p class="empty">Photos are still being made.</p>'}`;
+  ${(j.photos||[]).length?`<div class="grid">${j.photos.map((p,i)=>photoCard(j,p,i)).join('')}</div>`:`<p class="empty">${vids.length?'The photos are finished with and were taken down to make room for videos.':'Photos are still being made.'}</p>`}`;
 }
 function photoCard(j,p,i){
   const pf=of(f=>f.job===j.job&&f.kind==='photo'&&+f.n===+p.n);const c=cnt(pf);
