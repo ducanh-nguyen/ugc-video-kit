@@ -106,12 +106,18 @@ def last_hiss(f, ws, blobs):
     if not ws or not blobs or not re.search(r"(s|se|ce|x|z|ze|sh|ch)$", re.sub(r"[^a-z]", "", ws[-1][0].lower())): return []
     h = hiss(f); e = blobs[-1][1]; th = sorted(h)[int(len(h) * .2)] + 15
     if ws[-1][1] > e + 0.05: return []   # the last word itself is not in the last sound
+    # 2026-12-27 ("chives" was cut to "chive"): the last sound was measured too short; the voice goes on while it stays loud
+    r = level(f); own = max(r[int(blobs[-1][0] * 100):int(e * 100) + 1] or [0]); k = int(e * 100)
+    while k < len(r) - 1 and max(r[k:k + 3]) > own - 10: k += 1
+    e = max(e, k / 100)
     i = max(0, int((e - 0.04) * 100)); stop = int((e + 0.10) * 100)
-    while i < min(stop, len(h)) and h[i] <= th: i += 1
-    j = i
-    while j < len(h) and (h[j] > th or (j + 1 < len(h) and h[j + 1] > th)): j += 1
-    if i >= stop or j - i < 6 or j / 100 < e + 0.05: return []
-    return [(i / 100, min(j / 100, i / 100 + 0.12))]
+    while i < min(stop, len(h)):   # a short run (the end of the vowel) is skipped, the "s" may come right after it
+        while i < min(stop, len(h)) and h[i] <= th: i += 1
+        j = i
+        while j < len(h) and (h[j] > th or (j + 1 < len(h) and h[j + 1] > th)): j += 1
+        if i < stop and j - i >= 6 and j / 100 >= e + 0.05: return [(i / 100, min(j / 100, i / 100 + 0.12))]
+        i = j + 1
+    return []
 
 def stop_tail(f, ws, blobs):
     """2026-12-26 ("Soaked?" was cut to "So?"): the soft "-ked"/"-ped" that ends a word, two clicks 23 dB under the voice.
@@ -150,9 +156,23 @@ def first_hiss(f, ws, blobs):
         if j - i >= 5: out.append((max(i, j - 11) / 100, (j + 1) / 100))
     return out
 
+def mid_hiss(f, ws, blobs):
+    """2026-12-27 ("mask" was cut to "ma-k"): the soft "s" between the vowel and the last k/t/p of a word ("mask", "best", "crisp"),
+    20 dB under the voice, so it read as a pause between two sounds. All of it is protected."""
+    h = hiss(f); out = []
+    if not h: return out
+    th = sorted(h)[int(len(h) * .2)] + 15
+    for w, t, l in ws:
+        if not re.search(r"s[ktp]s?$", re.sub(r"[^a-z]", "", w.lower())): continue
+        for x, y in zip(blobs, blobs[1:]):
+            if not (x[0] - 0.10 <= t <= x[1] + 0.02) or not 0.05 < y[0] - x[1] < 0.25: continue
+            on = [i for i in range(int(x[1] * 100), int(y[0] * 100)) if h[i] > th]
+            if len(on) >= 5: out.append((x[1], (on[-1] + 1) / 100))
+    return out
+
 def word_blobs(f, ws):
     b = voice_blobs(f, ws)
-    return sorted(b + last_hiss(f, ws, b) + stop_tail(f, ws, b) + first_hiss(f, ws, b))
+    return sorted(b + last_hiss(f, ws, b) + stop_tail(f, ws, b) + first_hiss(f, ws, b) + mid_hiss(f, ws, b))
 
 def voice_blobs(f, ws):
     r = level(f)
