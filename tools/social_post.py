@@ -151,6 +151,15 @@ def words(job):
     return title, cap, th
 
 
+# Put on top of the YouTube description only, never on the other platforms (owner 2026-12-26)
+YT_TOP = {"mexican-grandma": "https://mexicangrandma.com/\n👆GET MY COOKBOOK HERE👆"}
+
+
+def yt_desc(job, cap):
+    top = YT_TOP.get(character(job))
+    return f"{top}\n\n{cap}" if top and top.split("\n")[0] not in cap else cap
+
+
 def ledger_path(job): return f"{job}/final/posted.json"
 
 
@@ -190,7 +199,7 @@ def build(job, want, when):
         d = [("user", cast()[character(job)])] + [("platform[]", p) for p in pfs]
         d += [("title", title), ("async_upload", "true"), ("is_ai_generated", "true"),
               ("external_id", os.path.basename(job)[:255])]
-        if "youtube" in pfs: d += [("youtube_title", title), ("youtube_description", cap), ("privacyStatus", "public")]
+        if "youtube" in pfs: d += [("youtube_title", title), ("youtube_description", yt_desc(job, cap)), ("privacyStatus", "public")]
         if "tiktok" in pfs: d += [("tiktok_title", cap), ("post_mode", "DIRECT_POST"),
                                   ("privacy_level", "PUBLIC_TO_EVERYONE"), ("disable_inbox_fallback", "true")]
         if "instagram" in pfs: d += [("instagram_description", cap), ("media_type", "REELS")] + ([("share_mode", TRIAL)] if TRIAL else [])
@@ -337,6 +346,7 @@ def plan_or_post(a):
         if not real:
             t, c, th = words(j)
             print(f"  YouTube title: {t}\n  Caption: {c}" + (f"\n  Threads: {th}" if th != c else ""))
+            if "youtube" in want and yt_desc(j, c) != c: print("  YouTube description: " + yt_desc(j, c).replace("\n", " / "))
             print("  AI-generated label: on" + (f"\n  TRIAL REEL, non-followers only ({a.trial}: " + ("the owner decides in the Instagram app" if a.trial == "manual" else "Instagram shares it with followers if it does well in 72 h") + ")" if TRIAL else ""))
     if not real: print("\nPLAN ONLY, nothing was posted.")
     if failed: sys.exit(1)
