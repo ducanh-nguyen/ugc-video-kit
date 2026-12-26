@@ -1,5 +1,22 @@
 #!/bin/bash
 # idle_wait <slug>: block until no flow_api run is working on that job (never two runs on one job)
 # IDLE_SKIP=1: the caller already holds the job's .lane.lock (picks.sh, 2026-12-20); 1080p downloads work in their own copy under /root/dl
+# 2026-12-26: only a real python process running tools/flow_api.py ON this job counts. It used to match any command line with both
+# words in it, so a shell whose own text named them waited for itself forever (35 min lost, and a render blocked the same day).
 [ -n "$IDLE_SKIP" ] && exit 0
-while pgrep -af "tools/flow_api.py" | grep -v idle_wait | grep -q -- "$1"; do sleep 15; done
+exec "${PY:-/opt/ugc-venv/bin/python}" - "$1" <<'P'
+import glob, os, sys, time
+slug = sys.argv[1]; t0 = time.time(); said = 0
+def busy():
+    for d in glob.glob("/proc/[0-9]*/cmdline"):
+        try: a = open(d, "rb").read().decode("utf-8", "replace").split("\0")
+        except OSError: continue
+        if "python" not in os.path.basename(a[0]): continue
+        k = next((i for i, x in enumerate(a[1:4], 1) if x.endswith("flow_api.py")), None)
+        if k and any(slug in x for x in a[k + 1:]): return d.split("/")[2], " ".join(a[k:])[:120]
+while True:
+    b = busy()
+    if not b: break
+    if time.time() - t0 > 60 * (said + 1) ** 2: said += 1; print(f"idle_wait {slug}: waiting {int(time.time() - t0)}s for process {b[0]} ({b[1]})", file=sys.stderr, flush=True)
+    time.sleep(5)
+P

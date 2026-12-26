@@ -6,7 +6,9 @@ Run by bin/finalize first. Prints PRE_OK, or PRE_BAD lines and exit 1 (= nothing
   ZOOM    food videos: the camera pushes into the food in clip 1 or 2 (x1.4 or more). Flagged clips measured 1.00-1.07, fixed ones 1.76+.
   LAUGH   0.45 s or more of voice after the last word: listen, then trim (edit.end_at) or re-make.
   HANDS   a photo prompt that puts a finished salad or dish in bare hands without a bowl, plate or board.
-  EYE     every newest take was looked at on tools/eye_strips.sh sheets (16 frames a clip): --eye-ok records it; a new take needs a new look.
+  OVERLAY a picture card or label that ends below y 1560 of 1920: the app's caption and buttons cover it on a phone (tools/phone_view.py).
+  MOVING  every new take where food is poured, squeezed, dropped, cut ... was followed on its own sheet (8 frames a second): --eye-ok names each one.
+  EYE     every newest take was looked at on tools/eye_strips.sh sheets: --eye-ok records it; a new take needs a new look.
 A finding that was checked and is fine: pack.json edit.pre_ok = {"ZOOM": "why", "LAUGH C02": "why"}."""
 import functools, glob, json, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -81,6 +83,18 @@ def before_clip(job, p, c):
     if slug.endswith(FOOD) and "ZOOM" not in okd and c in talk[:2] and not any(re.search(r"\b(push(es|ing)?|zoom(s|ing)?|mov(es|ing) (in|closer))( \w+){0,3}? (in|into|closer|down into)\b", x.get("prompt", ""), re.I) for x in talk[:2]):
         return "food video without a push into the food in clip 1 or 2: write it in the Motion (owner flagged this on 11 of 12 food videos, 2026-12-25)"
 
+MOVE = re.compile(r"\b(pour|squeez|drop|fall|slid|slip|scoop|sprinkl|tip|drizzl|crack|break|tear|pull|lift|stir|mix|chop|slic|grat|peel|spread|fold|flip|spoon|scatter|dust|whisk|toss|shak|add|throw|dunk)(p|t)?(s|es|e|ed|ing)\b", re.I)
+def moving(p):
+    """clips where food or a tool moves (owner 2026-12-26: an onion that fell twice and a spoon that vanished were both missed on 16 frames a clip).
+    Read from what the Motion line and shotplan say happens; sentences about what must NOT happen do not count."""
+    out = {}
+    for c in p["clips"]:
+        m = re.search(r"Motion:(.*?)(Each hand keeps|Negative prompt|\n\n|$)", c.get("prompt", ""), re.S); t = re.sub(r"micro-shake\w*", "", m[1]) if m else ""
+        t = " ".join(s for s in re.split(r"(?<=[.;\]])\s+", t) if not re.search(r"\b(no|not|never|nothing|without)\b", s, re.I) or re.search(r"\[", s))
+        w = sorted({x[0].lower() for x in MOVE.finditer(t)})
+        if w: out[int(c["n"])] = w
+    return out
+
 def main(job, eye=None):
     p = json.load(open(f"{job}/input/pack.json", encoding="utf-8")); e = p.get("edit", {}); okd = e.get("pre_ok", {}); bad = []; note = []
     takes = {int(c["n"]): V.take(job, int(c["n"]), p) for c in p["clips"]}
@@ -88,6 +102,11 @@ def main(job, eye=None):
     eyef = f"{job}/qc/eye_ok.json"
     if eye is not None:
         if len(eye) < 40: sys.exit("EYE NOT SAVED: say what was seen (which clips have moving objects, what was checked), 40+ letters")
+        try: old = json.load(open(eyef))
+        except Exception: old = {}
+        said = {int(a): b.strip() for a, b in re.findall(r"\bC0*(\d+)\s*:\s*(.*?)(?=\bC0*\d+\s*:|$)", eye, re.S)}
+        need = [n for n in moving(p) if f"C{n:02d}" in new and old.get("takes", {}).get(f"C{n:02d}") != new[f"C{n:02d}"] and len(said.get(n, "")) < 25]
+        if need: sys.exit(f"EYE NOT SAVED: food moves in {' '.join(f'C{n:02d}' for n in need)}. Open the moving sheets (bash tools/eye_strips.sh {os.path.basename(job.rstrip('/')).split(' - ', 1)[-1]}), follow every piece from start to end and COUNT them, then write one part for each clip: \"C03: one onion slides out once, skin empty after it, 5 fingers\"")
         os.makedirs(f"{job}/qc", exist_ok=True); json.dump({"takes": new, "saw": eye, "at": time.strftime("%F %T")}, open(eyef, "w"), indent=1); print("EYE_SAVED", len(new), "clips"); return 0
     talk = [c for c in p["clips"] if c.get("kind") == "talking" and c.get("line")]; slug = os.path.basename(job.rstrip("/")).split(" - ", 1)[-1]
     d = script_diff(job, talk)
@@ -106,6 +125,8 @@ def main(job, eye=None):
         t = f.get("prompt", "")
         m = re.search(r"[^.]*\b(salad|cake|bread|stew|dish|rice)\b[^.]*\b(bare hands|cupped hands|in (both )?(her|his) (two |open |cupped )?(hands|palms))\b[^.]*", t, re.I)
         if m and not re.search(r"\b(bowl|plate|board|pan|tray|never|not)\b", m[0], re.I): bad.append((f"HANDS P{f['n']}", m[0].strip()[:110]))
+    import phone_view
+    for img, b in phone_view.low(job, p): bad.append((f"OVERLAY {os.path.basename(img)}", f"ends at y {b}, below {phone_view.SAFE}: the app's caption covers it on a phone. Move it up (see qc/phone_view.jpg: python3 tools/phone_view.py JOB)"))
     try: seen = json.load(open(eyef))["takes"]
     except Exception: seen = {}
     miss = [k for k, v in new.items() if seen.get(k) != v]
@@ -118,4 +139,6 @@ def main(job, eye=None):
     return 1 if bad else 0
 
 if __name__ == "__main__":
-    a = sys.argv[1:]; sys.exit(main(a[0], a[a.index("--eye-ok") + 1] if "--eye-ok" in a else None))
+    a = sys.argv[1:]
+    if "--moving" in a: print(" ".join(str(n) for n in moving(json.load(open(f"{a[0]}/input/pack.json", encoding="utf-8"))))); sys.exit(0)
+    sys.exit(main(a[0], a[a.index("--eye-ok") + 1] if "--eye-ok" in a else None))

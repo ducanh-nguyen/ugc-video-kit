@@ -5,6 +5,9 @@
 "$KIT/bin/idle_wait" "$s"; mkdir -p "$J/edit"
 # owner 2026-12-25 ("fewer re-renders ... tackle this challenge"): zoom, laugh, script and eye check on the clips BEFORE a render is spent
 "$PY" tools/pre_render.py "$J" > "logs/pre_$s.log" 2>&1 || { echo "$(date +%H:%M) FINAL_BAD $s :: NOT RENDERED, fix these first: $(grep -E "^PRE_BAD|Error" "logs/pre_$s.log" | cut -c1-220 | tr "\n" " ")"; exit 1; }
+# owner 2026-12-26 ("yes go ahead": about 56 renders for 18 videos): two renders a video. A video that passed is not rendered again unchanged,
+# and a third render needs RENDER_WHY="every open fix, in one go: ..."
+RL=$("$PY" tools/render_log.py "$J" check 2>&1) || { echo "$(date +%H:%M) FINAL_BAD $s :: NOT RENDERED: $(echo "$RL" | tail -1)"; exit 1; }
 T0=$(date +%s)   # 2026-12-22: a crashed edit left the old final; it must not pass as FINAL_OK
 # 1080p from Flow (user, 2026-12-13): upscale every clip's chosen take before the edit; skips ones already done
 # 4 at a time: the upscale gate in flow_api.py spaces every start on this server 15 s apart (2026-12-16)
@@ -27,6 +30,8 @@ pd_=0; while [ $pd_ = 0 ]; do
   for l in predry1 predry2 predry3 predry4 predry5; do flock -n -E 75 /root/$l.lock bash tools/predry.sh "$J" > "logs/predry_$s.log" 2>&1; [ $? -ne 75 ] && { pd_=1; break; }; done
   [ $pd_ = 1 ] || sleep 5
 done
+# the finished sound is checked before the picture is rendered (owner 2026-12-26): words, pauses, stutters, cut-off words, all at once
+"$PY" tools/sound_ready.py "$J" > "logs/sound_$s.log" 2>&1 || { echo "$(date +%H:%M) FINAL_BAD $s :: NOT RENDERED, fix ALL of these together: $(grep -E "^SOUND_BAD|Error" "logs/sound_$s.log" | cut -c1-260 | tr "\n" " ")"; exit 1; }
 PF=0; PFMAX=${PAUSEFIX_TRIES:-3}
 while :; do
 RT0=$(date +%s)
@@ -69,5 +74,9 @@ break
 done
 PFN=""; [ $PF -gt 0 ] && PFN="| after $PF pause fix(es): if a word is missing, a trim may have cut it (pack before the last fix: input/pack.json.pausefix_*)"
 suggest_check "video $s finished"
-if [ $FCR != 0 ]; then echo "$(date +%H:%M) FINAL_BAD $s :: $(echo "$FC" | grep -E "_BAD" | tr "\n" " ") $GL $PFN"; exit 1; fi
+RES=$(
+if [ $FCR != 0 ]; then echo "$(date +%H:%M) FINAL_BAD $s :: $(echo "$FC" | grep -E "_BAD" | tr "\n" " ") $GL $PFN"; exit 0; fi
 if echo "$r" | grep -q "FLASHES (shot shorter than 0.4 s): \[\]" && echo "$r" | grep -q "FREEZES (picture still >= 0.3 s): \[\]"; then echo "$(date +%H:%M) FINAL_OK $s $(echo "$r" | grep -q "LONG HOLDS.*: \[\]" || echo "(LONG HOLDS: see log)") $GL"; else echo "$(date +%H:%M) FINAL_BAD $s :: $r"; fi
+)
+"$PY" tools/render_log.py "$J" add "$(echo "$RES" | grep -q FINAL_OK && echo OK || echo BAD)" "$((PF+1))" "$RENDER_WHY"
+echo "$RES"; [ $FCR = 0 ]
