@@ -88,6 +88,7 @@ fi
 [ -d "$KIT/.git" ] || git clone -q https://github.com/ducanh-nguyen/ugc-video-kit.git "$KIT"
 if [ -n "$OLD" ]; then for d in jobs logs models; do [ -d "$OLD/$d" ] && [ ! -e "$KIT/$d" ] && mv "$OLD/$d" "$KIT/$d"; done; fi
 git config --global --add safe.directory "$KIT"
+[ "$ROLE" = owner ] || git -C "$KIT" config core.fileMode false   # the chmod below is not a "local edit" (2026-12-26: it blocked kit update on every new install)
 echo "Installing Python libraries..."
 [ -x /opt/ugc-venv/bin/python ] || python3 -m venv /opt/ugc-venv
 /opt/ugc-venv/bin/pip install -q --upgrade pip
