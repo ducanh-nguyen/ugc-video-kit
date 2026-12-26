@@ -3,7 +3,8 @@
 Reads edit/auto_report.json (heard text + pauses left) and edit/script.txt.
   SCRIPT_OK / SCRIPT_BAD  - added words (ad-libs, 3+ words in a row), missing words (3+), a phrase said twice
   DEAD_OK / DEAD_BAD      - pauses over 0.2 s left in the final (before the CTA zone)
-Exit 1 when either is BAD: bin/finalize then prints FINAL_BAD and the video never reaches the board."""
+  NOISE_GAP_BAD         - over 1.3 s without a word, hidden from the pause meter by a noise
+Exit 1 when any is BAD: bin/finalize then prints FINAL_BAD and the video never reaches the board."""
 import difflib, json, re, sys
 J = sys.argv[1]; MAXGAP = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--gap=")), 0.2))
 r = json.load(open(f"{J}/edit/auto_report.json"))
@@ -46,6 +47,16 @@ if os.path.exists(cw):
 cta = r.get("caption_zones") or ""
 cta0 = float(cta.split("-")[0]) if cta else 10 ** 6
 gaps = [(t, d) for t, d in r.get("pauses_left") or r.get("pauses_over_0.3s_left") or [] if d > MAXGAP and t < cta0]
+# 2026-12-26, owner on the board: "the cutter didn't catch this because of the blending sound, but the blending sound went on
+# for too long": the pause meter hears a blender or sizzle as sound, so the time between spoken words is checked too.
+# Ordinary word gaps are 1.2 s at most (146 videos). pausefix cannot fix this one.
+NOISE = 1.3; loud = []
+af = f"{J}/edit/captions/final_asr.json"
+if os.path.exists(af):
+    q = json.load(open(af, encoding="utf-8")).get("final", {})
+    k = [(w, t) for w, t in zip(q.get("tokens", []), q.get("timestamps", [])) if any(c.isalnum() for c in w)]
+    loud = [(x[1], y[1] - x[1]) for x, y in zip(k, k[1:]) if y[1] - x[1] > NOISE and x[1] < cta0]
 print("SCRIPT_BAD " + " | ".join(dict.fromkeys(bad)) if bad else "SCRIPT_OK")
 print(f"DEAD_BAD {len(gaps)} pause(s) over {MAXGAP}s: " + ", ".join(f"{t:.1f}s ({d:.2f})" for t, d in gaps) if gaps else "DEAD_OK")
-sys.exit(1 if bad or gaps else 0)
+if loud: print("NOISE_GAP_BAD nobody speaks while a noise (blender, sizzle) runs on: " + ", ".join(f"after {t:.1f}s ({d:.1f} s)" for t, d in loud) + ": set edit.end_at of that clip just after its last word")
+sys.exit(1 if bad or gaps or loud else 0)
