@@ -233,7 +233,10 @@ for pi, pg in enumerate(pages):
             for layer, white in ((0, False), (1, True)):
                 txt = run(lw, li, w, white)
                 if layer == 0:
-                    pos = f"\\an1\\pos({xl + 2:.0f},{yb + 4:.0f})\\1c&H000000&\\blur6\\bord2\\3c&H000000&\\shad0"
+                    if os.environ.get("COVE_SHADOW") == "strong":   # white beard or white food behind the captions (pack captions.shadow "strong", 2026-12-27)
+                        pos = f"\\an1\\pos({xl + 1:.0f},{yb + 2:.0f})\\1c&H000000&\\blur7\\bord6\\3c&H000000&\\shad0"
+                    else:
+                        pos = f"\\an1\\pos({xl + 2:.0f},{yb + 4:.0f})\\1c&H000000&\\blur6\\bord2\\3c&H000000&\\shad0"
                 else:
                     pos = f"\\an1\\pos({xl:.0f},{yb:.0f})\\1c&HFFFFFF&\\bord0\\shad0"
                 ev.append(f"Dialogue: {layer},{ts(st)},{ts(en)},Cove,,0,0,0,,{{{pos}}}{txt}")

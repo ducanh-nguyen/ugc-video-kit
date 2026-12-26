@@ -622,9 +622,11 @@ def main():
     args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
     for n in ins: args += ["-i", os.path.join(V, n + ".mp4")]
     afc, al = [], []
+    def _soft(s):   # edit.lift {"6": [[7.05, 7.5, 9]]} = raise a softly spoken word of clip 6 by 9 dB (clip's own time), so it is heard and never cut as a pause ("try", 2026-12-26)
+        return "".join(f"volume=volume={g}dB:enable='between(t,{a - s['s']:.3f},{b - s['s']:.3f})'," for a, b, g in spec.get("lift", {}).get(str(int(s["clip"][1:])), []) if b > s["s"] and a < s["e"])
     for k, s in enumerate(segs):
         d = s["e"] - s["s"]
-        afc.append(f"[{k}:a]atrim=start={s['s']}:end={s['e']},asetpts=PTS-STARTPTS,{VC.lift(os.path.join(V, s['clip'] + '.mp4'), s['s'], s['e'], VB.get(s['clip'], []), VW.get(s['clip'], []))}aresample=48000,aformat=channel_layouts=stereo,"
+        afc.append(f"[{k}:a]atrim=start={s['s']}:end={s['e']},asetpts=PTS-STARTPTS,{_soft(s)}{VC.lift(os.path.join(V, s['clip'] + '.mp4'), s['s'], s['e'], VB.get(s['clip'], []), VW.get(s['clip'], []))}aresample=48000,aformat=channel_layouts=stereo,"
                    f"afade=t=in:d=0.012,afade=t=out:st={max(0, d - 0.012):.3f}:d=0.012[a{k}]")
         al.append(f"[a{k}]")
     afc.append("".join(al) + f"concat=n={len(segs)}:v=0:a=1,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
@@ -679,7 +681,7 @@ def main():
         zones = ",".join(f"{pos(z['start']):.2f}-{pos(z['end']) if z.get('end') != 'end' else 999:.2f}:{z['y']}"
                          for z in capspec.get("zones", []))
         fd = os.path.join(TCC, "cove-style"); ass = os.path.join(cap, "cove.ass")
-        env = dict(os.environ, COVE_BASE=zones)
+        env = dict(os.environ, COVE_BASE=zones, COVE_SHADOW=str(capspec.get("shadow", "")))
         r = subprocess.run([PY, "-I", "-X", "utf8", os.path.join(fd, "cove_subs.py"), fixed, "final", ass, fd,
                             capspec.get("serif", "auto"), os.path.join(E, "script.txt")], capture_output=True, text=True, env=env)
         if r.returncode: sys.exit(r.stderr[-2000:])
@@ -729,8 +731,11 @@ def main():
         json.dump(rep, open(os.path.join(E, "auto_report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1); sys.exit(0)
     for k, g in enumerate(segs):
         L = g["e"] - g["s"]; ext = XF if fade.get(k + 1) else 0.0
+        # 2026-12-26: every part gets exactly the frames up to the next cut's own time. "duration=0.917" gave 23 frames for 22, so the shots
+        # ran later and later and see-through labels changed a frame before the picture (skinmasks-joon)
+        nf = max(1, round((g["o"] + L) * 24) - round(g["o"] * 24)); cut_ = f"duration={L + ext:.3f}" if any(fade.values()) else f"end_frame={nf}"
         fc.append(f"[{k}:v]trim=start={g['s']}:end={g['e'] + ext:.3f},setpts=PTS-STARTPTS,fps=24,setsar=1,format=yuv420p,"
-                  f"tpad=stop_mode=clone:stop_duration={ext + 0.05:.2f},trim=duration={L + ext:.3f},setpts=PTS-STARTPTS[v{k}]")
+                  f"tpad=stop_mode=clone:stop_duration={ext + 0.05:.2f},trim={cut_},setpts=PTS-STARTPTS[v{k}]")
     cur, curlen = "v0", segs[0]["e"] - segs[0]["s"]
     for k in range(1, len(segs)):
         L = segs[k]["e"] - segs[k]["s"]
@@ -739,7 +744,7 @@ def main():
         else:
             fc.append(f"[{cur}][v{k}]concat=n=2:v=1:a=0[j{k}]")
         cur, curlen = f"j{k}", curlen + L
-    fc.append(f"[{cur}]null[base0]")
+    fc.append(f"[{cur}]" + ("null" if any(fade.values()) else "setpts=N/24/TB") + "[base0]")   # frame n is shown at n/24 s, whatever the parts' own lengths add up to
     prev = "base0"
     for j, (c, s0, e0, src) in enumerate(CUT):
         i = len(segs) + j
@@ -777,9 +782,10 @@ def main():
             if not k.get("over_cuts") and c0 < s0 - 0.042 < c1: c1 = s0 - 0.042   # however long the overlap: Claire's acne card lay 0.5 s over the cut-out speaker
         if c1 - c0 < 0.4: sys.exit(f"card {k['img']}: only {c1 - c0:.2f}s on screen")
         xin += ["-loop", "1", "-framerate", "24", "-t", f"{c1 - c0 + 0.2:.3f}", "-i", os.path.join(os.path.dirname(E), k["img"])]
-        fc.append(f"[{xi}:v]scale={k.get('w', 800)}:-2,format=rgba" + ("" if k.get("nofade") else ",fade=t=in:st=0:d=0.12:alpha=1") + f",setpts=PTS-STARTPTS+{c0:.3f}/TB[card{xi}]")
-        nxt = any(0 <= snap(pos(q["start"])) - c1 < 0.05 for q in spec["cards"] if q is not k)   # the next card lies on top: this one stays 2 frames under it, no empty frame between them
-        _lay(f"card{xi}", "(W-w)/2", k["y"], c0, c1 + (0.084 if nxt else -0.001)); xi += 1
+        fc.append(f"[{xi}:v]scale={k.get('w', 800)}:-2,format=rgba" + ("" if k.get("nofade") else ",fade=t=in:st=0:d=0.12:alpha=1") + f",setpts=PTS-STARTPTS+{max(0, c0 - (0.084 if k.get('nofade') else 0)):.3f}/TB[card{xi}]")   # nofade: loaded 2 frames early, shown at c0
+        nxt = any(0 <= snap(pos(q["start"])) - c1 < 0.05 for q in spec["cards"] if q is not k) and not k.get("nofade")   # nofade cards switch exactly on the cut (see-through labels lay over each other for 2 frames, skinmasks-joon 2026-12-26); others: the next card lies on top: this one stays 2 frames under it, no empty frame between them
+        q = 0.02 if k.get("nofade") else 0   # half a frame early: "5.792" is after the frame at 5.7917
+        _lay(f"card{xi}", "(W-w)/2", k["y"], max(0, c0 - q), c1 + (0.084 if nxt else -0.001) - q); xi += 1
         print(f"  CARD {k['img']}: {c0:.2f}-{c1:.2f}s")
     if missing: print("  cue words not heard after cards:", ", ".join(missing))
     # 4K delivery (user, 2026-12-14): a 2160x3840 file from the same pass, upscaled (lanczos) from the 1080p clips BEFORE the

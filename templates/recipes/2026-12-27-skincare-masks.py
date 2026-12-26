@@ -2,9 +2,9 @@
 # Overlays of the inspo (built in the edit): "Solutions by Skin Problems" 0-1.9 s at the top; caption per phrase at y 1340; skin close-up card under the caption on "Large pores", "Acne and redness", "Dehydrated skin".
 SKN = "real skin at his age, pores and fine lines visible, no makeup, never smoothed"
 def V(n, t, comp, look="Looking straight into the lens, speaking."):
-    f = photo(n, f"SELFIE FRAMING OF THE INSPO: phone held at arm's length at eye level, head and shoulders, the phone is only 35 cm from his face: the face is about 40 percent of the picture height and half of its width, the hair nearly reaches the top edge with only a thin strip of room above it, the shoulders are cut off by both side edges and the picture ends at the upper chest; no arm holding a phone is visible, never a waist-up or wide view of the room. {comp} {look} {SKN}. Exactly two hands at most, five normal fingers each, short natural nails, no rings. Vertical 9:16.", "talking")
-    f["framing"] = "inspo"; f["comp"] = f"comp inspo {t}"; f["attach"].append(f["comp"])
-    f["prompt"] += "\n\nLAYOUT GUIDE: the blurred grey image is only a layout guide: copy the position and size of the face, hands and held item from it, never its person, hair, hair clips, clothes, nails or room. Any floating text or small square picture in the guide is NOT part of the scene: leave it out."
+    f = photo(n, f"SELFIE FRAMING OF THE INSPO: phone held at arm's length at eye level, head and shoulders, the phone is only 25 cm from the face. HEADROOM LOCK (owner 2026-12-26, most important: NO dead space above the head): the top edge of the picture cuts straight through the top of the hair, so a strip of the hair is outside the picture; no ceiling, no wall and no empty space at all above the head. The face alone, from chin to forehead, is about 45 percent of the picture height and the eyes sit in the top third; the shoulders are cut off by both side edges and the picture ends at the upper chest; no arm holding a phone is visible, never a waist-up or wide view of the room. {comp} {look} {SKN}. Exactly two hands at most, five normal fingers each, short natural nails, no rings. Vertical 9:16.", "talking")
+    f["framing"] = "inspo"  # no layout guide attached: Flow copied the headroom of photo 1 and of the guide; only photo 1 may be attached
+    f["prompt"] += "\n\nFINAL FRAMING CHECK: the top edge of the picture cuts through the hair just above the forehead; no ceiling, wall or empty space is visible above the head."
     return f
 RM = "thick, creamy white rice mask"
 EGG = "stiff, foamy white whipped egg white"
@@ -29,5 +29,6 @@ finish(f"skinmasks-{K}", "Solutions by skin problems", [f for f, _ in shots], li
  ("woven tray with the masks", "a small round woven tray", f"On the tray: one small glass bowl of {RM}, one small dark bowl of {EGG}, {ALOE}, and a few sheets of dry white rice paper, nothing else.", "tray"),
  ("aloe gel bottle", "one bottle", f"Exactly one bottle: {ALOE}. The top edge of the picture cuts through the hair just above the forehead; no ceiling, wall or empty space above the head.", "bottle"))
 p = out[f"skinmasks-{K}"]
-for f in p["frames"]:
-    if f.get("comp"): p["files"][f["comp"]] = f"batches/2026-12-27-refs/inspo_masks_{f['comp'].split()[-1].replace('.', '_')}.png"
+# As made on 2026-12-27: clip 1 uses an extra photo 12 (photo 1 re-made with the hair cut by the top edge); photos 13 and 14 are the skin close-ups for the square cards (large pores, dry eye area); the acne card is the slugging job's.
+# Left-over space above the head: clip "topcrop": F, F = (eye height - 0.29) / 0.71, so every shot matches the tightest one.
+# Edit: {"cuts": [], "pool": [], "cta_clip": 10, "plain": True}, one full-frame PNG per clip 1-9 in edit.cards (title on 1-2, one lower-case label at y 1340, square card 476 px at y 1396 on 4, 6, 8), captions.from_clip 10.

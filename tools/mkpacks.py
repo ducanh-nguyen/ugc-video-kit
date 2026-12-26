@@ -151,7 +151,7 @@ def build(key, ch):
              "files": {f"{ch['preset']} face": ch["face"]},
              "frames": frames, "clips": clips,
              "edit": {"cuts": cuts, "pool": [], "cta_clip": cta_clip, "plain": True},
-             "captions": {"serif": serif, "zones": []}, "anchor": "photo 1", "script": script, "book": ch["book"]}
+             "captions": {"serif": serif, "zones": [], **({"shadow": ch["caption_shadow"]} if ch.get("caption_shadow") else {})}, "anchor": "photo 1", "script": script, "book": ch["book"]}
         if extra: p.update(extra)
         out[slug] = p
     def _spans(c, a, b, partmap):

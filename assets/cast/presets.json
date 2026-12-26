@@ -40,6 +40,7 @@
  },
  "MEXICAN GRANDMA": {
   "face": "mexican-grandma.jpg",
+  "caption_shadow": "strong",
   "gender": "f",
   "country": "Mexico",
   "cuisine": "Mexican",
@@ -363,6 +364,7 @@
  },
  "SARDINIAN MAN": {
   "face": "sardinian-man.jpg",
+  "caption_shadow": "strong",
   "gender": "m",
   "country": "Sardinia",
   "cuisine": "Sardinian",

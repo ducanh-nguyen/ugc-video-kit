@@ -71,8 +71,10 @@ for c in first:
     if not f: continue
     bl = VC.word_blobs(f, VC.script_words(W.get(int(c[1:]), []), LN.get(int(c[1:]), ""))); q = k(c)
     ns, ne = VC.guard_edges(SA[q], EA[q], bl, len(VC.level(f)) / 100)
-    if SA0.get(q) != SA[q] and (ns != SA[q]): log.append(f"{c} start kept off a word {SA[q]} -> {ns}"); SA[q] = round(ns, 2)
-    if EA0.get(q) != EA[q] and (ne != EA[q]): log.append(f"{c} end kept off a word {EA[q]} -> {ne}"); EA[q] = round(ne, 2)
+    # 2026-12-26: the freeze rounds a hand-set 1.292 to 1.29; that is still the hand's edge, not a new trim (room hiss pulled it out to 3.1)
+    near = lambda x, y: x is not None and abs(float(x) - float(y)) < 0.011
+    if not near(SA0.get(q), SA[q]) and (ns != SA[q]): log.append(f"{c} start kept off a word {SA[q]} -> {ns}"); SA[q] = round(ns, 2)
+    if not near(EA0.get(q), EA[q]) and (ne != EA[q]): log.append(f"{c} end kept off a word {EA[q]} -> {ne}"); EA[q] = round(ne, 2)
     if q in DR:
         DR[q] = [list(z) for sp in DR[q] for z in ([sp] if sp in DR0.get(q, []) else VC.guard_cut(sp[0], sp[1], bl))]
         if not DR[q]: del DR[q]

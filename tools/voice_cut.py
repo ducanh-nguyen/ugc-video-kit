@@ -94,7 +94,67 @@ def lift(f, s, e, blobs, ws=()):
             if y - x >= 0.04 and g > 1.5: out += f"volume=volume={g:.1f}dB:enable='between(t,{x - s:.3f},{y - s:.3f})',"
     return out
 
+@functools.lru_cache(None)
+def hiss(f):
+    """loudness per 10 ms above 3.5 kHz: a soft last "s" is clear here and near silence in level()"""
+    b = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", f, "-ac", "1", "-ar", "16000", "-af", "highpass=f=3500,highpass=f=3500", "-f", "s16le", "-"], capture_output=True).stdout
+    a = array.array("h", b[:len(b) // 2 * 2])
+    return [20 * math.log10(max(1, math.sqrt(sum(x * x for x in a[i:i + 160]) / 160)) / 32768) for i in range(0, len(a) - 160, 160)]
+
+def last_hiss(f, ws, blobs):
+    """2026-12-26 ("steadier fat loss" ended as "fat lo"): the first 0.12 s of a soft "s" that ends the clip's last word"""
+    if not ws or not blobs or not re.search(r"(s|se|ce|x|z|ze|sh|ch)$", re.sub(r"[^a-z]", "", ws[-1][0].lower())): return []
+    h = hiss(f); e = blobs[-1][1]; th = sorted(h)[int(len(h) * .2)] + 15
+    if ws[-1][1] > e + 0.05: return []   # the last word itself is not in the last sound
+    i = max(0, int((e - 0.04) * 100)); stop = int((e + 0.10) * 100)
+    while i < min(stop, len(h)) and h[i] <= th: i += 1
+    j = i
+    while j < len(h) and (h[j] > th or (j + 1 < len(h) and h[j + 1] > th)): j += 1
+    if i >= stop or j - i < 6 or j / 100 < e + 0.05: return []
+    return [(i / 100, min(j / 100, i / 100 + 0.12))]
+
+def stop_tail(f, ws, blobs):
+    """2026-12-26 ("Soaked?" was cut to "So?"): the soft "-ked"/"-ped" that ends a word, two clicks 23 dB under the voice.
+    Protected only when silence follows it (in running speech nothing is cut there)."""
+    r = level(f); out = []
+    if not r: return out
+    room = sorted(r)[int(len(r) * .1)]; top = sorted(r)[int(len(r) * .99)]; th = max(room + 10, top - 32)
+    for w, t, l in ws:
+        if not re.search(r"[kp]ed$", re.sub(r"[^a-z]", "", w.lower())): continue
+        own = [b for b in blobs if b[0] - 0.10 <= t <= b[1] + 0.02]
+        if not own: continue
+        e = own[-1][1]; nxt = min([x[0] for x in blobs if x[0] > e + 0.005] + [len(r) / 100])
+        if nxt - e < 0.30: continue
+        on = [i for i in range(int(round((e + 0.02) * 100)), min(len(r), int(round((e + 0.25) * 100)))) if r[i] > th]
+        if len(on) >= 3: out.append((on[0] / 100, (on[-1] + 1) / 100))
+    return out
+
+def first_hiss(f, ws, blobs):
+    """2026-12-27 ("Scoop it" was cut to "Coop it"): the soft "s" that starts a word after silence, up to 0.12 s before its vowel
+    ("s-coop": the lips/tongue close for a moment between the two). Only its last 0.12 s is protected."""
+    h = hiss(f); out = []
+    if not h: return out
+    q = sorted(h)[int(len(h) * .2)]
+    for w, t, l in ws:
+        if not re.match(r"(s|z|ch|ce|ci)", re.sub(r"[^a-z]", "", w.lower())): continue
+        own = [b for b in blobs if t - 0.02 <= b[0] <= max(l, t + 0.5)]
+        if not own or any(b[0] <= t <= b[1] for b in blobs): continue   # the word starts inside running speech
+        a = own[0][0]
+        if any(a - 0.30 < b[1] <= a for b in blobs if b != own[0]): continue
+        k = [i for i in range(max(0, int((a - 0.30) * 100)), int(a * 100))]
+        if not k: continue
+        th = max(q + 15, max(h[i] for i in k) - 14); on = [i for i in k if h[i] > th]
+        if len(on) < 5 or on[-1] / 100 < a - 0.14: continue
+        j = on[-1]; i = j
+        while i - 1 in on or i - 2 in on: i -= 1
+        if j - i >= 5: out.append((max(i, j - 11) / 100, (j + 1) / 100))
+    return out
+
 def word_blobs(f, ws):
+    b = voice_blobs(f, ws)
+    return sorted(b + last_hiss(f, ws, b) + stop_tail(f, ws, b) + first_hiss(f, ws, b))
+
+def voice_blobs(f, ws):
     r = level(f)
     if not r or not ws: return []
     th = sorted(r)[int(len(r) * .9)] - 20; out, i = [], 0
