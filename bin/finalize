@@ -33,7 +33,7 @@ RT0=$(date +%s)
 done_=0
 while [ $done_ = 0 ]; do
   # owner 2026-12-25 ("Yes, turn it on"): when all 4 render-server slots are taken AND this server is quiet, up to 2 more render here
-  if [ -n "$RENDER_HOST" ]; then SLOTS="remote1 remote2 remote3 remote4"; bash tools/quiet.sh && SLOTS="$SLOTS render1 render2"; else SLOTS="render1 render2"; fi
+  if [ -n "$RENDER_HOST" ]; then SLOTS="remote1 remote2 remote3 remote4"; bash tools/quiet.sh && SLOTS="$SLOTS render1 render2"; else SLOTS="render1 render2"; [ "$(awk '/^MemTotal/{print int($2/1048576)}' /proc/meminfo)" -lt 11 ] && SLOTS="render1"; fi   # 2026-12-26: under 12 GB of memory (a laptop) one render at a time
   for l in $SLOTS; do
     case $l in
       render*) flock -n -E 75 /root/$l.lock bash tools/reedit.sh "$BATCH - $s" > "logs/final_$s.log" 2>&1; [ $? -ne 75 ] && { echo "rendered on: main server" >> "logs/final_$s.log"; done_=1; break; } ;;

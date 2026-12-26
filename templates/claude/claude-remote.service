@@ -1,0 +1,17 @@
+# optional (ugc remote): chats on this machine, opened at claude.ai/code. Same service as on the owner's server.
+[Unit]
+Description=Claude Remote Control (chats on this machine, opened at claude.ai/code)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+[Service]
+WorkingDirectory=/root/claude-work
+Environment=HOME=/root
+Environment=PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/root/.local/bin/claude remote-control --name "UGC Mac" --spawn same-dir --capacity 8
+Restart=always
+RestartSec=20
+# a restart must not kill renders or lanes that a chat started
+KillMode=process
+[Install]
+WantedBy=multi-user.target

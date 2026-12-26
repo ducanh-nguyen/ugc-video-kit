@@ -98,9 +98,9 @@ doctor)
   [ -n "$USEAPI_TOKEN" ] && p "useapi token" "set" || { p "useapi token" MISSING; ok=0; }
   for a in A B; do v="FLOW_ACCOUNT_$a"; [ -n "${!v}" ] && p "Flow account $a" "${!v}" || { p "Flow account $a" "MISSING"; [ $a = A ] && ok=0; }; done
   PY="${KIT_PYTHON:-/opt/ugc-venv/bin/python}"
-  "$PY" -c "import PIL, numpy, cv2, sherpa_onnx, scenedetect" 2>/dev/null && p python OK || { p python "MISSING libs (bash install.sh)"; ok=0; }
+  "$PY" -c "import PIL, numpy, cv2, sherpa_onnx, scenedetect, requests" 2>/dev/null && p python OK || { p python "MISSING libs (bash install.sh)"; ok=0; }
   command -v ffmpeg >/dev/null && p ffmpeg OK || { p ffmpeg MISSING; ok=0; }
-  [ -n "$(ls models 2>/dev/null)" ] && p "speech models" OK || { p "speech models" "MISSING ($PY tools/setup_models.py)"; ok=0; }
+  mc=$("$PY" tools/setup_models.py --check 2>&1 | tail -1); [ "$mc" = MODELS_OK ] && p "speech models" "OK (the owner's exact versions)" || { p "speech models" "$mc (fix: $PY tools/setup_models.py)"; ok=0; }
   GL="* * * * * ${KIT_PYTHON:-/opt/ugc-venv/bin/python} $KIT/tools/guard.py >> $KIT/logs/guard_cron.log 2>&1"
   if crontab -l 2>/dev/null | grep -qF "$KIT/tools/guard.py"; then p "guard (cron every minute)" OK
   else mkdir -p "$KIT/logs"; ( crontab -l 2>/dev/null | grep -v "tools/guard.py"; echo "$GL" ) | crontab - && p "guard (cron every minute)" "INSTALLED now" || { p "guard (cron)" "could not install"; ok=0; }; fi
@@ -117,6 +117,19 @@ doctor)
     r=$(curl -s -m 20 -H "Authorization: Bearer $USEAPI_TOKEN" https://api.useapi.net/v1/google-flow/accounts)
     for a in $("$PY" tools/fq.py accounts 2>/dev/null); do v="FLOW_ACCOUNT_$a"; [ $a = D ] && [ -z "${!v}" ] && v=FLOW_ACCOUNT_OLD; [ -z "${!v}" ] && continue
       echo "$r" | grep -q "${!v}" && p "useapi has account $a" OK || { p "useapi has account $a" "NOT FOUND on useapi.net"; ok=0; }; done
+  fi
+  if [ -n "$USEAPI_TOKEN" ]; then   # captcha money: without it no photo, clip or 1080p download runs (2026-12-25, 2026-12-26)
+    cl=$(curl -s -m 30 -H "Authorization: Bearer $USEAPI_TOKEN" https://api.useapi.net/v1/google-flow/accounts/captcha-providers | python3 -c '
+import json, sys
+try: d = json.load(sys.stdin)
+except Exception: d = None
+b = (d or {}).get("balances") or {}
+if not b: print("BAD could not be read" if d is None or "error" in d else "BAD no captcha key on useapi.net (free ones left: %s)" % d.get("freeCaptchaCredits", 0))
+else: print(("OK " if any(v.get("status") in ("ok", "unavailable") for v in b.values()) else "BAD ") + ", ".join("%s %s%s" % (k, v.get("status"), " $%.2f" % v["balance"] if v.get("balance") is not None else "") for k, v in b.items()))')
+    p "captcha keys on useapi.net" "${cl#* }"; [ "${cl%% *}" = OK ] || ok=0
+  fi
+  if [ "$KIT_MODE" = standalone ]; then
+    [ -x /root/.local/bin/claude ] && grep -qs "bin/kit brief" /root/.claude/settings.json && p "Claude Code + start-of-chat hook" OK || { p "Claude Code + start-of-chat hook" "MISSING (bash tools/claude_setup.sh)"; ok=0; }
   fi
   if [ -n "$KIT_SUGGEST_TOKEN" ]; then   # really ask GitHub (user, 2026-12-14: "set" hid a dead token)
     c=$(curl -s -m 15 -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $KIT_SUGGEST_TOKEN" -H "Accept: application/vnd.github+json" \

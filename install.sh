@@ -8,6 +8,7 @@
 #        curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh | bash -s -- \
 #          --token "<useapi token>" --a "<flow account A>" --b "<flow account B>" --name "<your name>" \
 #          --inbox "<suggestion token from the kit owner>" [--c <account C> --d <account D> --e <account E>] --gemini "<Gemini key>"
+#   On a Mac: install-mac.sh runs this file inside its own Ubuntu machine (--local; --prepare = everything except the keys).
 #   c) a render-only server (2 extra renders for your main server): ... | bash -s -- --render-only
 # It ends with a full check (kit doctor). DOCTOR_OK = ready to make videos.
 set -e
@@ -15,6 +16,7 @@ set -e
 CFG="${KIT_CONFIG:-/root/ugc-kit.env}"; OLD=""
 TOKEN="${UGC_TOKEN:-}"; ACC_A="${UGC_ACCOUNT_A:-}"; ACC_B="${UGC_ACCOUNT_B:-}"; NAME="${UGC_NAME:-}"; INBOX="${UGC_INBOX:-}"
 ACC_C="${UGC_ACCOUNT_C:-}"; ACC_D="${UGC_ACCOUNT_D:-}"; ACC_E="${UGC_ACCOUNT_E:-}"; GEMINI="${UGC_GEMINI:-}"; RENDER_ONLY=""
+CAPTCHA="${UGC_ANTICAPTCHA:-}"; LOCAL=""; PREPARE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --token) TOKEN="$2"; shift 2;;
@@ -26,6 +28,9 @@ while [ $# -gt 0 ]; do
     --d|--account-d) ACC_D="$2"; shift 2;;
     --e|--account-e) ACC_E="$2"; shift 2;;
     --gemini) GEMINI="$2"; shift 2;;
+    --anticaptcha) CAPTCHA="$2"; shift 2;;
+    --local) LOCAL=1; shift;;       # self-contained machine: own queue, Claude Code installed here with the kit's start-of-chat hook
+    --prepare) PREPARE=1; shift;;   # install everything but ask for no keys (run again without it to enter them)
     --render-only) RENDER_ONLY=1; shift;;
     *) echo "unknown option $1"; exit 1;;
   esac
@@ -37,7 +42,7 @@ if [ -n "$RENDER_ONLY" ]; then
   [ -d "$R/.git" ] || git clone -q https://github.com/ducanh-nguyen/ugc-video-kit.git "$R"
   [ -x /opt/ugc-venv/bin/python ] || python3 -m venv /opt/ugc-venv
   /opt/ugc-venv/bin/pip install -q --upgrade pip; /opt/ugc-venv/bin/pip install -q -r "$R/requirements.txt"
-  [ -n "$(ls "$R/models" 2>/dev/null)" ] || /opt/ugc-venv/bin/python "$R/tools/setup_models.py"
+  /opt/ugc-venv/bin/python "$R/tools/setup_models.py"
   mkdir -p "$R/jobs" "$R/logs"
   echo "RENDER_SERVER_READY. Now on your MAIN server run: kit render-setup <this server's ip>"; exit 0
 fi
@@ -56,7 +61,7 @@ if [ -f "$CFG" ]; then
 fi
 if [ -z "$TOKEN" ] && [ -f /root/.useapi.env ]; then TOKEN="$( ( set -a; . /root/.useapi.env >/dev/null 2>&1; printf '%s' "$USEAPI_TOKEN" ) )"; fi
 # ask for anything missing, up front, so the rest can run unattended (only when a terminal is attached)
-if { [ -z "$TOKEN" ] || [ -z "$ACC_A" ] || [ -z "$NAME" ]; } && [ -r /dev/tty ] && ( : < /dev/tty ) 2>/dev/null; then
+if [ -z "$PREPARE" ] && { [ -z "$TOKEN" ] || [ -z "$ACC_A" ] || [ -z "$NAME" ]; } && [ -r /dev/tty ] && ( : < /dev/tty ) 2>/dev/null; then
   echo "UGC video kit setup: a few questions, then it installs by itself (~10 min)."
   [ -n "$TOKEN" ] || { read -rs -p "useapi.net token (hidden): " TOKEN < /dev/tty; echo; }
   [ -n "$ACC_A" ] || read -r -p "Google Flow account A (email): " ACC_A < /dev/tty
@@ -66,14 +71,15 @@ if { [ -z "$TOKEN" ] || [ -z "$ACC_A" ] || [ -z "$NAME" ]; } && [ -r /dev/tty ] 
   [ -n "$ACC_C" ] || read -r -p "Google Flow account C (email, Enter if none): " ACC_C < /dev/tty
   [ -n "$ACC_C" ] && { [ -n "$ACC_D" ] || read -r -p "Google Flow account D (email, Enter if none): " ACC_D < /dev/tty; }
   [ -n "$ACC_D" ] && { [ -n "$ACC_E" ] || read -r -p "Google Flow account E (email, Enter if none): " ACC_E < /dev/tty; }
-  [ -n "$GEMINI" ] || { read -rs -p "Gemini API key for the clip checker (hidden; aistudio.google.com/apikey): " GEMINI < /dev/tty; echo; }
+  [ -n "$GEMINI" ] || { read -rs -p "Gemini API key (optional, clips are checked by eye; hidden, Enter to skip): " GEMINI < /dev/tty; echo; }
+  [ -n "$CAPTCHA" ] || { read -rs -p "Anti-Captcha key (hidden; Enter if it is already saved on useapi.net): " CAPTCHA < /dev/tty; echo; }
 fi
-[ -n "$TOKEN" ] && [ -n "$ACC_A" ] || { echo "MISSING: token and Flow account A. Run again with --token ... --a ... --b ... --name ..."; exit 1; }
+[ -n "$PREPARE" ] || { [ -n "$TOKEN" ] && [ -n "$ACC_A" ]; } || { echo "MISSING: token and Flow account A. Run again with --token ... --a ... --b ... --name ..."; exit 1; }
 
 export DEBIAN_FRONTEND=noninteractive
 echo "Installing system packages..."
 apt-get update -qq
-apt-get install -y -qq ffmpeg python3-venv python3-pip git curl unzip rsync >/dev/null
+apt-get install -y -qq ffmpeg python3-venv python3-pip git curl unzip rsync cron openssh-client ca-certificates jq bc procps fonts-noto-color-emoji >/dev/null
 KIT=/root/ugc-video-kit
 if [ -d "$KIT" ] && [ ! -d "$KIT/.git" ]; then
   # an older copy of the kit (zip): keep it aside, bring its jobs, logs and models over
@@ -86,11 +92,14 @@ echo "Installing Python libraries..."
 [ -x /opt/ugc-venv/bin/python ] || python3 -m venv /opt/ugc-venv
 /opt/ugc-venv/bin/pip install -q --upgrade pip
 /opt/ugc-venv/bin/pip install -q -r "$KIT/requirements.txt"
-echo "Downloading speech models (~1 GB, first time only)..."
-[ -n "$(ls "$KIT/models" 2>/dev/null)" ] || /opt/ugc-venv/bin/python "$KIT/tools/setup_models.py"
+echo "Speech models (about 900 MB, first time only)..."
+/opt/ugc-venv/bin/python "$KIT/tools/setup_models.py"
 chmod +x "$KIT"/bin/* "$KIT"/tools/*.sh 2>/dev/null || true
-for f in "$KIT"/bin/*; do n=$(basename "$f"); [ "$n" = kitenv ] && continue; ln -sf "$f" "/usr/local/bin/$n"; done
+for f in "$KIT"/bin/*; do n=$(basename "$f"); case "$n" in kitenv|*.bak*) continue;; esac; ln -sf "$f" "/usr/local/bin/$n"; done
 mkdir -p "$KIT/jobs" "$KIT/logs" /root/review
+
+if [ -n "$LOCAL" ]; then bash "$KIT/tools/claude_setup.sh"; fi
+if [ -n "$PREPARE" ]; then echo "PREPARE_DONE: everything is installed. Keys still to enter: $([ -f "$CFG" ] && echo no || echo yes)"; exit 0; fi
 
 umask 077
 { echo "# /root/ugc-kit.env : this server's own settings (written by install.sh). Never commit, never paste into chat."
@@ -98,9 +107,19 @@ umask 077
   printf 'USEAPI_TOKEN=%q\nFLOW_ACCOUNT_A=%q\nFLOW_ACCOUNT_B=%q\nUSEAPI_EMAIL=%q\nKIT_EDITOR_NAME=%q\nKIT_ROLE=%q\nKIT_REVIEW_DIR=/root/review\nKIT_SUGGEST_TOKEN=%q\n' \
     "$TOKEN" "$ACC_A" "$ACC_B" "$ACC_A" "${NAME:-$(hostname)}" "${ROLE:-editor}" "$INBOX"
   [ -n "$ACC_C" ] && printf 'FLOW_ACCOUNT_C=%q\n' "$ACC_C"; [ -n "$ACC_D" ] && printf 'FLOW_ACCOUNT_D=%q\n' "$ACC_D"; [ -n "$ACC_E" ] && printf 'FLOW_ACCOUNT_E=%q\n' "$ACC_E"
-  [ -n "$GEMINI" ] && printf 'GEMINI_API_KEY=%q\n' "$GEMINI"; true; } > "$CFG"
+  [ -n "$GEMINI" ] && printf 'GEMINI_API_KEY=%q\n' "$GEMINI"
+  [ -n "$LOCAL" ] && printf 'KIT_MODE=standalone\n'; true; } > "$CFG"
 # keep every other setting that was already in the file (2026-12-24: a re-run wiped the render server, alerts and extra accounts)
 printf '%s\n' "$OLDCFG" | grep -E '^[A-Z_]+=' | while IFS= read -r l; do grep -q "^${l%%=*}=" "$CFG" || printf '%s\n' "$l" >> "$CFG"; done
 chmod 600 "$CFG"
+# the captcha key lives on useapi.net, not here: hand it over and forget it (through stdin, never on a command line)
+if [ -n "$CAPTCHA" ]; then
+  UGC_T="$TOKEN" UGC_K="$CAPTCHA" /opt/ugc-venv/bin/python -c '
+import os, requests
+try:
+    r = requests.post("https://api.useapi.net/v1/google-flow/accounts/captcha-providers", headers={"Authorization": "Bearer " + os.environ["UGC_T"]}, json={"AntiCaptcha": os.environ["UGC_K"].strip()}, timeout=40)
+    print("Anti-Captcha key saved on useapi.net" if r.ok else "ANTI-CAPTCHA KEY NOT SAVED: useapi.net answered %d" % r.status_code)
+except Exception as e: print("ANTI-CAPTCHA KEY NOT SAVED:", type(e).__name__)'
+fi
 echo "INSTALL_DONE. Checking everything:"
 kit doctor

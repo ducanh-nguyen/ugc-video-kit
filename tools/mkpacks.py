@@ -25,7 +25,7 @@ for t in (IDENT, IQ, VOICE, NEG, BG, REAL, VOICE0):
 
 _P = json.load(open(os.path.join(KIT, "assets", "cast", "presets.json"), encoding="utf-8"))
 CHARS = {p["key"]: dict(preset=name, face="assets/cast/" + p["face"], cta=p.get("cta"), cta_words=p.get("cta_words"), **p["pack"]) for name, p in _P.items() if isinstance(p, dict) and p.get("pack")}
-FILES_EXTRA = {"american-2": "assets/brand/book-99-healthy-swaps.jpg", "american-10": "assets/brand/book-99-healthy-swaps.jpg", "japanese-grandma": "batches/2026-12-19-refs/cover-japanese-grandma.jpg"}
+FILES_EXTRA = {"american-2": "assets/brand/book-99-healthy-swaps.jpg", "american-10": "assets/brand/book-99-healthy-swaps.jpg", "japanese-grandma": "assets/brand/cover-japanese-grandma.jpg"}
 
 def gender(t, g):
     if g == "m": return t

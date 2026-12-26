@@ -1,0 +1,36 @@
+#!/bin/bash
+# ugc: the one command on the editor's Mac (installed by install-mac.sh as ~/.ugc/bin/ugc)
+#   ugc            open Claude in the kit (first time: it asks you to sign in to Claude)
+#   ugc setup      enter or change the keys: useapi.net token, Flow accounts, Anti-Captcha
+#   ugc update     get the owner's newest version from GitHub, then check everything
+#   ugc doctor     check everything (must end DOCTOR_OK)
+#   ugc files      open the shared folder (UGC-Videos) in Finder
+#   ugc remote     also show this Mac at claude.ai/code (after signing in once with: ugc)
+#   ugc shell      a command line inside the Ubuntu machine
+#   ugc stop       shut the Ubuntu machine down (stops running photos, clips and renders)
+LC="$HOME/.ugc/lima/bin/limactl"; VM=ugc; KIT=/root/ugc-video-kit
+RAW="${UGC_RAW:-https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main}"
+[ -x "$LC" ] || { echo "Not installed yet: run install-mac.sh"; exit 1; }
+up() { [ "$("$LC" list --format '{{.Status}}' "$VM" 2>/dev/null)" = Running ] || "$LC" start --tty=false "$VM" || exit 1; }
+vm() { "$LC" shell --workdir / "$VM" sudo -H bash -c "export PATH=/root/.local/bin:\$PATH; $1"; }
+awake() { caffeinate -ims "$LC" shell --workdir / "$VM" sudo -H bash -c "export PATH=/root/.local/bin:\$PATH; $1"; }   # the Mac does not fall asleep meanwhile
+case "${1:-chat}" in
+chat)    up; awake "cd /root/claude-work && claude";;
+start)   up;;
+prepare) up; awake "if [ -f $KIT/install.sh ]; then bash $KIT/install.sh --local --prepare; else curl -fsSL $RAW/install.sh -o /tmp/ugc-install.sh && bash /tmp/ugc-install.sh --local --prepare; fi";;
+setup)   up
+  if vm "[ -f /root/ugc-kit.env ]" < /dev/null; then
+    printf 'Keys are already saved. Enter all of them again? [y/N] '; read -r a
+    case "$a" in y|Y) vm "mv /root/ugc-kit.env /root/ugc-kit.env.old && chmod 600 /root/ugc-kit.env.old";; esac
+  fi
+  awake "bash $KIT/install.sh --local";;
+update)  up; vm "kit update" || exit 1; awake "bash $KIT/install.sh --local --prepare" || exit 1
+  vm "kit doctor"
+  curl -fsSL "$RAW/tools/ugc-mac" -o "$HOME/.ugc/bin/ugc.new" && chmod +x "$HOME/.ugc/bin/ugc.new" && mv "$HOME/.ugc/bin/ugc.new" "$HOME/.ugc/bin/ugc"; exit 0;;
+doctor)  up; vm "kit doctor";;
+files)   open "$HOME/UGC-Videos";;
+remote)  up; vm "cp $KIT/templates/claude/claude-remote.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now claude-remote && sleep 8 && systemctl --no-pager -n 5 status claude-remote";;
+shell)   up; vm "cd $KIT && exec bash -l";;
+stop)    "$LC" stop "$VM";;
+*)       grep '^#   ' "$0" | sed 's/^# *//';;
+esac

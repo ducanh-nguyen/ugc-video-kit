@@ -1,4 +1,33 @@
-# New editor setup: one command
+# On a Mac: everything on your own laptop, no server
+
+You need:
+- a **Mac with macOS 13 or newer, 16 GB of memory or more, 60 GB or more free** (200 GB is comfortable: videos fill about 5 to 10 GB a day);
+- a **Claude** Max plan (recommended);
+- your own **useapi.net** subscription and token;
+- your own **Google Flow accounts** on Google AI Ultra, added on useapi.net (dedicated Gmail accounts, not your personal one; after adding one, don't sign in to it anywhere else). 3 clip lanes per account, so 4 accounts are as fast as the owner;
+- your own **Anti-Captcha** key with money on it (every photo, clip and 1080p download uses one captcha).
+
+No GitHub account, no Homebrew, no Ubuntu knowledge. In the Terminal app:
+```
+curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install-mac.sh | bash
+```
+It makes a small Ubuntu machine inside the Mac (the kit's tools are Linux tools), installs the same kit, library versions, speech models and Claude Code start-of-chat hook the owner's server uses, asks for the keys (hidden) and ends with `DOCTOR_OK`.
+
+Then, in a new Terminal window:
+
+| Command | What it does |
+|---|---|
+| `ugc` | opens Claude in the kit (the first time it asks you to sign in to Claude) |
+| `ugc update` | gets the owner's newest version from GitHub and checks everything |
+| `ugc doctor` | checks everything |
+| `ugc setup` | enter or change the keys |
+| `ugc files` | opens the `UGC-Videos` folder: put reference files in it, finished videos land in it |
+| `ugc remote` | also shows this Mac at claude.ai/code |
+| `ugc stop` | shuts the Ubuntu machine down |
+
+Keep the lid open and the charger in while a batch runs: a sleeping Mac pauses it. Posting is separate: the profile names in `assets/cast/social_profiles.json` are the owner's accounts.
+
+# On an Ubuntu server: one command
 
 You need:
 - an **Ubuntu 22.04/24.04 server** (8 vCores / 24 GB RAM / 200 GB disk recommended) you can log in to as `root`;
@@ -54,7 +83,7 @@ Check it: start a new chat; the first thing in it is `=== UGC KIT <version> on <
 | What | Why | How |
 |---|---|---|
 | **Flow accounts** | 3 clip lanes per account. The owner runs 4 accounts = 12 lanes; 1 account = 3 lanes = about 4x slower. | Installer asks for C, D, E. Later: `bash install.sh --c <email> --d <email> --e <email>`. `fq accounts` lists what the queue uses. |
-| **Gemini clip checker** | Checks every clip as it lands (counts, hands, glitches). Without the key clips are NOT checked and doctor fails. | Key from aistudio.google.com/apikey. Installer asks (hidden), or `bash install.sh --gemini <key>` in your own terminal. |
+| **Gemini clip checker** | Optional and off since 2026-12-24: clips are checked by eye (`tools/eye_strips.sh`). | Not needed. Only for `GEMINI_QC=on`: `bash install.sh --gemini <key>`. |
 | **Render server** (optional) | 2 extra finals at once (owner has one). | On a 2nd Ubuntu server: `curl -fsSL https://raw.githubusercontent.com/ducanh-nguyen/ugc-video-kit/main/install.sh \| bash -s -- --render-only`. Then on your main server: `kit render-setup <render-server-ip>` and follow the one line it prints. |
 | **Posting + Facebook shares** (only if you post) | Upload-Post posts to IG/Threads/TikTok/YouTube/FB; Multilogin is for the manual Facebook shares. | `bash tools/uploadpost_key.sh` and `bash tools/ml_token.sh` (each asks for its key hidden). |
 
