@@ -22,13 +22,15 @@ JOB is a job folder name or its slug (potpie-korean-chef). The words come from <
 
 Files: YouTube + TikTok get the 4K final, Instagram, Facebook + Threads the full
 1080p60 final (4K is over Instagram's and Threads' limits; for Facebook Upload-Post shrinks 4K to 1080p itself). The title is for YouTube only.
-Never the ~92 MB *_ml.mp4 copy. The AI-generated label is always on. A platform that was already sent is
+A video that was put in the Topaz queue (tools/topaz.py)
+goes out as its *_topaz_1080p60.mp4, and is refused until Topaz is done. Never the ~92 MB *_ml.mp4 copy. The AI-generated label is always on. A platform that was already sent is
 never sent again; only one that clearly failed can be.
 The key comes only from /root/.uploadpost.env (the user runs tools/uploadpost_key.sh).
 """
 import argparse, datetime as dt, glob, json, os, subprocess, sys, uuid
 from zoneinfo import ZoneInfo
 import requests
+import topaz
 
 KIT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 API = os.environ.get("UPLOADPOST_API", "https://api.upload-post.com")
@@ -182,6 +184,8 @@ def build(job, want, when):
     """The requests for one job, checked against every limit. Sends nothing."""
     title, cap, th = words(job)
     hd, uhd, led, out = one(job, "*_1080p60_captions.mp4"), one(job, "*_2160p60_captions.mp4"), ledger(job), []
+    tz = topaz.for_post(job, hd) if hd else None   # owner 2026-12-28: a video sent to Topaz posts from the Topaz file, on every platform
+    if tz: hd, uhd = tz, None
     for label, pfs in GROUPS:
         pfs = [p for p in pfs if p in want and led.get(p, {}).get("state") in (None, "failed", "cancelled")]
         if not pfs: continue
