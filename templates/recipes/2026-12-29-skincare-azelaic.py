@@ -34,12 +34,6 @@ shots = [(V(1, f"He holds two tubes side by side {NEAR}, one in each hand: in on
  (GS(3, "One index finger is raised at shoulder height, making a point; the other arm hangs down."), "finger up, over the charts"),
  (GS(4, "Both hands are held loosely together in front of his chest, relaxed, explaining."), "hands together, over the charts"),
  (V(5, "One hand is held beside his mouth as if telling a secret. Nothing in his hands.", "Leaning in, secret-sharing look straight into the lens, speaking."), "tells the secret, hand by the mouth"),
- (V(6, f"One hand holds {TR} {NEAR}; the index fingertip of the other hand, beside the tube, carries one small pea-sized dab of pale cream. Exactly one tube.", held=True), "tretinoin tube and a pea-sized dab"),
- (V(7, "The fingertips of one hand touch his cheek, where the skin is a little pink and dry. Nothing in his hands.", "Caring, honest look straight into the lens, speaking."), "touches the slightly irritated cheek"),
- (V(8, f"One hand holds {TR} {NEAR}; the other hand is open beside it in an easy, relaxed 'it is okay' gesture. Exactly one tube.", "Reassuring, kind look straight into the lens, speaking.", held=True), "it is okay, tretinoin tube in the hand"),
- (V(9, "The fingertips of one hand smooth white moisturizer over his cheek; the other hand holds one small plain white open jar of white cream at the bottom of the picture. No words on the jar."), "smooths moisturizer on the cheek"),
- (V(10, f"He holds {CI} upright in one hand {NEAR}. Exactly one tube; the other hand is out of the picture.", held=True), "holds the Cicaplast tube at the lens"),
- (V(11, f"A stroke of thick white cream sits on his cheek and one fingertip starts to spread it; the other hand holds {CI} at the bottom of the picture. Exactly one tube.", "Calm, relieved look straight into the lens, speaking."), "spreads the balm on the cheek"),
  (WOMAN(12, "a woman of about 30 with deep dark brown skin, full lips, thick natural eyebrows and a round face, her hair completely wrapped in a mint green towel", "she looks into the phone and pats a thin layer of white cream onto both cheeks with her fingertips; soft white streaks of cream are visible on her cheeks. Her face fills the picture, the towel touches the top edge.", "A small home bathroom late at night, dark window, one warm yellow lamp at the side, softly blurred.", "A plain cream-coloured cotton bathrobe."), "another woman pats the balm on at night"),
  (noperson(13, f"PHONE PHOTO of a real bathroom counter, looking down at an angle, the phone 30 cm away. Exactly three tubes LIE flat on the pale stone counter, one under the other, caps on the left, crimped ends on the right, almost as wide as the picture, slightly crooked like someone just put them down: on top {AZ}; in the middle {TR}; at the bottom {CI}. The three tubes fill the band from the middle of the picture down to three quarters of its height. Above and behind them, softly blurred: a folded white towel, a glass with a toothbrush and a small green plant. Below them only the empty counter. All labels read from left to right, upright for the camera. Soft window light.", ch["env"]), "the three tubes on the counter"),
  (WOMAN(14, "a woman of about 27 with warm light brown skin, dark brown eyes, a slim face and long dark curly hair pulled back with a claw clip", "she turns her face a little to the side to show her cheek to the phone. On the cheek and jaw: uneven texture, open pores, a few small pimples and several small flat brown dark spots, ordinary and healthy. No cream, no hands. Her face fills the right two thirds of the picture, her hair touches the top edge.", "A simple bedroom in soft daylight, a pale curtain and an unmade bed softly blurred behind her.", "A plain heather-grey T-shirt."), "another woman shows texture and dark spots"),
@@ -49,33 +43,33 @@ ZF = lambda L: f"[0-{L}s: the phone is held by hand and stays close, natural mic
 FX = lambda L: f"[0-{L}s: the camera is fixed on a tripod: no zoom, no pan, no shake]."
 GH = "The flat green backdrop stays plain and even from the first frame to the last; the whole head stays inside the picture; small natural hand gestures at chest height, the hands never touch the edges or cover the face."
 # Owner's script 2026-12-28, word for word ("keep as is word for word"); only three transcript slips are fixed and told: s2 "works should take", "clear as gloves"; s14 "tolerance choosing".
-lines = [("s1", 1, "Finally, a viral skincare trend I can actually get behind as a skincare researcher who's been practicing for nine years.", ZF, "He keeps both tubes still at the lens.", None),
- ("s2", 2, "I am going to explain exactly how this azelaic acid and tretinoin combination works to take your skin from textured with dark spots to clear as glass.", FX, GH, None),
- ("s3", 4, "Then I will explain how to incorporate these into your daily skincare routine.", FX, GH, None),
+lines = [("s1", 2, "Finally, a viral skincare trend I can actually get behind as a skincare researcher who's been practicing for nine years.", FX, GH, None),
+ ("s2", 4, "I am going to explain exactly how this azelaic acid and tretinoin combination works to take your skin from textured with dark spots to clear as glass.", FX, GH, None),
+ ("s3", 2, "Then I will explain how to incorporate these into your daily skincare routine.", FX, GH, None),
  ("s4", 3, "Azelaic acid prevents pigment from being created in the first place because it blocks the tyrosinase enzyme.", FX, GH, None),
  ("s5", 2, "Tretinoin fades dark spots by a different but complementary mechanism. It enhances turnover and shedding of already pigmented cells.", FX, GH, None),
  ("s6", 4, "Now, both azelaic acid and tretinoin prevent acne by preventing skin cells from clogging up pores.", FX, GH, None),
  ("s7", 3, "But azelaic acid also has the benefit of killing acne-causing bacteria.", FX, GH, None),
  ("s8", 5, "And here's the part no one talks about.", ZF, "His hand stays beside his mouth.", None),
- ("s9", 6, "Tretinoin actually enhances penetration of the azelaic acid into your skin so you get the most bang for your buck.", ZF, "He holds the tube and the fingertip still.", None),
- ("s10", 2, "And on top of all of that, while these are fading dark spots and targeting acne, Tretinoin is boosting your collagen, so you get an anti-aging effect too.", FX, GH, None),
- ("s11", 7, "First off, the most common side effect is irritation.", ZF, "His fingertips stay lightly on his cheek.", None),
+ ("s9", 2, "Tretinoin actually enhances penetration of the azelaic acid into your skin so you get the most bang for your buck.", FX, GH, None),
+ ("s10", 4, "And on top of all of that, while these are fading dark spots and targeting acne, Tretinoin is boosting your collagen, so you get an anti-aging effect too.", FX, GH, None),
+ ("s11", 4, "First off, the most common side effect is irritation.", FX, GH, None),
  ("s12", 3, "So we want to reduce this by just starting azelaic acid in the morning every morning.", FX, GH, None),
- ("s13", 4, "After a few weeks, once you feel like your skin has acclimated to the azelaic acid, you can start introducing tretinoin every third night.", FX, GH, None),
- ("s14", 2, "Build up tolerance to using tretinoin nightly.", FX, GH, None),
- ("s15", 8, "And it's okay if you don't get to that point and you could only tolerate it every third night or every other night.", ZF, "He holds the tube still; the open hand moves a little.", None),
- ("s16", 9, "Follow both with moisturizer of choice.", ZF, "The fingertips keep smoothing the cream slowly; the jar stays still.", None),
- ("s17", 10, "Azelaic acid seals moisture into the skin to heal a damaged skin barrier. It also has a soothing effect.", ZF, "He holds the tube still.", None),
- ("s18", 11, "This can be helpful when your skin's first getting acclimated to tretinoin.", ZF, "The fingertip spreads the balm slowly; the tube stays still.", None),
- ("s19", 4, "I would apply it nightly on your non-tretinoin nights to combat any tretinoin-induced irritation.", FX, GH, None)]
+ ("s13", 2, "After a few weeks, once you feel like your skin has acclimated to the azelaic acid, you can start introducing tretinoin every third night.", FX, GH, None),
+ ("s14", 4, "Build up tolerance to using tretinoin nightly.", FX, GH, None),
+ ("s15", 3, "And it's okay if you don't get to that point and you could only tolerate it every third night or every other night.", FX, GH, None),
+ ("s16", 2, "Follow both with moisturizer of choice.", FX, GH, None),
+ ("s17", 3, "Azelaic acid seals moisture into the skin to heal a damaged skin barrier. It also has a soothing effect.", FX, GH, None),
+ ("s18", 4, "This can be helpful when your skin's first getting acclimated to tretinoin.", FX, GH, None),
+ ("s19", 2, "I would apply it nightly on your non-tretinoin nights to combat any tretinoin-induced irritation.", FX, GH, None)]
 def QS(what): return f"{what}; the camera stays close with natural handheld micro-shake"
-cs = [("shelf", 13, 4, "the camera glides very slowly closer to the three tubes on the counter", "Exactly three tubes; every label stays as in the photo; no hands, no person."),
- ("spots", 14, 4, QS("she turns her cheek a little more to the phone"), "She does not talk, her mouth stays closed; her skin and its spots stay exactly the same."),
- ("gel", 15, 4, QS("her fingertips spread the white balm slowly over her cheek"), "She does not talk, her mouth stays closed; one hand only."),
- ("night", 12, 4, QS("her fingertips pat the white cream softly onto her cheeks"), "She does not talk, her mouth stays closed; two hands only."),
- ("balm", 16, 4, QS("the white balm comes slowly out onto the fingertip"), "One tube, two hands; the label stays as in the photo.")]
-cues = [("spots", W("s2", "textured"), W("s2", "clear"), 0.3), ("shelf", W("s3", "daily"), S("s4", 0.0), 0.3, "jf"),
- ("gel", W("s18", "helpful"), W("s18", "acclimated"), 0.3), ("balm", W("s17", "heal"), W("s17", "soothing"), 0.3) , ("night", W("s19", "nightly"), W("s19", "combat"), 0.3)]
+cs = [("shelf", 13, 8, "the camera glides very slowly closer to the three tubes on the counter", "Exactly three tubes; every label stays as in the photo; no hands, no person."),
+ ("spots", 14, 8, QS("she turns her cheek a little more to the phone"), "She does not talk, her mouth stays closed; her skin and its spots stay exactly the same."),
+ ("gel", 15, 6, QS("her fingertips spread the white balm slowly over her cheek"), "She does not talk, her mouth stays closed; one hand only."),
+ ("night", 12, 8, QS("her fingertips pat the white cream softly onto her cheeks"), "She does not talk, her mouth stays closed; two hands only."),
+ ("balm", 16, 8, QS("the white balm comes slowly out onto the fingertip"), "One tube, two hands; the label stays as in the photo.")]
+cues = []   # the five cream shots are not cutaways: they run full screen BEHIND the cut-out speaker (edit.keyed, tools/ugc_scenes.py)
+shots[0][0]["ref_only"] = 1   # photo 1 = the look of the video: attached to the others, no clip of its own
 talk = {}
 for l in lines: talk.setdefault(l[1], []).append(l[2])
 rows = [(f["n"], "talking" if f["n"] in talk else "overlay", " / ".join(talk.get(f["n"], [])) or "cutaway", G(a), "as in the photo", "as in the photo", "as in the photo", "as in the action") for f, a in shots]
@@ -84,5 +78,5 @@ finish(slug, "Azelaic acid and tretinoin", [f for f, _ in shots], lines, cs, cue
  "Finally,viral,azelaic,acid,tretinoin,textured,dark,spots,clear,glass,routine,pigment,blocks,tyrosinase,turnover,shedding,acne,pores,bacteria,penetration,bang,buck,collagen,anti-aging,irritation,morning,third,night,nightly,tolerance,moisturizer,Cicaplast,barrier,soothing,helpful", rows,
  ("woven tray with the three tubes", "a small round woven tray", f"On the tray: exactly three tubes lying side by side, {AZ}; {TR}; {CI}, nothing else.", "tray"),
  ("two tubes", "two tubes side by side, one in each hand,", f"Exactly two tubes: {AZ}; and {TR}.", "tubes"))
-# Overlays, built in the edit (ours, not the inspo's): hook title card on s1; s2 cut out over the shelf photo; s3 AM/PM card; s4-s7 + s10 cut out over a drawn skin diagram and a two-column benefits chart
-# that fills in point by point; s12-s14 cut out over a two-week night calendar (every third night -> nightly) with SPF 30+ on the morning card; s16-s19 full frame with the cream shots.
+# Overlays (owner 2026-12-28: "should have a UGC style like the inspiration video", then "for the claires overlay are all good"): the speaker is cut out SMALL over a full-screen moving picture or chart in every
+# line except s8 (photo 5, full screen) and the CTA. Scene plan and drawings: tools/ugc_scenes.py. Photos 6-11 were dropped with it.

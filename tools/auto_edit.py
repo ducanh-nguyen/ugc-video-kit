@@ -620,12 +620,13 @@ def main():
     cout = out[:-4] + "_captions.mp4"
     ins = [s["clip"] for s in segs] + [c[0] for c in CUT]
     args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
-    # green-backdrop speaker over a picture: edit.keyed {"<clip number>": {bg, w, x, y}} (azelaic skincare, 2026-12-28); charts go on top as edit.cards
+    # green-backdrop speaker over a picture or clip: edit.keyed {"<clip number>": {bg, w, x, y or bottom, box, text}} (azelaic skincare, 2026-12-28); charts go on top as edit.cards
     KEY = {} if os.environ.get("DRYRUN") else {C(int(k)): v for k, v in (spec.get("keyed") or {}).items()}
     if KEY:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cards_pip; os.makedirs(os.path.join(E, "keyed"), exist_ok=True)
         from concurrent.futures import ThreadPoolExecutor
-        def _key(n): v = KEY[n]; return n, cards_pip.keyed_clip(os.path.join(V, n + ".mp4"), os.path.join(os.path.dirname(E), v["bg"]), os.path.join(E, "keyed", n + ".mp4"), v.get("w", 1080), v.get("x", 0), v.get("y"))
+        def _kp(q): return os.path.join(V, C(int(q[5:])) + ".mp4") if q.startswith("clip:") else os.path.join(os.path.dirname(E), q)   # "clip:24" = clip 24 of this job runs behind the speaker
+        def _key(n): v = KEY[n]; return n, cards_pip.keyed_clip(os.path.join(V, n + ".mp4"), _kp(v["bg"]), os.path.join(E, "keyed", n + ".mp4"), v.get("w", 1080), v.get("x", 0), v.get("y"), v.get("bottom"), v.get("box"), v.get("text") and _kp(v["text"]))
         with ThreadPoolExecutor(3) as ex: KEYED = dict(ex.map(_key, [n for n in KEY if n in ins]))
         print("  KEYED", ", ".join(sorted(KEYED)))
     for n in ins: args += ["-i", KEYED[n] if KEY and n in KEYED else os.path.join(V, n + ".mp4")]

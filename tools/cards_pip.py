@@ -111,19 +111,49 @@ def key(im):
     near = cv2.resize(near, (w, h)); B, G, R = out[..., 0], out[..., 1], out[..., 2]
     out[..., 1] = np.minimum(G, (.46 * R + .54 * B) * near + np.maximum(R, B) * (1 - near)); return out, a
 
-def keyed_clip(src, bg, out, w=1080, x=0, y=None):
-    """The speaker of a green-backdrop clip over the picture bg, full frame, same length (pictures only; the sound stays with the original)."""
-    st = os.stat(src); tag = json.dumps([src, st.st_mtime, bg, os.stat(bg).st_mtime, w, x, y]); tf = out + ".txt"
+def _fit(im, box=None):
+    """picture -> 1080x1920, filled; box = x0,y0,x1,y1 of the part to show, in pixels of a 1080 px wide picture"""
+    if box: q = im.shape[1] / 1080; x0, y0, x1, y1 = [int(round(v * q)) for v in box]; im = im[max(0, y0):y1, max(0, x0):x1]
+    k = max(1080 / im.shape[1], 1920 / im.shape[0]); im = cv2.resize(im, (max(1080, round(im.shape[1] * k)), max(1920, round(im.shape[0] * k))), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
+    oy, ox = (im.shape[0] - 1920) // 2, (im.shape[1] - 1080) // 2; return im[oy:oy + 1920, ox:ox + 1080].astype(np.float32)
+
+def hair_top(src, step=6):
+    """highest point of the speaker's hair in a green-backdrop clip, in pixels of a 1080x1920 picture"""
+    cap = cv2.VideoCapture(src); best = 1920; i = 0
+    while True:
+        ok, im = cap.read()
+        if not ok: break
+        if i % step == 0:
+            r = np.where((key(cv2.resize(im, (540, 960), interpolation=cv2.INTER_AREA))[1] > .5).sum(1) > 8)[0]
+            if len(r): best = min(best, int(r[0]) * 2)
+        i += 1
+    return best
+
+def keyed_clip(src, bg, out, w=1080, x=0, y=None, bottom=None, box=None, text=None):
+    """The speaker of a green-backdrop clip over bg, full frame, same length (pictures only; the sound stays with the original).
+    bg = a picture or a clip (a clip shorter than the speaker holds its last frame); box = the part of bg to show; text = see-through 1080x1920 png under the speaker.
+    bottom given = SMALL speaker as in UGC videos: cut to head and chest (1000x1364 of the 1080 px picture, hair just inside), w wide, cut edge at y = bottom."""
+    st = os.stat(src); tag = json.dumps([src, st.st_mtime, bg, os.stat(bg).st_mtime, w, x, y, bottom, box, text and [text, os.stat(text).st_mtime]]); tf = out + ".txt"
     if os.path.exists(out) and os.path.exists(tf) and open(tf).read() == tag: return out
-    B = cv2.imread(bg); k = max(1080 / B.shape[1], 1920 / B.shape[0]); B = cv2.resize(B, (round(B.shape[1] * k), round(B.shape[0] * k)), interpolation=cv2.INTER_AREA)
-    oy, ox = (B.shape[0] - 1920) // 2, (B.shape[1] - 1080) // 2; B = B[oy:oy + 1920, ox:ox + 1080].astype(np.float32)
-    h = round(w * 16 / 9); y = 1920 - h if y is None else y; x0, x1, y0, y1 = max(0, x), min(1080, x + w), max(0, y), min(1920, y + h)
+    T = None
+    if text: q = cv2.imread(text, -1).astype(np.float32); T = (q[..., :3], q[..., 3:] / 255)
+    lay = lambda f: f if T is None else T[0] * T[1] + f * (1 - T[1])
+    vid = bg.lower().endswith((".mp4", ".mov")); bc = cv2.VideoCapture(bg) if vid else None; B = None if vid else lay(_fit(cv2.imread(bg), box))
+    cw, ch, cx, cy = 1080, 1920, 0, 0
+    if bottom is not None: cw, ch, cx = 1000, 1364, 40; cy = min(max(0, hair_top(src) - 36), 1920 - ch)
+    k = w / cw; h = round(ch * k); y = (bottom - h if bottom is not None else 1920 - h) if y is None else y
+    x0, x1, y0, y1 = max(0, x), min(1080, x + w), max(0, y), min(1920, y + h)
     cap = cv2.VideoCapture(src); fps = cap.get(cv2.CAP_PROP_FPS) or 24
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1080x1920", "-r", f"{fps}", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     n = 0
     while True:
         ok, im = cap.read()
         if not ok: break
+        if vid:
+            okb, b = bc.read()
+            if okb: B = lay(_fit(b, box))
+            elif B is None: sys.exit("keyed_clip: background clip cannot be read: " + bg)
+        if bottom is not None: q = im.shape[1] / 1080; im = im[int(cy * q):int((cy + ch) * q), int(cx * q):int((cx + cw) * q)]
         c, a = key(cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA if im.shape[1] > w else cv2.INTER_CUBIC)); f = B.copy()
         a = a[y0 - y:y1 - y, x0 - x:x1 - x, None]; f[y0:y1, x0:x1] = c[y0 - y:y1 - y, x0 - x:x1 - x] * a + f[y0:y1, x0:x1] * (1 - a)
         p.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes()); n += 1

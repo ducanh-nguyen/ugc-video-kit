@@ -315,7 +315,7 @@ def build(key, ch):
     # =============== 2026-12-23 batch: shrimp (crumb-topped garlic butter shrimp), buns (flourless potato buns), pie (sweet potato pie) ===============
     # Scripts as approved 2026-12-23 (scripts-2026-12-23.md). CTA = finished dish (rule 2026-12-22), FRAMING FIRST added in the tail.
     def finish(slug, title, fr, lines, cs, cues, serif, rows, dishA, dishB):
-        n0 = len(fr) + 1
+        n0 = fr[-1]["n"] + 1   # not len(fr): a recipe may leave photo numbers out (azelaic, 2026-12-28)
         objA, holdA, foodA, shortA = dishA; objB, holdB, foodB, shortB = dishB
         A = T(n0, f"He holds {holdA} up at the lens with both hands, tilted toward it. It never rests on the counter. He holds only this dish: no book, no tablet, no phone.",
               objA, "FINISHED DISH: " + foodA + SCALE(shortA), "Warm, trustworthy smile straight into the lens.")
@@ -328,7 +328,7 @@ def build(key, ch):
         rows = rows + [(n0, "talking", "CTA lines 1 + 3", f"holds the {objA} up at the lens", "both hands", shortA, "finished dish", "unchanged"),
                        (n0 + 1, "talking", "CTA lines 2 + 4", f"holds the {objB} up at the lens", "both hands", shortB, "finished dish", "unchanged")]
         assert [r[0] for r in rows] == [f["n"] for f in fr], f"{slug}: shot plan and photos do not match"
-        assert {c[1] for c in lines + cs} == {f["n"] for f in fr}, f"{slug}: a photo is not used by any clip"
+        assert {c[1] for c in lines + cs} == {f["n"] for f in fr if not f.get("ref_only")}, f"{slug}: a photo is not used by any clip"
         assemble(slug, title, fr, lines, cs, cues, serif + CTASERIF, {"shotplan": [dict(zip(PK, r)) for r in rows]})
     OVENV = "VIEW FROM INSIDE THE OVEN: the phone sits at the back of the oven, looking out through the closed glass door. "
     ONRACK = " sits on the rack VERY CLOSE to the lens, cut off by the left and right edges and filling the bottom 60 percent of the frame"
