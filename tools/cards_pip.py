@@ -99,6 +99,38 @@ def cutout(frames, outdir, width=486, hair=0.0, shape=None):
         rgb = cv2.resize(cv2.imread(f), (width, hh), interpolation=cv2.INTER_AREA)
         cv2.imwrite(os.path.join(outdir, f"{i:04d}.png"), np.dstack([rgb, (a * 255).astype(np.uint8)]))
 
+def key(im):
+    """green backdrop -> (colours without green spill, alpha 0-1). The backdrop level is measured around every spot, so soft or shaded green works too."""
+    f = im.astype(np.float32); B, G, R = f[..., 0], f[..., 1], f[..., 2]; hi = np.maximum(R, B); d = G - hi; h, w = d.shape
+    s = cv2.resize(d, (w // 8, h // 8), interpolation=cv2.INTER_AREA); m = cv2.erode((s > .36 * np.percentile(s, 97)).astype(np.float32), np.ones((5, 5)))
+    den = np.maximum(cv2.GaussianBlur(m, (0, 0), 25), 1e-4); c = cv2.resize(f, (w // 8, h // 8), interpolation=cv2.INTER_AREA)
+    up = lambda z: cv2.resize((cv2.GaussianBlur(z * m, (0, 0), 25) / den).astype(np.float32), (w, h))
+    a = 1 - np.clip((d / np.maximum(up(s), 20) - .06) / .72, 0, 1); bg = np.dstack([up(c[..., q]) for q in range(3)])
+    t = np.maximum(a, .25)[..., None]; out = np.clip((f - (1 - t) * bg) / t, 0, 255) * (a > 0)[..., None]   # the backdrop's own colour is taken out of half-clear hair: no dark rim
+    near = np.clip(cv2.GaussianBlur(cv2.dilate(cv2.resize((a < .5).astype(np.float32), (w // 8, h // 8), interpolation=cv2.INTER_AREA), np.ones((17, 17))), (0, 0), 6) * 1.3, 0, 1)   # spill only sits near the backdrop
+    near = cv2.resize(near, (w, h)); B, G, R = out[..., 0], out[..., 1], out[..., 2]
+    out[..., 1] = np.minimum(G, (.46 * R + .54 * B) * near + np.maximum(R, B) * (1 - near)); return out, a
+
+def keyed_clip(src, bg, out, w=1080, x=0, y=None):
+    """The speaker of a green-backdrop clip over the picture bg, full frame, same length (pictures only; the sound stays with the original)."""
+    st = os.stat(src); tag = json.dumps([src, st.st_mtime, bg, os.stat(bg).st_mtime, w, x, y]); tf = out + ".txt"
+    if os.path.exists(out) and os.path.exists(tf) and open(tf).read() == tag: return out
+    B = cv2.imread(bg); k = max(1080 / B.shape[1], 1920 / B.shape[0]); B = cv2.resize(B, (round(B.shape[1] * k), round(B.shape[0] * k)), interpolation=cv2.INTER_AREA)
+    oy, ox = (B.shape[0] - 1920) // 2, (B.shape[1] - 1080) // 2; B = B[oy:oy + 1920, ox:ox + 1080].astype(np.float32)
+    h = round(w * 16 / 9); y = 1920 - h if y is None else y; x0, x1, y0, y1 = max(0, x), min(1080, x + w), max(0, y), min(1920, y + h)
+    cap = cv2.VideoCapture(src); fps = cap.get(cv2.CAP_PROP_FPS) or 24
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1080x1920", "-r", f"{fps}", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    n = 0
+    while True:
+        ok, im = cap.read()
+        if not ok: break
+        c, a = key(cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA if im.shape[1] > w else cv2.INTER_CUBIC)); f = B.copy()
+        a = a[y0 - y:y1 - y, x0 - x:x1 - x, None]; f[y0:y1, x0:x1] = c[y0 - y:y1 - y, x0 - x:x1 - x] * a + f[y0:y1, x0:x1] * (1 - a)
+        p.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes()); n += 1
+    p.stdin.close()
+    if p.wait() or not n: sys.exit("keyed_clip failed: " + src)
+    open(tf, "w").write(tag); return out
+
 if __name__ == "__main__":
     if sys.argv[1] == "diagram": diagram(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == "card": card(sys.argv[2], sys.argv[3], [float(x) for x in sys.argv[4].split(",")])
