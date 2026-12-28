@@ -6,6 +6,7 @@
   topaz.py wait                run as a BACKGROUND task: ends with TOPAZ_READY, TOPAZ_FAILED or TOPAZ_OFFLINE
   topaz.py skip JOB [JOB...]   take videos out of the queue; they post from the normal final
   topaz.py retry JOB [JOB...]  try failed videos again
+  topaz.py trial FILE NAME "FILTER"   compare settings on a short clip: goes first, comes back as /root/topaz/trial/NAME.mp4
   topaz.py gate                only for the Shadow PC's SSH key (forced command), never by hand
 
 The Shadow PC runs tools/topaz_worker.ps1. It connects OUT to this server, so it needs no open port. Its key can run
@@ -99,6 +100,16 @@ def add(names):
         print(f"TOPAZ_ADDED {slug(job)}")
 
 
+def trial(src, name, flt):
+    if not re.fullmatch(r"[\w-]+", name) or '"' in flt: sys.exit("NAME: letters, digits, - and _ only; FILTER without quotes")
+    os.makedirs(f"{HOME}/trial", exist_ok=True); job = f"{HOME}/trial/{name}"
+    with queue() as q:
+        q[:] = [e for e in q if e["job"] != job]; k = sum(1 for e in q if e.get("trial"))
+        q.insert(k, dict(id=hashlib.sha256(job.encode()).hexdigest()[:16], job=job, src=os.path.realpath(src), sha="", trial=True,
+                         filter=flt, state="waiting", tries=0, added=time.time(), beat=0))
+    print(f"TRIAL_ADDED {name}")
+
+
 def change(names, frm, to):
     jobs = [os.path.realpath(find_job(n)) for n in names]
     with queue() as q:
@@ -152,6 +163,7 @@ def same_picture(a, b):
 
 
 def encode_one(e):
+    if e.get("trial"): os.replace(f"{HOME}/in/{e['id']}.mp4", e["job"] + ".mp4"); return   # compared by eye, untouched
     raw, src, out = f"{HOME}/in/{e['id']}.mp4", e["src"], result(e["job"])
     if not os.path.exists(src) or sha(src) != e["sha"]: return "the final changed while Topaz was running: add it again"
     a, b = probe(src), probe(raw)
@@ -196,7 +208,7 @@ def claim():
         e = next((x for x in q if x["state"] == "waiting"), None)
         if not e: return {}
         e.update(state="working", beat=now, began=now)
-        return dict(id=e["id"], name=slug(e["job"]), size=os.path.getsize(e["src"]), filter=f"{FI},{UP}")
+        return dict(id=e["id"], name=slug(e["job"]), size=os.path.getsize(e["src"]), filter=e.get("filter") or f"{FI},{UP}")
 
 
 def gate(words):
@@ -237,6 +249,7 @@ if __name__ == "__main__":
     c, rest = (sys.argv[1:2] or [""])[0], sys.argv[2:]
     if c == "gate": gate(rest or os.environ.get("SSH_ORIGINAL_COMMAND", "").split())
     elif c == "add" and rest: add(rest)
+    elif c == "trial" and len(rest) == 3: trial(*rest)
     elif c == "skip" and rest: change(rest, OPEN + ("failed", "done"), "skipped")
     elif c == "retry" and rest: change(rest, ("failed",), "waiting")
     elif c in ("status", "wait", "encode"): {"status": status, "wait": wait, "encode": encode}[c]()

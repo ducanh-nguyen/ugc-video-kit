@@ -437,7 +437,8 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 
 ### 12a-2. Topaz on the Shadow PC, between approval and posting (owner, 2026-12-28: "videos are being done, approved, and get rendered by Topaz")
 
-**State 2026-12-28: built and rehearsed with a stand-in for Topaz. NOT LIVE until a real video has come back from the Shadow PC and the owner has said it looks good. Until then post the normal finals and queue nothing.** When it is live, change this line.
+**LIVE since 2026-12-28 (owner, after comparing 8 variants on close-ups: "Ok do it for all todays 1080p").** Finals made from Flow's 1080p clips use the guide's settings (`FI` + `UP`): Proteus softens Flow's wiry moustache, stubble and skin lines; motion smoothing alone leaves them.
+**Open test, owner decides:** clips straight from Flow's 720p look more human than anything from Flow's 1080p. Best so far: plain enlargement to 1080p + Chronos only (about half the time). Do not switch a batch to 720p before the owner says so; food close-ups and packet text are not checked yet. Letting Topaz itself enlarge 720p lost frames (5 of 240): do not use it. Compare settings with `topaz.py trial`.
 
 1. The owner's OK at STOP 2 (chat, or "Mark good to go" on the board: read `good` and `flags`) is the start sign. Then `python3 tools/topaz.py add <job> [<job>...]`, in posting order. Never add a video that is not approved.
 2. Run `tools/topaz.py wait` as a BACKGROUND task. `TOPAZ_READY`: post as in 12b. `TOPAZ_OFFLINE`: ask the owner to start the Shadow PC (it only works while that PC is on and signed in). `TOPAZ_FAILED`: read the reason in `topaz.py status` and `/root/topaz/worker.log`, then `topaz.py retry <job>`.
