@@ -622,50 +622,67 @@ def run_upscale(job, st, n, res, f, mid):
     return os.path.relpath(dest, job), m[0].get("mediaGenerationId")
 
 
-# ---- spaced-out upscales (user, 2026-12-16: "space out the apis") ----
+# ---- spaced-out upscales (user, 2026-12-16: "space out the apis"; owner 2026-12-27: a separate gap for each Flow account) ----
 # 2026-12-10: 12 upscales started in the same second (3 jobs x 4) got 403 UNUSUAL_ACTIVITY captchas. The cause was the
-# burst, not the parallel count: every upscale start on this server now goes through one gate (a file lock shared by
-# all jobs and processes) that keeps FLOW_UP_GAP seconds (default 15) between starts. A captcha refusal doubles the gap
-# (up to 120 s) for everyone and the clip is retried after the wait; each success eases the gap back toward the default.
+# burst, not the parallel count. Every start goes through two gates (file locks shared by all jobs and processes):
+#   1. its own ACCOUNT's gate: FLOW_UP_GAP seconds (default 15) between starts on one account;
+#   2. the SERVER gate: FLOW_UP_FLOOR seconds (default 4) between any two starts, so accounts never burst together.
+# A captcha refusal doubles that account's gap (up to 120 s); each success eases it back. Refusals on 2 accounts within
+# 10 min = Google is looking at the server, not one account: the server gate goes back to 15 s for 30 min by itself.
 GATE = os.environ.get("FLOW_UP_GATE", "/root/flow_upscale_gate.json")
-GAP0 = float(os.environ.get("FLOW_UP_GAP", "15"))
+GAP0 = float(os.environ.get("FLOW_UP_GAP", "15")); FLOOR0 = float(os.environ.get("FLOW_UP_FLOOR", "4"))
 
 
-def _gate(update):
+def _gate(update, acct=""):
     import fcntl
-    with open(GATE + ".lock", "a") as lf:
+    path = GATE + ("." + hash_acct(acct) if acct else "")   # no email in a file name
+    with open(path + ".lock", "a") as lf:
         fcntl.flock(lf, fcntl.LOCK_EX)
-        try: g = json.load(open(GATE))
+        try: g = json.load(open(path))
         except Exception: g = {}
         g.setdefault("gap", GAP0); g.setdefault("last", 0.0)
         r = update(g)
-        json.dump(g, open(GATE, "w"))
+        json.dump(g, open(path, "w"))
         return r
 
 
-def upscale_gate_wait():
-    def u(g):
-        w = g["last"] + g["gap"] - time.time()
+def upscale_gate_wait(acct=""):
+    def wait(g, gap):
+        w = g["last"] + gap - time.time()
         if w > 0: time.sleep(w)
-        g["last"] = time.time(); return g["gap"]
-    return _gate(u)
+        g["last"] = time.time(); return gap
+    if acct: _gate(lambda g: wait(g, g["gap"]), acct)
+    # an upscale whose account is unknown keeps the old 15 s server-wide gap
+    return _gate(lambda g: wait(g, FLOOR0 if acct and time.time() >= g.get("slow_until", 0) else GAP0))
 
 
-def upscale_gate_result(ok):
+def upscale_gate_result(ok, acct=""):
     def u(g):
         g["gap"] = max(GAP0, g["gap"] * 0.8) if ok else min(120.0, g["gap"] * 2); return g["gap"]
-    return _gate(u)
+    def refused(g):
+        now = time.time(); r = {k: t for k, t in (g.get("refused") or {}).items() if now - t < 600}
+        r[hash_acct(acct)] = now; g["refused"] = r
+        if len(r) >= 2: g["slow_until"] = now + 1800
+    if not ok and acct: _gate(refused)
+    return _gate(u, acct)
+
+
+def hash_acct(acct):
+    import hashlib
+    return hashlib.md5(acct.lower().encode()).hexdigest()[:8]
 
 
 def run_upscale_spaced(job, st, n, res, f, mid):
+    acct = id_email(mid)
     for i in range(3):
-        upscale_gate_wait()
+        upscale_gate_wait(acct)
         try:
-            r = run_upscale(job, st, n, res, f, mid); upscale_gate_result(True); return r
+            r = run_upscale(job, st, n, res, f, mid); upscale_gate_result(True, acct); return r
         except ApiError as e:
-            if NO_RETRY or i == 2 or ("UNUSUAL_ACTIVITY" not in str(e) and "captcha" not in str(e).lower() and e.code != 403): raise
-            gap = upscale_gate_result(False)
-            log(f"scene {n}: captcha refused, gap now {gap:.0f}s, retrying"); _gate_log(job, "refused")
+            if "UNUSUAL_ACTIVITY" not in str(e) and "captcha" not in str(e).lower() and e.code != 403: raise
+            gap = upscale_gate_result(False, acct); _gate_log(job, "refused")   # also for the download lanes (NO_RETRY), which used to skip this
+            if NO_RETRY or i == 2: raise
+            log(f"scene {n}: captcha refused, gap now {gap:.0f}s, retrying")
 
 
 def _gate_log(job, what):

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """dl_lane.py NAME ACCOUNT_VAR [--gap 10] : the 1080p downloads (U lines) of lane NAME, next to that lane's photos and clips (user, 2026-12-20:
 "what else can we do to make it faster"). Start the lane itself with --no-u. Each download runs on a shadow copy of the job (links + its own
-flow_api.json), so it never overwrites what the photo/clip run saves; the result is merged in under the job's lock. Starts stay 15 s apart on the
-whole server (the gate in flow_api.py). A refusal = 10 min rest for downloads only. Stop: touch /root/lanes/NAME.dlstop"""
+flow_api.json), so it never overwrites what the photo/clip run saves; the result is merged in under the job's lock. Starts stay 15 s apart per
+Flow account and 4 s apart on the whole server (the gates in flow_api.py, owner 2026-12-27). A refusal = 10 min rest for downloads only. Stop: touch /root/lanes/NAME.dlstop"""
 import argparse, fcntl, glob, json, os, re, shutil, subprocess, sys, time
 a = argparse.ArgumentParser(); a.add_argument("name"); a.add_argument("var"); a.add_argument("--gap", type=int, default=10); a = a.parse_args()
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); B = f"/root/lanes/{a.name}"

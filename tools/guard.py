@@ -5,6 +5,7 @@ The server enforces the playbook itself instead of Claude remembering to:
                  lane of another account that has no quota/refusal now (M line copies the 2K photo first, then C).
   2. LANE ALERTS LANE_END / REFUSED / PREFLIGHT_FAIL / a lane quiet 10 min with work left.
   2b. CAPTCHA    every 10 min: captcha providers' money; under $5 = CAPTCHA LOW, nothing left = CAPTCHA EMPTY (hourly).
+  2c. ACCOUNTS   every 10 min: a Flow account that is locked, empty, or at 2,000 credits or less.
   3. POSTS       every 15 min: social_post status on every job with a post ledger from the last 2 days;
                  alert on failed, or sending/sent/scheduled that is not live 45 min after it was due.
                  YouTube's shared daily limit ("retry it automatically") is not an alert.
@@ -208,6 +209,22 @@ if time.localtime().tm_min % 10 == 0 or "--captcha" in sys.argv:
         if bal and tot < 0.05: alert("captcha|empty|" + time.strftime("%m-%d %H"), f"CAPTCHA EMPTY ({txt}): no photo, clip or 1080p download can run until the owner tops one up; the lanes go on by themselves after that")
         elif bal and tot < 5: alert("captcha|low|" + time.strftime("%m-%d"), f"CAPTCHA LOW ({txt}): tell the owner to top up now, before the lanes stop")
     except Exception as e: print("captcha check:", type(e).__name__)
+# ---- 2c: Flow accounts, every 10 min (owner 2026-12-27, approved: account C sat at 44 credits, then was locked by Google,
+# and its 3 lanes did nothing with no alert). LOCKED = Google wants a new sign-in; LOW = 2,000 credits or less; EMPTY = under 100.
+if time.localtime().tm_min % 10 == 5 or "--accounts" in sys.argv:
+    done_mail = set()
+    for v, k in sorted(letter.items(), key=lambda x: x[1]):
+        mail = ENV.get(v, "").strip()
+        if not mail or mail.lower() in done_mail: continue
+        done_mail.add(mail.lower()); day = time.strftime("%m-%d"); hour = time.strftime("%m-%d %H")
+        try:
+            rq = urllib.request.Request("https://api.useapi.net/v1/google-flow/accounts/" + urllib.parse.quote(mail), headers={"Authorization": "Bearer " + ENV.get("USEAPI_TOKEN", "")})
+            d = json.load(urllib.request.urlopen(rq, timeout=20))
+        except Exception as e: print("account check:", k, type(e).__name__); continue   # our own network or useapi down: not the account's fault
+        c = (d.get("credits") or {}).get("credits"); why = str(d.get("error") or d.get("health") or "no reason given")
+        if d.get("error") or c is None: alert(f"acct|{k}|locked|{day}", f"FLOW ACCOUNT {k} NOT WORKING: {why.split(chr(46)+chr(32))[0][:170].rstrip(chr(46))}. Its lanes do nothing until the owner fixes it")
+        elif c < 100: alert(f"acct|{k}|empty|{hour}", f"FLOW ACCOUNT {k} EMPTY ({c} credits): its lanes do nothing until the owner refills it")
+        elif c <= 2000: alert(f"acct|{k}|low|{day}", f"FLOW ACCOUNT {k} LOW ({c} credits): tell the owner to refill it now")
 # ---- 3: posts, every 15 min
 if time.localtime().tm_min % 15 == 0 or "--posts" in sys.argv:
     for led in glob.glob(f"{KIT}/jobs/*/final/posted.json"):
