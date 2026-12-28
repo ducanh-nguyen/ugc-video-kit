@@ -107,9 +107,10 @@ for t, d in P:
         f = VC.take(J, int(c[1:]), p)
         if not f: continue
         r = VC.level(f); top = sorted(r)[int(len(r) * .99)]
+        ws_ = VC.script_words(W.get(int(c[1:]), []), LN.get(int(c[1:]), "")); soft = VC.edge_hiss(f, ws_, VC.voice_blobs(f, ws_))   # 2026-12-28: a soft "s" is not a pause
         for i in range(math.ceil((max(a, s) - 0.012) * FPS), int((min(b, e) + 0.012) * FPS)):
             x, y = i / FPS, (i + 1) / FPS; v = max(r[int(x * 100):int(y * 100) + 1] or [0]) - top
-            if v < -16 and not cov(DR, c, x, y): cand.append((v, c, x, y, s, e))
+            if v < -16 and not cov(DR, c, x, y) and not any(min(y, w) - max(x, u) > 0.012 for u, w in soft): cand.append((v, c, x, y, s, e))
     for v, c, x, y, s, e in sorted(cand)[:math.ceil(need * FPS)]:
         # a quiet frame on the very start or end of a clip moves that edge; anywhere else it is cut out
         if s == first[c] and x < s + 0.03: SA[k(c)] = round(max(SA[k(c)], y), 3); log.append(f"{t:.2f}s quiet frame off the start of {c} {y:.3f}"); continue

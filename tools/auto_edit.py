@@ -648,8 +648,12 @@ def main():
     summ = m[m.rfind("Summary:"):]
     rep["lufs"] = float(re.search(r"I:\s+(-?[\d.]+) LUFS", summ).group(1))
     rep["true_peak_db"] = float(re.search(r"Peak:\s+(-?[\d.]+) dBFS", summ).group(1))
-    rep["pauses_over_0.3s_left"] = [(round(x, 2), round(y - x, 2)) for x, y in pauses(voiced(aud), 0.3)]
-    rep["pauses_left"] = [(round(x, 2), round(y - x, 2)) for x, y in pauses(voiced(aud), DEADSPACE)]
+    # 2026-12-28: "cap-" of "the captions" (short, before a closed "p") was taken for a breath, so the pause trimmer ate the "c":
+    # the script words' own starts are given to the final check too, exactly as the clip check already does
+    said = [g["o"] + w[1] - g["s"] for g in segs for w in VW.get(g["clip"], []) if g["s"] - 0.02 <= w[1] < g["e"]]
+    vfin = voiced(aud, protect=said)
+    rep["pauses_over_0.3s_left"] = [(round(x, 2), round(y - x, 2)) for x, y in pauses(vfin, 0.3)]
+    rep["pauses_left"] = [(round(x, 2), round(y - x, 2)) for x, y in pauses(vfin, DEADSPACE)]
     if os.environ.get("DRYRUN") == "sound":   # tools/predry.sh: only the pauses are needed, no speech recognition or captions (the real run does both)
         rep["caption_zones"] = ",".join(f"{pos(z['start']):.2f}-{pos(z['end']) if z.get('end') != 'end' else 999:.2f}:{z['y']}" for z in capspec.get("zones", []))
         for g in segs: print(f"  SEG {g['clip']} {g['s']:.2f}-{g['e']:.2f} at {g['o']:.2f} len {g['e']-g['s']:.2f}")

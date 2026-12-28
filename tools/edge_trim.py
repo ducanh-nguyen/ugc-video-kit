@@ -12,6 +12,7 @@ pk = os.path.join(job, "input", "pack.json"); pack = json.load(open(pk, encoding
 ed = pack.setdefault("edit", {}); ea, sa = ed.setdefault("end_at", {}), ed.setdefault("start_at", {})
 def take(c):
     n = int(c["n"]); d = os.path.join(job, "clips")
+    if re.match(r"r\d+$", c.get("take") or ""): return os.path.join(d, f"C{n:02d}" + ("" if c["take"] == "r1" else "_" + c["take"]) + ".mp4")
     if c.get("take"): f = os.path.join(d, c["take"] if c["take"].endswith(".mp4") else c["take"] + ".mp4"); return f
     fs = glob.glob(f"{d}/C{n:02d}.mp4") + glob.glob(f"{d}/C{n:02d}_r*.mp4")
     return max(fs, key=lambda x: int((re.search(r"_r(\d+)", x) or [0, 0])[1]))

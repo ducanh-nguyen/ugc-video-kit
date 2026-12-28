@@ -81,7 +81,7 @@ def says(run, ws):
 
 def lift(f, s, e, blobs, ws=()):
     """ffmpeg volume filters that bring a softly spoken word up to a clear level (max 12 dB). Echoes and tails stay as they are."""
-    r = level(f); out = ""
+    r = level(f); out = ""; L = []
     if not r: return out
     top = sorted(r)[int(len(r) * .99)]
     for a, b in blobs:
@@ -91,7 +91,13 @@ def lift(f, s, e, blobs, ws=()):
         for p, q, m in runs:
             x, y = max(p, s), min(q, e)
             g = min(12.0 if q - p >= 0.1 else 8.0, top - 5 - m)
-            if y - x >= 0.04 and g > 1.5: out += f"volume=volume={g:.1f}dB:enable='between(t,{x - s:.3f},{y - s:.3f})',"
+            if y - x >= 0.04 and g > 1.5: L.append((round(x - s, 3), round(y - s, 3), g))
+    # 2026-12-28: the same word is often in several overlapping blobs and the lifts were ADDED (12+12+8 = 32 dB on "happens"), the loudness
+    # step then pushed the next words 10 dB down. Each moment now gets only its one highest lift.
+    T = sorted({t for x, y, _ in L for t in (x, y)})
+    for x, y in zip(T, T[1:]):
+        g = max([g for u, v, g in L if u <= x and v >= y] or [0])
+        if g: out += f"volume=volume={g:.1f}dB:enable='gte(t,{x:.3f})*lt(t,{y:.3f})',"
     return out
 
 @functools.lru_cache(None)
@@ -170,9 +176,48 @@ def mid_hiss(f, ws, blobs):
             if len(on) >= 5: out.append((x[1], (on[-1] + 1) / 100))
     return out
 
+def edge_hiss(f, ws, blobs):
+    """2026-12-28 ("sage" became "age", "spiking" became "iking", "happens" lost its "s"): every clear "s"/"sh"/"ch" up to 0.30 s after
+    ("happen-s") or 0.14 s before a spoken sound, wherever it stands in the word. A breath is about 15 dB softer above 3.5 kHz, so it may still be cut."""
+    h = hiss(f); out = []
+    if not h or not blobs: return out
+    # 2026-12-28 (owner flag "sausage was cut early"): the recogniser leaves words out of its time list, so "s-pike", "seed-s", "saus-age" and "disc-ount"
+    # had no word next to them and were cut. Clear voice (within 14 dB of the loudest, 50 ms or more) counts as a spoken sound by itself.
+    r = level(f); top = sorted(r)[int(len(r) * .99)]; v = [x > top - 14 for x in r]; i = 0; vo = []
+    while i < len(v):
+        j = i
+        while j < len(v) and v[j]: j += 1
+        if j - i >= 5: vo.append((i / 100, j / 100))
+        i = max(j, i + 1)
+    blobs = list(blobs) + vo; out += vo
+    th = max(sorted(h)[int(len(h) * .2)] + 12, top - 32); i = 0   # against the voice: one loud knife or "s" must not hide the others
+    while i < len(h):
+        if h[i] <= th: i += 1; continue
+        j = i
+        while j < len(h) and (h[j] > th or (j + 1 < len(h) and h[j + 1] > th)): j += 1
+        a, b = i / 100, j / 100
+        if 0.05 <= b - a <= 0.35 and any(a - 0.42 < y and x < b + 0.14 for x, y in blobs): out.append((a, b))
+        i = j
+    return out
+
+def soft_nasal(f, ws, blobs):
+    """2026-12-28 ("happens" became "happ-s"): the quiet "-en" between the last loud vowel and the final "s" ("happ-en-s", "lem-on-s"),
+    20 dB under the voice, so it read as a pause. Protected while it stays 8 dB over the room."""
+    r = level(f); out = []
+    if not r: return out
+    room = sorted(r)[int(len(r) * .1)]
+    top = sorted(r)[int(len(r) * .99)]
+    for w, t, l in ws:
+        if not re.search(r"[nm]s$", re.sub(r"[^a-z]", "", w.lower())): continue
+        for x in blobs:
+            if not t - 0.45 <= x[1] <= l + 0.05: continue
+            on = [i for i in range(int((x[1] + 0.02) * 100), min(len(r), int((x[1] + 0.35) * 100))) if r[i] > room + 8]
+            if len(on) >= 8 and max(r[i] for i in on) < top - 14 and not any(on[0] / 100 < y[1] and y[0] < on[-1] / 100 and y[1] - y[0] > 0.15 for y in blobs if y != x): out.append((on[0] / 100, (on[-1] + 1) / 100))
+    return out
+
 def word_blobs(f, ws):
     b = voice_blobs(f, ws)
-    return sorted(b + last_hiss(f, ws, b) + stop_tail(f, ws, b) + first_hiss(f, ws, b) + mid_hiss(f, ws, b))
+    return sorted(b + last_hiss(f, ws, b) + stop_tail(f, ws, b) + first_hiss(f, ws, b) + mid_hiss(f, ws, b) + edge_hiss(f, ws, b) + soft_nasal(f, ws, b))
 
 def voice_blobs(f, ws):
     r = level(f)
