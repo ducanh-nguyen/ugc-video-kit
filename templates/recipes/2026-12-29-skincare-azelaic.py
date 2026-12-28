@@ -42,9 +42,9 @@ shots = [(V(1, f"He holds two tubes side by side {NEAR}, one in each hand: in on
 ZF = lambda L: f"[0-{L}s: the phone is held by hand and stays close, natural micro-shake]."
 FX = lambda L: f"[0-{L}s: the camera is fixed on a tripod: no zoom, no pan, no shake]."
 GH = "The flat green backdrop stays plain and even from the first frame to the last; the whole head stays inside the picture; small natural hand gestures at chest height, the hands never touch the edges or cover the face."
-# Owner's script 2026-12-28, word for word ("keep as is word for word"); only three transcript slips are fixed and told: s2 "works should take", "clear as gloves"; s14 "tolerance choosing".
+# Owner's script 2026-12-28, word for word, no slip corrected ("follow my exact script please"): s2 "works should take", "clear as gloves"; s14 "tolerance choosing" stay as sent.
 lines = [("s1", 2, "Finally, a viral skincare trend I can actually get behind as a skincare researcher who's been practicing for nine years.", FX, GH, None),
- ("s2", 4, "I am going to explain exactly how this azelaic acid and tretinoin combination works to take your skin from textured with dark spots to clear as glass.", FX, GH, None),
+ ("s2", 4, "I am going to explain exactly how this azelaic acid and tretinoin combination works should take your skin from textured with dark spots to clear as gloves.", FX, GH, None),
  ("s3", 2, "Then I will explain how to incorporate these into your daily skincare routine.", FX, GH, None),
  ("s4", 3, "Azelaic acid prevents pigment from being created in the first place because it blocks the tyrosinase enzyme.", FX, GH, None),
  ("s5", 2, "Tretinoin fades dark spots by a different but complementary mechanism. It enhances turnover and shedding of already pigmented cells.", FX, GH, None),
@@ -56,7 +56,7 @@ lines = [("s1", 2, "Finally, a viral skincare trend I can actually get behind as
  ("s11", 4, "First off, the most common side effect is irritation.", FX, GH, None),
  ("s12", 3, "So we want to reduce this by just starting azelaic acid in the morning every morning.", FX, GH, None),
  ("s13", 2, "After a few weeks, once you feel like your skin has acclimated to the azelaic acid, you can start introducing tretinoin every third night.", FX, GH, None),
- ("s14", 4, "Build up tolerance to using tretinoin nightly.", FX, GH, None),
+ ("s14", 4, "Build up tolerance choosing tretinoin nightly.", FX, GH, None),
  ("s15", 3, "And it's okay if you don't get to that point and you could only tolerate it every third night or every other night.", FX, GH, None),
  ("s16", 2, "Follow both with moisturizer of choice.", FX, GH, None),
  ("s17", 3, "Azelaic acid seals moisture into the skin to heal a damaged skin barrier. It also has a soothing effect.", FX, GH, None),
@@ -75,7 +75,7 @@ for l in lines: talk.setdefault(l[1], []).append(l[2])
 rows = [(f["n"], "talking" if f["n"] in talk else "overlay", " / ".join(talk.get(f["n"], [])) or "cutaway", G(a), "as in the photo", "as in the photo", "as in the photo", "as in the action") for f, a in shots]
 slug = f"azelaic-{K}"
 finish(slug, "Azelaic acid and tretinoin", [f for f, _ in shots], lines, cs, cues,
- "Finally,viral,azelaic,acid,tretinoin,textured,dark,spots,clear,glass,routine,pigment,blocks,tyrosinase,turnover,shedding,acne,pores,bacteria,penetration,bang,buck,collagen,anti-aging,irritation,morning,third,night,nightly,tolerance,moisturizer,Cicaplast,barrier,soothing,helpful", rows,
+ "Finally,viral,azelaic,acid,tretinoin,textured,dark,spots,clear,gloves,routine,pigment,blocks,tyrosinase,turnover,shedding,acne,pores,bacteria,penetration,bang,buck,collagen,anti-aging,irritation,morning,third,night,nightly,tolerance,moisturizer,Cicaplast,barrier,soothing,helpful", rows,
  ("woven tray with the three tubes", "a small round woven tray", f"On the tray: exactly three tubes lying side by side, {AZ}; {TR}; {CI}, nothing else.", "tray"),
  ("two tubes", "two tubes side by side, one in each hand,", f"Exactly two tubes: {AZ}; and {TR}.", "tubes"))
 # Overlays (owner 2026-12-28: "should have a UGC style like the inspiration video", then "for the claires overlay are all good"): the speaker is cut out SMALL over a full-screen moving picture or chart in every
