@@ -24,7 +24,7 @@ for t in (IDENT, IQ, VOICE, NEG, BG, REAL, VOICE0):
     assert not re.search(r"\b(American|suit|Miami|rolex|watch)\b", t, re.I), t[:80]
 
 _P = json.load(open(os.path.join(KIT, "assets", "cast", "presets.json"), encoding="utf-8"))
-CHARS = {p["key"]: dict(preset=name, face="assets/cast/" + p["face"], cta=p.get("cta"), cta_words=p.get("cta_words"), **p["pack"]) for name, p in _P.items() if isinstance(p, dict) and p.get("pack")}
+CHARS = {p["key"]: dict(preset=name, face="assets/cast/" + p["face"], cta=p.get("cta"), cta_words=p.get("cta_words"), caption_shadow=p.get("caption_shadow"), **p["pack"]) for name, p in _P.items() if isinstance(p, dict) and p.get("pack")}
 FILES_EXTRA = {"american-2": "assets/brand/book-99-healthy-swaps.jpg", "american-10": "assets/brand/book-99-healthy-swaps.jpg", "japanese-grandma": "assets/brand/cover-japanese-grandma.jpg"}
 
 def gender(t, g):
@@ -431,7 +431,7 @@ for slug, p in allp.items():
     print(f"SKINCARE_CHECK {slug}: " + ("clean" if not left else "STILL HAS " + ", ".join(left) + " (fix the recipe file before photos)"))
 
 for slug, p in allp.items():
-    if slug.split("-", 1)[1] in ("mexican-grandma", "greek-grandma", "korean-chef"):
+    if slug.split("-", 1)[1] in ("mexican-grandma", "greek-grandma", "korean-chef", "japanese-chef"):
         for f in p["frames"]:
             if not f.get("manual") and "\n\nIMAGE QUALITY:" in f["prompt"]: f["prompt"] = f["prompt"].replace("\n\nIMAGE QUALITY:", "\n\n" + NEWFACE + "\n\nIMAGE QUALITY:", 1)
     for c in p["clips"]:

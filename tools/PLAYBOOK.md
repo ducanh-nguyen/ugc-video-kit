@@ -877,6 +877,7 @@ Claude does this from the server with `tools/ml_phone.py` (Multilogin API + adb)
   | MEXICAN GRANDMA | Mexican | Mexico |
   | KOREAN CHEF | Korean | Korea |
   | JAPANESE GRANDMA | Japanese | Japan |
+  | JAPANESE CHEF (replaces KOREAN CHEF from 2026-12-28) | Japanese | Japan |
 
   - Visual (owner 2026-12-22, default): the character holds the FINISHED dish up at the lens and says the CTA: two dish photos (whole dish / one served plate), lines 1 + 3 on the first, 2 + 4 on the second; no iPad, no book (Mistakes log 2026-12-22).
   - The word follows the CHARACTER, not the script's hook or dish (AMERICAN 2 says "Hawaiian" even when the hook is "Michelin chefs will never tell you").

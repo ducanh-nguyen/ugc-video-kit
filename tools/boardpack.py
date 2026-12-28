@@ -13,10 +13,10 @@ from PIL import Image
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REVIEW = os.environ.get("KIT_REVIEW_DIR", "/root/review")
 batch = sys.argv[1] if len(sys.argv) > 1 else open(f"{KIT}/.batch").read().strip()
-CATS = [("food", "Food", ["korean-chef", "mexican-grandma", "greek-grandma", "japanese-grandma", "american-2", "american-10"]),
+CATS = [("food", "Food", ["korean-chef", "japanese-chef", "mexican-grandma", "greek-grandma", "japanese-grandma", "american-2", "american-10"]),
         ("health", "Health", ["georgian-man", "sardinian-man", "japanese-man"]),
         ("skin", "Skin", ["claire", "joon", "naomi"])]
-NAMES = {"korean-chef": "Korean Chef", "mexican-grandma": "Mexican Grandma", "greek-grandma": "Greek Grandma",
+NAMES = {"korean-chef": "Korean Chef", "japanese-chef": "Japanese Chef", "mexican-grandma": "Mexican Grandma", "greek-grandma": "Greek Grandma",
          "japanese-grandma": "Japanese Grandma", "american-2": "American 2", "american-10": "American 10",
          "georgian-man": "Georgian Man", "sardinian-man": "Sardinian Man", "japanese-man": "Japanese Man",
          "claire": "Claire", "joon": "Joon", "naomi": "Naomi"}

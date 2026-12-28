@@ -601,5 +601,43 @@
     "Black people"
    ]
   }
+ },
+ "JAPANESE CHEF": {
+  "face": "japanese-chef.jpg",
+  "gender": "m",
+  "country": "Japan",
+  "cuisine": "Japanese",
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a light Japanese accent.",
+  "key": "japanese-chef",
+  "pack": {
+   "g": "m",
+   "pace": 3.0,
+   "book": "99 Healthy Japanese Recipes",
+   "cuisine": "Japanese",
+   "outfit": "A crisp white Japanese sushi chef jacket with a cross-over wrap front and thin black piping along the collar edge, long sleeves with the cuffs turned back once, a black bib apron over it with black straps over both shoulders, and a plain wide white cotton headband tied across his forehead below his black swept-back hair. No embroidery, no names, no logos, no jewellery, no watch.",
+   "outfit_short": "white wrap-front sushi chef jacket with black piping, black bib apron, plain white headband",
+   "sleeves": "white chef jacket sleeves with the cuffs turned back once",
+   "env": "Exclusive, minimalist Tokyo omakase restaurant at night. Smooth black stone wall with a soft line of warm hidden light, a flawless pale cypress counter, one subtle brushed-brass detail, and one elegant, softly glowing deep-red paper lantern without writing behind his shoulder. Softly out of focus, spacious, uncluttered and darker than his face. No rustic planks, no street stall, no curtain, no plate shelves, no grey plaster walls, no other people.",
+   "xmas": "",
+   "counter": "flawless pale cypress counter",
+   "island": "flawless pale cypress counter",
+   "stove": "black gas range",
+   "oven": "stainless steel oven",
+   "fridge": "stainless steel fridge",
+   "bookdish": "a Japanese home-cooked dish (grilled salmon with rice, miso soup and pickles)",
+   "nat": [
+    "Japan",
+    "Japanese",
+    "Japanese people"
+   ]
+  },
+  "cta": [
+   "Want more simple Japanese recipes like this?",
+   "My recipe cookbook has 99 simple Japanese recipes for you to try.",
+   "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below.",
+   "Follow and comment yes for more recipes like this."
+  ],
+  "caption_shadow": "strong"
  }
 }
