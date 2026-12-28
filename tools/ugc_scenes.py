@@ -88,6 +88,42 @@ def plan():   # line -> (background, small speaker w, x, bottom)
      17:(('clip',BALM,T(["cicaplast balm B5+"],200,72)),460,0,1560), 18:(('clip',GEL,T(["soothing while your","skin gets used to it"],250,68)),480,0,1560),
      19:(('clip',NIGHT,T(["for non-tretinoin nights"],200,66)),440,0,1580)}
 BOX={SPOTS:(110,50,1080,1774),GEL:(130,190,1050,1826),NIGHT:(40,80,1040,1858)}   # part of the clip to show; a job can set its own in edit.scene_box {"27": [x0,y0,x1,y1]}
+def hook(job,h):
+    """The inspo's hook, own words and pictures (owner flags 2026-12-28: "Double-check the hook matches the inspo video"): line 1 = crowded products on top, the three tubes below, small speaker
+    upper left with a quote; line 2 = the woman's selfie, then from h["split"] (seconds in the raw clip 2, the word "your") a gradient with textured skin on top and clear skin below.
+    edit.hook = {"shelf": 19, "spots": 14, "clear": 20, "split": 5.76, "top": [x0,y0,x1] and "tubes": [x0,y0,x1] on a 1080-wide picture, "quote": [...], "text": [...], "labels": [...]}"""
+    import cv2,subprocess,numpy as np
+    D=os.path.join(job,'input','cards'); fr=lambda n:cv2.imread(os.path.join(job,'frames',f'F{n:02d}.png')); cl=lambda n:os.path.join(job,'takes',f'C{n:02d}.mp4')
+    def wide(im): return cv2.resize(im,(W,round(im.shape[0]*W/im.shape[1])),interpolation=cv2.INTER_CUBIC)
+    def move(im,b,w,hh,t,T,z=.07,ph=0.):   # slow push in with a little hand sway, like a phone held over the products
+        k=w/(b[2]-b[0])*(1+.02+z*t/T); cx=(b[0]+b[2])/2+3*math.sin(1.7*t+ph); cy=b[1]+hh*(b[2]-b[0])/w/2+3*math.sin(1.1*t+1+ph)
+        return cv2.warpAffine(im,np.float32([[k,0,w/2-k*cx],[0,k,hh/2-k*cy]]),(w,hh),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+    def png(lines,y,z,x,name): im=Image.new('RGBA',(W,H),(0,0,0,0)); text(im,lines,y,z,x=x); q=os.path.join(D,name); im.save(q); return cv2.imread(q,-1).astype(np.float32)
+    def lay(f,t): a=t[...,3:]/255; return (t[...,:3]*a+f*(1-a)).astype(np.uint8)
+    def run(n,name,draw):
+        c=cv2.VideoCapture(cl(n)); fps=c.get(5) or 24; N=int(c.get(7)); out=os.path.join(D,name)
+        p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',f'{fps}','-i','-','-c:v','libx264','-preset','veryfast','-crf','12','-pix_fmt','yuv420p',out],stdin=subprocess.PIPE)
+        for i in range(N): p.stdin.write(draw(i/fps,N/fps).tobytes())
+        p.stdin.close(); p.wait() and sys.exit('hook failed: '+out); return 'input/cards/'+name
+    ok,tub=cv2.VideoCapture(cl(SHELF)).read(); shelf=wide(fr(h['shelf'])); TOP=770; tq=png(h['quote'],h.get('quote_y',330),62,730,'text01.png')
+    def one(t,T): f=np.vstack([move(shelf,h['top'],W,TOP,t,T),move(tub,h['tubes'],W,H-TOP,t,T,ph=2.)]); return lay(f,tq)
+    b1=run(1,'hook01.mp4',one)
+    tx=png(h['text'],190,66,540,'text02.png'); g=np.array(grad((255,186,160),(214,120,190)))[...,::-1].copy(); pan=[(wide(fr(h['spots'])),50,h.get('spots_box',[300,380,1080])),(wide(fr(h['clear'])),1000,h.get('clear_box',[300,380,1080]))]; PW,PH=780,840; X=270
+    lb=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(lb)
+    for (im,y,b),s in zip(pan,h['labels']):
+        f=F(44,800); w=d.textlength(s,font=f); d.rounded_rectangle([X+PW-w-66,y+24,X+PW-22,y+96],24,fill=(255,255,255,240)); d.text((X+PW-44-w/2,y+60),s,font=f,fill=(120,40,84),anchor='mm')
+    q=os.path.join(D,'labels02.png'); lb.save(q); lb=cv2.imread(q,-1).astype(np.float32); sp=cv2.VideoCapture(cl(SPOTS)); bx=(h.get('selfie_box') or BOX[SPOTS]); last=[None]
+    m=Image.new('L',(PW,PH),0); ImageDraw.Draw(m).rounded_rectangle([0,0,PW-1,PH-1],30,fill=255); m=np.array(m)[...,None]/255.
+    def two(t,T):
+        if t<h['split']:
+            ok,f=sp.read()
+            if ok: last[0]=cv2.resize(f[bx[1]:bx[3],bx[0]:bx[2]],(W,H),interpolation=cv2.INTER_CUBIC)
+            return lay(last[0],tx)
+        f=g.copy(); u=t-h['split']
+        for im,y,b in pan: f[y:y+PH,X:X+PW]=(move(im,b,PW,PH,u,T-h['split'],.05)*m+f[y:y+PH,X:X+PW]*(1-m)).astype(np.uint8)
+        return lay(f,lb)
+    b2=run(2,'hook02.mp4',two)
+    return {'1':dict(w=h.get('w1',400),x=0,bottom=770,bg=b1),'2':dict(w=h.get('w2',440),x=0,bottom=1560,bg=b2)}
 def main(job):
     pf=os.path.join(job,'input','pack.json'); p=json.load(open(pf,encoding='utf-8')); e=p['edit']; D=os.path.join(job,'input','cards'); os.makedirs(D,exist_ok=True); K={}
     for n,(bg,w,x,b) in plan().items():
@@ -97,9 +133,15 @@ def main(job):
             bx=(e.get('scene_box') or {}).get(str(c)) or BOX.get(c); bx and v.update(box=list(bx))
         else: bg.save(os.path.join(D,f'scene{n:02d}.png')); v['bg']=f'input/cards/scene{n:02d}.png'
         K[str(n)]=v
+    if e.get('hook'): K.update(hook(job,e['hook']))
     e['keyed']=K; e['skip']=[SHELF,SPOTS,GEL,NIGHT,BALM]
     # word captions as in the inspo: low, on the small speaker's chest (never the face), strong shadow for the pale charts, until the CTA.
     # final_check.py and pausefix.py read the FIRST zone's start as the CTA start (pauses after it are not checked): the 9000 s entry keeps that check on.
     c=p.setdefault('captions',{}); c['shadow']='strong'; c['zones']=[{'start':9000,'end':9001,'y':1320},{'start':0,'end':{'clip':e.get('cta_clip',20),'at':'start'},'y':1440}]
+    if e.get('hook'): c['zones'].insert(1,{'start':{'clip':2,'word':e['hook'].get('word','your'),'offset':-.05},'end':{'clip':3,'at':'start'},'y':935,'tag':'hook'})   # between the two pictures, never over a face
     json.dump(p,open(pf,'w',encoding='utf-8'),ensure_ascii=False,indent=1); print('UGC_SCENES',os.path.basename(job),len(K),'scenes')
-if __name__=='__main__': [main(j) for j in sys.argv[1:]]
+def hook_only(job):   # "--hook JOB...": redo only the hook; hand-set speaker places and caption heights of the other scenes stay (Joon lost his in a full redo, 2026-12-28)
+    pf=os.path.join(job,'input','pack.json'); p=json.load(open(pf,encoding='utf-8')); e=p['edit']; e['keyed'].update(hook(job,e['hook'])); z=[q for q in p['captions']['zones'] if q.get('tag')!='hook']
+    z.insert(1,{'start':{'clip':2,'word':e['hook'].get('word','your'),'offset':-.05},'end':{'clip':3,'at':'start'},'y':935,'tag':'hook'}); p['captions']['zones']=z
+    json.dump(p,open(pf,'w',encoding='utf-8'),ensure_ascii=False,indent=1); print('HOOK_ONLY',os.path.basename(job))
+if __name__=='__main__': [hook_only(j) for j in sys.argv[2:]] if sys.argv[1:2]==['--hook'] else [main(j) for j in sys.argv[1:]]
