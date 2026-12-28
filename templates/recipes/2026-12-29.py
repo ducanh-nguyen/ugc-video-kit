@@ -110,7 +110,7 @@ s = [(T(1, UP(f"{PIZ}, on a wooden board,") + " with both hands, tilted toward i
  (T(19, UP(f"a wooden board with {PIZ}, cut into six pieces,") + " with both hands, tilted toward it.", "cut potato pizza", f"On the board: {PIZ}, cut into exactly six pieces." + SCALE("pizza"), "Proud, satisfied smile straight into the lens."), "holds the cut potato pizza")]
 lines = [("p1", 1, f"In {PLACE}, we make crispy potato pizzas with no cheese and no sauce.", SUPER("crispy potato pizza", "golden potato slices", "the crisp golden potatoes glisten", 1, 2.5), f"He holds the board still with both hands; {NOEAT}. The same one pizza, only larger; the camera never pulls back.", None),
  ("p2", 2, "So let me show you how to make them.", ZT("potato"), "He holds both still.", None),
- ("p3", 3, "Three cups of flour, one cup of water and a good pinch of salt.", ZT("flour and the water"), "One hand pours the water slowly; the other stays on the rim.", None),
+ ("p3", 3, "Three cups of flour, one cup of water and a good pinch of salt.", ZT("flour and the water"), "One hand pours the water slowly; the other stays on the rim the whole time and never picks anything up. Exactly one measuring cup in the whole clip; no second cup, glass or jug ever comes in.", None),
  ("p4", 4, "Mix it up, then work it on the counter for about five minutes until it's smooth.", ZT("dough"), "Both hands knead the one ball slowly.", None),
  ("p5", 6, "Cut it in six, ball it up and let it rest for 30 minutes.", ZT("dough ball"), "He holds the ball and the board still.", None),
  ("p6", 7, "Don't skip this, it's what lets you stretch them so thin.", ZT("dough ball"), "His raised finger makes one small warning wave; the palm holds the ball still.", None),
