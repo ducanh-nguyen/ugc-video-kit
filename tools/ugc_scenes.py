@@ -85,7 +85,7 @@ def plan():   # line -> (background, small speaker w, x, bottom)
      9:(chart({(1,2)}),560,0,1500), 10:(chart({(1,3)}),560,0,1330), 11:(ampm(),600,240,1640), 12:(ampm({(0,1)}),560,510,1640),
      13:(cal("tretinoin: every 3rd night",every3),640,220,1720), 14:(cal("then build up to nightly",set(range(2,9,3))|set(range(9,14,2))|set(range(14,21))),640,220,1720),
      15:(cal("every other night is ok too",set(range(1,21,2))),640,220,1720), 16:(ampm({(0,2),(1,2)}),560,0,1640),
-     17:(('clip',BALM,T(["cicaplast","balm B5+"],1420,76,x=770)),460,0,1560), 18:(('clip',GEL,T(["soothing while your","skin gets used to it"],250,68)),480,0,1560),
+     17:(('clip',BALM,T(["cicaplast balm B5+"],200,72)),460,0,1560), 18:(('clip',GEL,T(["soothing while your","skin gets used to it"],250,68)),480,0,1560),
      19:(('clip',NIGHT,T(["for non-tretinoin nights"],200,66)),440,0,1580)}
 BOX={SPOTS:(110,50,1080,1774),GEL:(130,190,1050,1826),NIGHT:(40,80,1040,1858)}   # part of the clip to show; a job can set its own in edit.scene_box {"27": [x0,y0,x1,y1]}
 def main(job):
@@ -98,5 +98,8 @@ def main(job):
         else: bg.save(os.path.join(D,f'scene{n:02d}.png')); v['bg']=f'input/cards/scene{n:02d}.png'
         K[str(n)]=v
     e['keyed']=K; e['skip']=[SHELF,SPOTS,GEL,NIGHT,BALM]
+    # word captions as in the inspo: low, on the small speaker's chest (never the face), strong shadow for the pale charts, until the CTA.
+    # final_check.py and pausefix.py read the FIRST zone's start as the CTA start (pauses after it are not checked): the 9000 s entry keeps that check on.
+    c=p.setdefault('captions',{}); c['shadow']='strong'; c['zones']=[{'start':9000,'end':9001,'y':1320},{'start':0,'end':{'clip':e.get('cta_clip',20),'at':'start'},'y':1440}]
     json.dump(p,open(pf,'w',encoding='utf-8'),ensure_ascii=False,indent=1); print('UGC_SCENES',os.path.basename(job),len(K),'scenes')
 if __name__=='__main__': [main(j) for j in sys.argv[1:]]
