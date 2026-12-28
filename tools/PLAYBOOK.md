@@ -435,6 +435,19 @@ Tool: `tools\talking-clip-cut\cove-style\cove_subs.py` with the fonts Inter Tigh
 
 ---
 
+### 12a-2. Topaz on the Shadow PC, between approval and posting (owner, 2026-12-28: "videos are being done, approved, and get rendered by Topaz")
+
+**State 2026-12-28: built and rehearsed with a stand-in for Topaz. NOT LIVE until a real video has come back from the Shadow PC and the owner has said it looks good. Until then post the normal finals and queue nothing.** When it is live, change this line.
+
+1. The owner's OK at STOP 2 (chat, or "Mark good to go" on the board: read `good` and `flags`) is the start sign. Then `python3 tools/topaz.py add <job> [<job>...]`, in posting order. Never add a video that is not approved.
+2. Run `tools/topaz.py wait` as a BACKGROUND task. `TOPAZ_READY`: post as in 12b. `TOPAZ_OFFLINE`: ask the owner to start the Shadow PC (it only works while that PC is on and signed in). `TOPAZ_FAILED`: read the reason in `topaz.py status` and `/root/topaz/worker.log`, then `topaz.py retry <job>`.
+3. `social_post.py` sends `final/<slug>_topaz_1080p60.mp4` by itself for every platform, and refuses a queued video until Topaz is done. To post the normal final instead: `topaz.py skip <job>`. A final rendered again after Topaz must be added again.
+
+- About 14 minutes a video on the Shadow PC (owner's test 2026-12-20), one at a time.
+- Settings are the owner's Topaz + HandBrake guide: Chronos Fast v3 60 fps replacing duplicate frames, Proteus v4 auto with original detail 20, then 6500 kbps 2-pass here on the server (HandBrake is not needed). They sit in `tools/topaz.py` (`FI`, `UP`), so nothing changes on the Shadow PC when they change.
+- Checked before a result is accepted: size, 60 fps, length, and that the picture matches the approved final. The approved final is never changed.
+- The Shadow PC runs `tools/topaz_worker.ps1`. Its SSH key may only run `topaz.py gate`. Topaz stays on 6.0.3: later versions may drop the command-line tool.
+
 ### 12b. Posting through Upload-Post (optional; user, 2026-12-19: "just build it, and then I'll just test one account or two accounts or three accounts")
 
 `tools/social_post.py` posts finished videos to Instagram, Facebook Pages, Threads, TikTok and YouTube through upload-post.com. It is a test on new accounts. It runs automatically after STOP 2 (user, 2026-12-19: "for the videos to be automatically posted").
