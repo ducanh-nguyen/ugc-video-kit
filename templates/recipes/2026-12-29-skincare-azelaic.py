@@ -22,6 +22,11 @@ def GS(n, comp, look="Looking straight into the lens, speaking."):   # to be cut
     return f
 def CU(n, comp):
     return photo(n, "MACRO CLOSE-UP, the phone only 10-15 cm away, the subject fills the whole picture edge to edge: " + comp + " Exactly two hands at most, five normal fingers each, short natural nails, no rings; nothing floats. Soft natural window light. Vertical 9:16.", "cutaway")
+def WOMAN(n, who, comp, env, outfit):   # owner 2026-12-28: "use a different woman in the overlay": the full-screen picture behind the cut-out speaker is never the speaker
+    f = photo(n, "UGC PHONE SELFIE of a skincare routine, front camera, vertical, very close: " + comp + " Mouth closed, she is not talking. Natural skin with visible pores, no makeup, never smoothed. Exactly two hands at most, five normal fingers each, short natural nails, no rings. No text anywhere. Vertical 9:16.", "cutaway", outfit=outfit, env=env)
+    a, b = f["prompt"].split("\n\nIMAGE QUALITY:", 1)
+    f["prompt"] = f"Photo {n}:\n\nIDENTITY:\nThe person in this picture is NOT the person in the attached photo. Ignore the attached photo completely: do not copy its face, hair, skin, age, gender, clothes or room. Draw a completely different, invented person: {who}. An ordinary woman, nobody famous.\n\nIMAGE QUALITY:" + b
+    return f
 NEAR = "right up at the lens, large in the lower half of the picture, the label facing the camera"
 shots = [(V(1, f"He holds two tubes side by side {NEAR}, one in each hand: in one hand {AZ}; in the other hand {TR}. Exactly two tubes.", "Bright, convinced look straight into the lens, speaking.", held=True), "holds the two tubes at the lens"),
  (GS(2, "One open hand is raised beside his chest, palm up, as if presenting something next to him; the other arm hangs down."), "open hand, over the charts"),
@@ -34,16 +39,16 @@ shots = [(V(1, f"He holds two tubes side by side {NEAR}, one in each hand: in on
  (V(9, "The fingertips of one hand smooth white moisturizer over his cheek; the other hand holds one small plain white open jar of white cream at the bottom of the picture. No words on the jar."), "smooths moisturizer on the cheek"),
  (V(10, f"He holds {CI} upright in one hand {NEAR}. Exactly one tube; the other hand is out of the picture.", held=True), "holds the Cicaplast tube at the lens"),
  (V(11, f"A stroke of thick white cream sits on his cheek and one fingertip starts to spread it; the other hand holds {CI} at the bottom of the picture. Exactly one tube.", "Calm, relieved look straight into the lens, speaking."), "spreads the balm on the cheek"),
- (V(12, "LATE NIGHT, different light from the attached photo: no daylight at all, the window is black, the room behind is dim, and one small warm yellow lamp at the side lights his face with a golden glow and soft shadows. His hair is held back with a soft plain white cotton headband, and the top edge of the picture cuts through the headband; both hands pat white cream on his cheeks. Nothing held in the hands.", "Cosy, ready-for-bed look straight into the lens, speaking."), "pats the balm on at night"),
+ (WOMAN(12, "a woman of about 30 with deep dark brown skin, full lips, thick natural eyebrows and a round face, her hair completely wrapped in a mint green towel", "she looks into the phone and pats a thin layer of white cream onto both cheeks with her fingertips; soft white streaks of cream are visible on her cheeks. Her face fills the picture, the towel touches the top edge.", "A small home bathroom late at night, dark window, one warm yellow lamp at the side, softly blurred.", "A plain cream-coloured cotton bathrobe."), "another woman pats the balm on at night"),
  (noperson(13, f"MACRO CLOSE-UP of the small wooden shelf in the bathroom, straight on, the phone 25 cm away: exactly three tubes stand upright side by side, large, filling the lower two thirds of the picture: on the left {AZ}; in the middle {TR}; on the right {CI}. Above them only the soft, blurred bathroom wall. Every word sharp and spelled exactly. Soft window light.", ch["env"]), "the three tubes on the shelf"),
- (CU(14, f"the skin of a cheek, not the whole face: uneven texture, open pores and a few small flat brown dark spots, ordinary and healthy. Same skin tone and age as the attached face photo. No hands, no cream."), "texture and dark spots, close-up"),
- (CU(15, "ONLY one cheek of the person in the attached photo, filling the whole picture: the top edge cuts just under the eye, the bottom edge cuts at the corner of the mouth, the left edge cuts at the nose. NO eyes, no forehead, no hair on top, no neck, no room and no wall in the picture. One index fingertip comes in from the side and spreads a thin layer of clear-white gel cream on that cheek; pores, fine lines and the wet shine of the gel are visible. Same skin tone and age as the attached photo. One hand only."), "gel cream goes on the cheek"),
+ (WOMAN(14, "a woman of about 27 with warm light brown skin, dark brown eyes, a slim face and long dark curly hair pulled back with a claw clip", "she turns her face a little to the side to show her cheek to the phone. On the cheek and jaw: uneven texture, open pores, a few small pimples and several small flat brown dark spots, ordinary and healthy. No cream, no hands. Her face fills the right two thirds of the picture, her hair touches the top edge.", "A simple bedroom in soft daylight, a pale curtain and an unmade bed softly blurred behind her.", "A plain heather-grey T-shirt."), "another woman shows texture and dark spots"),
+ (WOMAN(15, "a woman of about 35 with light skin, many freckles, green eyes, a square jaw and short copper-red hair held back by a wide sky-blue terry headband", "she spreads a thick layer of white balm over one cheek with the fingertips of one hand; the white balm is clearly visible on both cheeks and on her nose. She looks calmly at herself in the phone. Her face fills the picture, the headband touches the top edge.", "A bright home bathroom in the morning, white wall and a green plant softly blurred.", "A plain white cotton T-shirt."), "another woman spreads the balm on her cheeks"),
  (CU(16, f"ONLY two hands and one tube, filling the whole picture, seen from slightly above: NO face, no head, no hair, no body and no room in the picture, behind the hands only a soft blurred black shirt. One hand squeezes {CI}; a short ribbon of thick white balm comes out of its open tip onto the index fingertip of the other hand. Exactly one tube."), "squeezes the balm onto a fingertip")]
 ZF = lambda L: f"[0-{L}s: the phone is held by hand and stays close, natural micro-shake]."
 FX = lambda L: f"[0-{L}s: the camera is fixed on a tripod: no zoom, no pan, no shake]."
 GH = "The flat green backdrop stays plain and even from the first frame to the last; the whole head stays inside the picture; small natural hand gestures at chest height, the hands never touch the edges or cover the face."
-# Owner's script 2026-12-28. The credential, the product name in s17 and three transcript slips are open with the owner: see the STOP 1 note; s1, s2, s14 and s17 are set before the clips.
-lines = [("s1", 1, "Finally, a viral skincare trend I can actually get behind.", ZF, "He keeps both tubes still at the lens.", None),
+# Owner's script 2026-12-28, word for word ("keep as is word for word"); only three transcript slips are fixed and told: s2 "works should take", "clear as gloves"; s14 "tolerance choosing".
+lines = [("s1", 1, "Finally, a viral skincare trend I can actually get behind as a skincare researcher who's been practicing for nine years.", ZF, "He keeps both tubes still at the lens.", None),
  ("s2", 2, "I am going to explain exactly how this azelaic acid and tretinoin combination works to take your skin from textured with dark spots to clear as glass.", FX, GH, None),
  ("s3", 4, "Then I will explain how to incorporate these into your daily skincare routine.", FX, GH, None),
  ("s4", 3, "Azelaic acid prevents pigment from being created in the first place because it blocks the tyrosinase enzyme.", FX, GH, None),
@@ -59,16 +64,17 @@ lines = [("s1", 1, "Finally, a viral skincare trend I can actually get behind.",
  ("s14", 2, "Build up tolerance to using tretinoin nightly.", FX, GH, None),
  ("s15", 8, "And it's okay if you don't get to that point and you could only tolerate it every third night or every other night.", ZF, "He holds the tube still; the open hand moves a little.", None),
  ("s16", 9, "Follow both with moisturizer of choice.", ZF, "The fingertips keep smoothing the cream slowly; the jar stays still.", None),
- ("s17", 10, "Cicaplast seals moisture into the skin to heal a damaged skin barrier. It also has a soothing effect.", ZF, "He holds the tube still.", None),
+ ("s17", 10, "Azelaic acid seals moisture into the skin to heal a damaged skin barrier. It also has a soothing effect.", ZF, "He holds the tube still.", None),
  ("s18", 11, "This can be helpful when your skin's first getting acclimated to tretinoin.", ZF, "The fingertip spreads the balm slowly; the tube stays still.", None),
- ("s19", 12, "I would apply it nightly on your non-tretinoin nights to combat any tretinoin-induced irritation.", ZF, "Both hands keep patting softly.", None)]
+ ("s19", 4, "I would apply it nightly on your non-tretinoin nights to combat any tretinoin-induced irritation.", FX, GH, None)]
 def QS(what): return f"{what}; the camera stays close with natural handheld micro-shake"
 cs = [("shelf", 13, 4, "the camera glides very slowly closer to the three tubes", "Exactly three tubes; every label stays as in the photo; no hands, no person."),
- ("spots", 14, 4, QS("soft window light moves slowly over the skin"), "No hands; the skin and its spots stay exactly the same."),
- ("gel", 15, 4, QS("the fingertip spreads the thin gel cream slowly"), "One finger only; the layer stays thin."),
+ ("spots", 14, 4, QS("she turns her cheek a little more to the phone"), "She does not talk, her mouth stays closed; her skin and its spots stay exactly the same."),
+ ("gel", 15, 4, QS("her fingertips spread the white balm slowly over her cheek"), "She does not talk, her mouth stays closed; one hand only."),
+ ("night", 12, 4, QS("her fingertips pat the white cream softly onto her cheeks"), "She does not talk, her mouth stays closed; two hands only."),
  ("balm", 16, 4, QS("the white balm comes slowly out onto the fingertip"), "One tube, two hands; the label stays as in the photo.")]
 cues = [("spots", W("s2", "textured"), W("s2", "clear"), 0.3), ("shelf", W("s3", "daily"), S("s4", 0.0), 0.3, "jf"),
- ("gel", W("s9", "penetration"), W("s9", "bang"), 0.3), ("balm", W("s17", "heal"), W("s17", "soothing"), 0.3)]
+ ("gel", W("s18", "helpful"), W("s18", "acclimated"), 0.3), ("balm", W("s17", "heal"), W("s17", "soothing"), 0.3) , ("night", W("s19", "nightly"), W("s19", "combat"), 0.3)]
 talk = {}
 for l in lines: talk.setdefault(l[1], []).append(l[2])
 rows = [(f["n"], "talking" if f["n"] in talk else "overlay", " / ".join(talk.get(f["n"], [])) or "cutaway", G(a), "as in the photo", "as in the photo", "as in the photo", "as in the action") for f, a in shots]
