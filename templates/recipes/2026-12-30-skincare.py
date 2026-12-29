@@ -6,7 +6,7 @@ SKN = "real skin at his age, pores and fine lines visible, no makeup, never smoo
 def V(n, comp, look="Looking straight into the lens, speaking.", held=False):
     D = ("FRAMING FIRST (owner: NO dead space above the head): the phone is held much too close, about 20 cm from his face. The top edge of the frame cuts across the top of his forehead at the hairline, so the top of his head and most of his hair are completely outside the picture; "
          "there is no wall, mirror, shelf or ceiling above him. His eyes are in the top fifth of the frame" + (" and his chin is above the middle. The held item is even closer to the lens than his face: it covers his chest and fills the bottom half of the frame. " if held else ", his face from hairline to chin fills more than half of the picture height, his cheeks nearly reach the side edges and the picture ends at his collarbones. "))
-    f = photo(n, D + f"{comp} {look} {SKN}. Only a thin strip of the bathroom shows left and right. Exactly two hands at most, five normal fingers each, short natural nails, no rings. Vertical 9:16.", "talking")
+    f = photo(n, D + f"{comp} {look} {SKN}. The bathroom beside the face is in focus and shows several everyday things of this home on both sides. Exactly two hands at most, five normal fingers each, short natural nails, no rings. Vertical 9:16.", "talking")
     f["framing"] = "inspo"
     f["prompt"] += "\n\nFINAL FRAMING CHECK: the top edge of the picture cuts across the hairline; the top of the head is NOT in the picture and nothing of the room is visible above it."
     return f
