@@ -489,6 +489,8 @@ Claude does this from the server with `tools/ml_phone.py` (Multilogin API + adb)
 6. **Never waste phone data and minutes (owner):** switch each phone off as soon as its share is done (`ml_phone.py off NAME`). Stuck after two tries = switch it off and tell the owner which video to share by hand. `on` also arms a timer that switches everything off after 20 minutes. End with `ml_phone.py list`: all off.
 7. A phone locked with a PIN: ask the owner to remove the lock, never guess. Greek, Mexican and Japanese Grandma have no lock. A phone that is already on belongs to the owner: leave it.
 8. A character whose Instagram or Facebook login has expired is skipped and named in the report.
+9. **Claire posts through the profile `jiyu-woman`, shown as "Claire Skincare" (owner 2026-12-28/29: "post it to the Jiyu Woman account", then the old `claire` profile was deleted).** Instagram and Threads jenniferskintips, Facebook Page Jennifer Skincare, cloud phone "Clair Skincare". `social_profiles.json` does this by itself. YouTube on that profile is still Japanese Grandma's channel, so `social_post.py` refuses it (`WRONG`): post Claire with `--platforms instagram,threads,tiktok` until the owner connects her own channel; then the block lifts by itself.
+10. **Facebook not in the share row:** swipe the row sideways (`adb -s SERIAL shell input swipe 950 1957 350 1957 600`), then `look`. Tap Share only ONCE and wait: a second tap lands on a contact in the sheet. If the share screen names no Page, cancel and look at Edit profile > Facebook first.
 
 ## 13. Learning from mistakes
 

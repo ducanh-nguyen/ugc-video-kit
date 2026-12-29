@@ -38,6 +38,8 @@ ENV = os.environ.get("UPLOADPOST_ENV", "/root/.uploadpost.env")
 CAST = f"{KIT}/assets/cast/social_profiles.json"
 ALL = ["instagram", "facebook", "threads", "tiktok", "youtube"]
 GROUPS = [("4K", ["youtube", "tiktok"]), ("1080p60", ["instagram", "facebook", "threads"])]
+# (profile, platform): an account that belongs to another character. Refused until the right one is connected.
+WRONG = {("jiyu-woman", "youtube"): "@sakurarecipes"}   # Japanese Grandma's channel (2026-12-29)
 MB = 1e6
 # size MB, Mbps, width px, seconds (docs.upload-post.com/api/video-requirements, 2026-12-19)
 LIMITS = {"instagram": (300, 25, 1920, 900), "threads": (1000, 100, 1920, 300),
@@ -315,6 +317,7 @@ def plan_or_post(a):
                 for p in pfs:
                     s, _n = account(have.get(cast()[c], {}), p)
                     if s != "ok": bad.append(f"{c} {p}: " + ("not connected" if s == "missing" else "must be reconnected"))
+                    elif WRONG.get((cast()[c], p)) == _n: bad.append(f"{c} {p}: {_n} is another character's account, connect the right one or leave {p} out with --platforms")
                     elif p == "facebook" and c not in pages:
                         pages[c], every = fb_page(cast()[c])
                         if not pages[c]: bad.append(f"{c} facebook: " + (f"{len(every)} Pages and none chosen, run: page {c}"
