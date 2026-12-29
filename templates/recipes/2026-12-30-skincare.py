@@ -37,6 +37,8 @@ s = [(V(1, f"One index finger is raised beside his chin as a friendly reminder. 
  (V(2, f"One index finger points at the pimple on his cheek, almost touching it. {P('in the middle of one cheek')}"), "points at the cheek pimple"),
  (SC(3, "He lies on his side in bed with one cheek pressed into a plain light grey pillowcase, his face large in the picture, eyes open, looking into the lens, speaking.", BED), "cheek pressed into the pillowcase"),
  (V(4, f"His head is turned a little to the side so one temple faces the camera; one index finger points at the pimple on it. {P('on that temple')}", "Eyes on the lens, speaking."), "points at the temple pimple"),
+ # Naomi: pizza, never fried chicken (racist stereotype; Flow refused the clip as HATE_SPEECH)
+ (V(5, "Each hand holds one slice of greasy pepperoni pizza by its crust, right up at the lens, the tip pointing up and in, melted cheese and pepperoni with shiny orange oil clearly visible. Exactly two slices.", held=True), "holds two slices of pizza") if K == "naomi" else
  (V(5, "Each hand holds one piece of golden, greasy fried chicken right up at the lens. Exactly two pieces.", held=True), "holds two pieces of fried chicken"),
  (W_(6, f"One index finger points at the pimple on his forehead; the whole forehead is visible. {P('in the middle of the forehead')}"), "points at the forehead pimple"),
  (SC(7, "He sits up in bed at night under the duvet, holding a phone in both hands, its back to the camera, the cold blue light of its screen on his tired face; he glances at the camera, speaking.", BED + " Night, one small warm lamp."), "awake in bed with the phone at night"),
