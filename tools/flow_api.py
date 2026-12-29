@@ -272,7 +272,8 @@ def cmd_check(job, a):
             except FileNotFoundError as e: bad.append(f"photo {f['n']}: {e}")
     for c in clips:
         L = int(str(c.get("length", "8")).rstrip("s"))
-        if L not in (4, 6, 8, 10): bad.append(f"scene {c['n']}: length {L}s not in 4/6/8/10")
+        if L not in (4, 6, 8, 10) and not (c.get("end_image") and 4 <= L <= 10): bad.append(f"scene {c['n']}: length {L}s not in 4/6/8/10")
+        if c.get("end_image") and int(c["end_image"]) not in nums: bad.append(f"scene {c['n']}: end photo {c['end_image']} does not exist")
         if int(c.get("image", 0)) not in nums: bad.append(f"scene {c['n']}: photo {c.get('image')} does not exist")
         for l in c.get("attach") or []:
             try: resolve(job, pack, l)
@@ -538,6 +539,9 @@ def run_clip(job, pack, st, c, model, res, start_frame):
         # DEFAULT (playbook 6B): image-to-video. The picked photo is the FIRST FRAME and the only image sent.
         # No ingredient images: they let Omni invent new shots, backgrounds and objects.
         body["startImage"] = pid; refs = []
+        # 2026-12-29: a change that must be SEEN (dirty lung -> clean) never came from the prompt alone (6 of 6 takes): the clip
+        # field "end_image": N sends picked photo N (same shot, changed state) as the LAST frame. Any whole length 4-10 s is allowed then.
+        if c.get("end_image"): body["endImage"] = photo_id(job, st, pack, int(c["end_image"]))
     else:  # --ingredients (only when the user asks): photo + attach files as reference ingredients
         refs = [pid] + [upload(job, st, p) for p in (resolve(job, pack, l) for l in c.get("attach") or []) if p]
     for i, m in enumerate([x for x in refs if x][:10], 1): body[f"referenceImage_{i}"] = m
@@ -546,7 +550,7 @@ def run_clip(job, pack, st, c, model, res, start_frame):
     r = call_retry("POST", "/videos", body)
     jid = r.get("jobid") or r.get("jobId")
     st["clips"][str(n)] = {"job": jid, "state": "running", "t": time.time(), "takes": st["clips"].get(str(n), {}).get("takes", {})}; save_state(job, st)   # keep earlier takes ids
-    log(f"scene {n}: submitted ({body['duration']}s, photo {img}, {len(refs)} refs{', voice' if USE_VOICE and c.get('voice') else ''}{', start frame' if start_frame else ', ingredients'})")
+    log(f"scene {n}: submitted ({body['duration']}s, photo {img}, {len(refs)} refs{', voice' if USE_VOICE and c.get('voice') else ''}{(', start frame' + (f" + end frame (photo {c['end_image']})" if c.get('end_image') else '')) if start_frame else ', ingredients'})")
     resp = poll(jid) if r.get("status") != "completed" else (r.get("response") or r)
     m = [x for x in resp.get("media") or [] if x.get("videoUrl")]
     if not m: raise ApiError(0, f"no video in response: {resp}")
