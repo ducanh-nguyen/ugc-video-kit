@@ -4,8 +4,8 @@
 LEAN = "He leans in very close to the camera"
 GL = "a plain clear drinking glass"
 DR = "pale, cloudy lemon water"   # COLOUR LOCK: the same words in every shot
-MANQ = (f"three separate life-size mannequin parts standing side by side on the {ch['counter']}: on the left a mannequin hand, swollen, with raised bluish veins; in the middle a mannequin lower leg with its foot, swollen, with raised bluish veins; "
-        "on the right a mannequin head with an adult face, red marks on the forehead, eyebags and fine lines; clearly display models, no wounds")
+MANQ = (f"three separate life-size mannequin parts standing side by side on the {ch['counter']}: on the left a whole mannequin hand with all five fingers in view, very swollen and puffy with thick sausage-like fingers and thick bulging blue-purple veins; in the middle a mannequin lower leg with its foot, very swollen and puffy at the ankle, with thick bulging blue-purple veins; "
+        "on the right a mannequin head with an adult face, clear red marks across the forehead, dark puffy eyebags and many fine lines; clearly display models; all three completely inside the frame, nothing cut off at the edges")
 fr = [T(1, f"He sits behind {MANQ}, all large and close to the lens in the lower part of the frame, his face above them. His right hand holds {GL} of {DR} just above them, about to pour.", "three mannequin parts and the glass", f"On the table: {MANQ}. Exactly one mannequin hand, one mannequin leg, one mannequin head. In his right hand: exactly one glass of {DR}, not tipped yet.", "Caring look straight into the lens."),
  T(2, f"{LEAN} and holds {GL} of clear water right up at the lens with his left hand; his right hand drops one small pinch of white salt from his fingertips over it.", "glass of water and the pinch of salt", "In the glass: clear water. Between his fingertips: only a small pinch of white salt, no spoon." + SCALE("glass")),
  X(3, f"Looking straight down into {GL} of clear water: one teaspoon tips golden apple cider vinegar in.", "tips one teaspoon of golden vinegar", "holds the glass", "REMEDY LOCK: one glass, one spoon."),
