@@ -629,7 +629,20 @@ def main():
         def _key(n): v = KEY[n]; return n, cards_pip.keyed_clip(os.path.join(V, n + ".mp4"), _kp(v["bg"]), os.path.join(E, "keyed", n + ".mp4"), v.get("w", 1080), v.get("x", 0), v.get("y"), v.get("bottom"), v.get("box"), v.get("text") and _kp(v["text"]))
         with ThreadPoolExecutor(3) as ex: KEYED = dict(ex.map(_key, [n for n in KEY if n in ins]))
         print("  KEYED", ", ".join(sorted(KEYED)))
-    for n in ins: args += ["-i", KEYED[n] if KEY and n in KEYED else os.path.join(V, n + ".mp4")]
+    # owner 2026-12-29 ("a lot of the scenes are statics"): food and health shots whose clip hardly moves get a smooth camera move here (tools/cam.py)
+    CAM = {}
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cam as _cam
+    _slug = os.path.basename(os.path.abspath(job)).split(" - ", 1)[-1]
+    if not os.environ.get("DRYRUN") and _cam.wanted(pack, _slug):
+        use = {}
+        for n, s_, e_, k_ in sorted([(g["clip"], g["s"], g["e"], "talk") for g in segs] + [(c, src, src + e0 - s0, "cut") for c, s0, e0, src in CUT], key=lambda q: int(q[0][1:])):
+            o = use.get(n); use[n] = (os.path.join(V, n + ".mp4"), min(s_, o[1]) if o else s_, max(e_, o[2]) if o else e_, "talk" if "talk" in (k_, o and o[3]) else k_)
+        use = {n: u for n, u in use.items() if n not in KEY}
+        todo, got = _cam.plan(use, pack, os.path.join(E, "cam")); os.makedirs(os.path.join(E, "cache", "cam"), exist_ok=True)   # moved clips stay in cache: not copied back from the render server
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(3) as ex: CAM = dict(ex.map(lambda n: (n, _cam.render(use[n][0], os.path.join(E, "cache", "cam", n + ".mp4"), todo[n], use[n][1], use[n][2])), todo))
+        print(f"  CAMERA {len(use) - len(todo)} shots move by themselves, {len(todo)} moved in the edit: " + ", ".join(f"{n} {todo[n]} (was x{got[n][0]:.2f})" for n in todo))
+    for n in ins: args += ["-i", CAM.get(n) or (KEYED[n] if KEY and n in KEYED else os.path.join(V, n + ".mp4"))]
     afc, al = [], []
     def _soft(s):   # edit.lift {"6": [[7.05, 7.5, 9]]} = raise a softly spoken word of clip 6 by 9 dB (clip's own time), so it is heard and never cut as a pause ("try", 2026-12-26)
         return "".join(f"volume=volume={g}dB:enable='between(t,{a - s['s']:.3f},{b - s['s']:.3f})'," for a, b, g in spec.get("lift", {}).get(str(int(s["clip"][1:])), []) if b > s["s"] and a < s["e"])

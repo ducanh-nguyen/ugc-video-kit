@@ -278,7 +278,15 @@ def build(key, ch):
     CTASERIF = ch.get("cta_words") or f",{WORD},life,expectancy,simple,real,food,cookbook,99,recipes,link,New,Year,discount,yes,follow"
     _len0 = length_for
     def length_for(line, minimum=4): return _len0(line, 6 if len(line.split()) >= 7 else minimum)   # 2026-12-19: 7 words or more never in 4 s
-    def ZT(obj): return lambda L: f"[0-3s: {ZOOM(obj)} and his face] [3-{L}s: the camera stays close, only natural handheld micro-shake]."
+    # owner 2026-12-29 ("we're missing the camera zooms, push-in, and camera motions"): one weak line for every shot gave still clips. Four strong moves in turn.
+    ZMOVES = ("[0-3s: one clear, steady push-in toward the {o}, the phone travels closer until the {o} is almost twice as big as at the start] [3-{L}s: the phone keeps creeping closer, slowly]",
+              "[0-3s: one clear, steady push-in toward his face, the phone travels closer until his face is almost one and a half times as big as at the start, the {o} stays in the picture] [3-{L}s: the phone keeps creeping closer, slowly]",
+              "[0-3s: the phone glides sideways in a small arc around him and the {o} while it comes closer, so the room behind him clearly shifts] [3-{L}s: the phone keeps creeping closer, slowly]",
+              "[0-3s: the phone rises a little, tilts down over the {o} and pushes in, his face stays in the picture] [3-{L}s: the phone keeps creeping closer to the {o}, slowly]")
+    _zk = [0]
+    def ZT(obj):
+        m = ZMOVES[_zk[0] % 4]; _zk[0] += 1
+        return lambda L: m.format(o=obj, L=L) + ". It never pulls back and never stands still. One unbroken shot; he stays where he is, the room and every object stay the same."
     def SUPER(food, vessel, act, a, b):
         return lambda L: (f"[0-{a}s: the camera holds on his face and the {food} while he starts speaking] [{a}-{b}s: one fast, continuous zoom past his face and into the {vessel}, while {act}] "
                           f"[{b}-{L}s: the food fills the whole frame and the camera holds]. The voice carries on when the face has left the picture. One unbroken shot, no cut.")
@@ -350,7 +358,7 @@ for key in sys.argv[3].split(","):
     if key not in CHARS: sys.exit(f"MKPACKS_ERROR no preset with key {key!r} and a pack in assets/cast/presets.json (have: {', '.join(sorted(CHARS))})")
     allp.update(build(key, CHARS[key]))
 OLD = "Handheld phone movement only, natural micro-shake, no smooth zoom."
-NEW = "Natural handheld micro-shake; the only camera move is the smooth zoom described above (user 2026-12-14)."
+NEW = "Natural handheld micro-shake; the only camera move is the one described above."
 NEWFACE = ("FACE ONLY (user 2026-12-21: only the face changes): take ONLY the face, hair and skin from the attached face photo. Ignore everything else in it: "
            "its clothes, its kitchen and any necklace or cross. The clothes, jewellery and kitchen are exactly as written in OUTFIT and ENVIRONMENT; no cross necklace.")
 
@@ -438,7 +446,7 @@ for slug, p in allp.items():
         c["prompt"] = NEUTRAL21(c["prompt"])
         c["prompt"] = c["prompt"].replace(OLD, NEW).replace("’", "'")
         c["line"] = c["line"].replace("’", "'")
-        if "fast, continuous zoom" in c["prompt"]: c["prompt"] = c["prompt"].replace("the only camera move is the smooth zoom described above (user 2026-12-14)", "the only camera move is the one fast zoom described above")
+        if "fast, continuous zoom" in c["prompt"]: c["prompt"] = c["prompt"].replace("the only camera move is the one described above", "the only camera move is the one fast zoom described above")
         if "NO MUSIC" not in c["prompt"]: c["prompt"] += "\n\nNO MUSIC. NO SUBTITLES. NO TEXT ON SCREEN."
     p["script"] = p["script"].replace("’", "'")
     d = os.path.join(sys.argv[2], slug); os.makedirs(d, exist_ok=True)

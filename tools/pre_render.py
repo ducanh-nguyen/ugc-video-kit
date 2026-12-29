@@ -82,6 +82,11 @@ def before_clip(job, p, c):
     if d: return "the spoken lines are not the owner's script: " + "; ".join(d[:4])
     if slug.endswith(FOOD) and "ZOOM" not in okd and c in talk[:2] and not any(re.search(r"\b(push(es|ing)?|zoom(s|ing)?|mov(es|ing) (in|closer))( \w+){0,3}? (in|into|closer|down into)\b", x.get("prompt", ""), re.I) for x in talk[:2]):
         return "food video without a push into the food in clip 1 or 2: write it in the Motion (owner flagged this on 11 of 12 food videos, 2026-12-25)"
+    import cam   # owner 2026-12-29: "a lot of the scenes are statics" (batches from 2026-12-30 on; hands-only shots may stay still, the edit moves those)
+    if os.path.basename(os.path.abspath(job))[:10] > "2026-12-29" and cam.wanted(p, slug) and c in talk and "CAMERA" not in okd:
+        t = c.get("prompt", "")
+        if re.search(r"camera (stays close|holds still|is locked|stays still)|phone stays still", t, re.I) and "fast, continuous zoom" not in t or not re.search(r"\b(push(es|ing)?[- ]in|zoom|clos(er|e in)|glides?|arc|tilts?|rises)\b", t, re.I):
+            return "this talking shot has no clear camera move (or tells the camera to stay still): write a push-in, side glide or tilt in the Motion, see ZMOVES in mkpacks.py"
 
 MOVE = re.compile(r"\b(pour|squeez|drop|fall|slid|slip|scoop|sprinkl|tip|drizzl|crack|break|tear|pull|lift|stir|mix|chop|slic|grat|peel|spread|fold|flip|spoon|scatter|dust|whisk|toss|shak|add|throw|dunk)(p|t)?(s|es|e|ed|ing)\b", re.I)
 def moving(p):
@@ -115,7 +120,7 @@ def main(job, eye=None):
     else: bad.append(("SCRIPT FILE", "input/script_owner.txt is missing: paste the owner's spoken text from the chat message (blanks like [COUNTRY] stay in, no CTA), never from the pack"))
     if slug.endswith(FOOD):
         z = {c["n"]: zoom(takes[int(c["n"])], e.get("start_at", {}).get(str(c["n"]), 0), e.get("end_at", {}).get(str(c["n"]))) for c in talk[:2] if takes[int(c["n"])]}
-        if z and max(z.values()) < ZOOM_MIN: bad.append(("ZOOM", "no push into the food at the start (" + ", ".join(f"C{int(n):02d} x{v:.2f}" for n, v in z.items()) + ")"))
+        if z and max(z.values()) < ZOOM_MIN and not any((e.get("cam") if isinstance(e.get("cam"), dict) else {}).get(str(c["n"])) == "zoom" for c in talk[:2]): bad.append(("ZOOM", "no push into the food at the start (" + ", ".join(f"C{int(n):02d} x{v:.2f}" for n, v in z.items()) + ")"))
     for c in talk:
         n = int(c["n"]); f = takes[n]
         if not f: bad.append((f"CLIP C{n:02d}", "no clip file")); continue
