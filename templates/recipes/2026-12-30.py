@@ -102,7 +102,7 @@ pack("lomein", "Lo mein from a box of spaghetti", s, lines, cs, cues, f"{PLACE},
  ("bowl of lo mein", "a deep blue-and-white bowl", f"In the bowl: {LO}, one pair of wooden chopsticks resting on the rim, nothing else.", "bowl"))
 
 # ---------------- SCRIPT 3: ONE-EGG MUG FLAN ----------------
-MUG = "a plain white ceramic mug"
+MUG = "a plain white ceramic coffee mug with straight sides, a little taller than it is wide, one handle"   # the same mug in every shot (not a wide soup cup)
 FLAN = "one small, smooth, pale golden egg flan, turned out of a mug: a single short round tower about 8 cm wide and 6 cm high with a flat top and straight sides, silky and jiggly"
 MFLAN = f"{FLAN}, shiny amber maple syrup running over its top and pooling around it"
 s = [(T(1, UP(f"a small white plate with {MFLAN},") + " with his right hand; his left hand holds one whole brown egg beside it.", "flan and the egg", f"On the plate: {MFLAN}. In his left hand: exactly one whole brown egg." + SCALE("flan"), "Playful, surprised look straight into the lens."), "holds the flan and one egg"),
