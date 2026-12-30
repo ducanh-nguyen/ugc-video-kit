@@ -14,7 +14,7 @@ ZP = lambda obj: (lambda L: f"[0-{L}s: one slow, steady push-in, the phone comes
 TR = "tiny round pea-sized baked salmon dog treats, light pinkish brown, matte, all the same size"
 MAT = "one flat red silicone baking mat covered all over with neat rows of hundreds of tiny round pea-sized wells"
 MOU = "smooth soft pale pink salmon mousse"
-CAN = 'small round shiny metal pet food cans, each with a plain pink paper label with ONLY the two words "SALMON MOUSSE", sharp and spelled exactly, no small print'
+CAN = "closed OPEN FARM salmon mousse tins, exactly the product in the attached product image: small flat ROUNDED-RECTANGULAR tins (not round cans) with a pull ring, pink-red top half with the spotted salmon, white bottom half, green OPEN FARM badge, the words Silky Mousse and Salmon; copy shape, colours, logo and words 1:1, printed front flat to the lens"   # after building: files["product open farm salmon mousse"] = assets/brand/open-farm-salmon-mousse.png, attached to frame 4 between photo 1 and the dog
 CHR = f"The {BR} stands on a kitchen chair pulled up right beside him, only its head, chest and two front paws showing above the counter edge, its belly and hind legs completely hidden below the counter, its head at the height of his cheek"
 CHL = f"The {BR} is in a NEW place, lower than in the attached photo: right beside him behind the counter, only its head and bandana showing above the counter edge, chin resting on the counter, everything below its bandana completely hidden behind the counter"
 ARM = f"He holds the {BR} snugly against his shoulder with one arm, its head right beside his cheek"
@@ -38,7 +38,7 @@ for i, f in ((0, s[-2][0]), (1, s[-1][0])): f["cta_dish"] = i
 DS = f" The {BR} stays where it is and only blinks, moves its ears and sniffs a little."
 def L_(k, n, t, obj, act): return (k, n, t, ZP(obj), act + (f" The {BR} stays in its place." if BR in act else DS), None)   # 2026-12-30: 'only blinks' stopped the dog from licking and sniffing
 C4 = list(ch["cta"])
-lines = [L_("p1", 1, "I made over 900 treats for my dog in just an hour,", "mat full of treats", "Both hands hold the mat still at the lens and tilt it a little once so the light runs over the treats; no treat falls out."),
+lines = [L_("p1", 1, "I made over 900 treats for my dog in just an hour,", "mat full of treats", "[0.8-4s] THE POUR (owner 2026-12-30): both hands tip the mat steeply toward the lens and shake it, ALL the tiny treats tumble down in one big avalanche onto the table right in front of the lens and pile up into a heap. They keep the same pale pinkish colour and pea size, the mat keeps its hundreds of tiny wells, no ring, no watch."),
  L_("p2", 2, "so let me show you how I did it.", "waving hand", "The free hand waves the viewer closer twice; the other arm keeps holding the dog."),
  L_("p3", 3, "First, get started by preheating your oven to 375 degrees.", "oven knob", "The hand turns the knob slowly once and then rests on it; the orange light in the oven gets a little brighter; the oven stays completely EMPTY, only bare racks, no dish and no food in it."),
  L_("p4", 4, "You'll need a silicone baking sheet and these two salmon mousse toppers.", "two cans", "Both hands lift the two cans slightly toward the lens once and hold them still; the labels stay exactly as in the photo."),
