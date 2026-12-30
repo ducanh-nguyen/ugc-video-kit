@@ -496,6 +496,13 @@ Claude does this from the server with `tools/ml_phone.py` (Multilogin API + adb)
 10. **Facebook not in the share row:** swipe the row sideways (`adb -s SERIAL shell input swipe 950 1957 350 1957 600`), then `look`. Tap Share only ONCE and wait: a second tap lands on a contact in the sheet. If the share screen names no Page, cancel and look at Edit profile > Facebook first.
 11. **Videos over 90 s can be shared from the phone too (tested 2026-12-30: three skincare reels of 118-126 s, on their Pages as Reels).** The 90 s limit is only for posting through the API. So share EVERY live reel, skincare included. If something looks impossible, ask the owner at once, never just leave it out (owner: "you should of asked me instead of stopping").
 
+### 12d. Auto DM on Instagram comments (owner, 2026-12-30: "set it up for me to trigger on all comments")
+
+On since 2026-12-30 for Mexican, Greek and Japanese Grandma: one Upload-Post account-wide rule each (`POST /api/uploadposts/autodms/rules`, triggers `["comment"]`, no keywords, 24 h per person). It covers old and new reels, does not expire, and shares 1,000 DMs a day (plan Professional) over all accounts.
+- **Owner's wording:** no button, the link on its own line at the end, "I saved you a discount for the next hour." Links: mexicangrandma.com, greekgrandmarecipes.com, japanesegrandmarecipes.com (each page has a one-hour timer per visitor).
+- **Before switching it on for another character:** Instagram app on their phone, Settings (`instagram://settings` opens it) > Messages and story replies > Message requests > Connected tools > **Allow access to messages** ON. Off = every DM fails with "The account owner has disabled access to Instagram Direct Messaging" and the rule only counts `failed_replies`. Ask the owner before changing it.
+- **Check:** `GET /api/uploadposts/autodms/rules` (`stats`, `webhook`). A missed comment can be answered for 7 days with `POST /api/uploadposts/comments/reply`; its answer also gives Instagram's real reason.
+
 ## 13. Learning from mistakes
 
 - When you say something is bad or wrong, **or ask for any revision**: Claude fixes it, then adds **the mistake + root cause + the new rule** to the log below in the same session, and a row to the Revision history below. **This playbook is the single source of truth** (it goes to the editor too): no rule or revision lives anywhere else. If it came from the prompt engine, Claude also proposes the matching skill edit.
