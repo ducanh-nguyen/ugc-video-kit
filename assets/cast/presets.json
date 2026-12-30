@@ -639,5 +639,167 @@
    "Follow and comment yes for more recipes like this."
   ],
   "caption_shadow": "strong"
+ },
+ "SHERYL": {
+  "face": "sheryl.jpg",
+  "gender": "f",
+  "country": "USA",
+  "cuisine": "pet",
+  "pace": 3.0,
+  "niche": "pet",
+  "language": "Language: English only; every word is spoken in English with a natural American accent.",
+  "outfit": "A lilac and pale blue floral quilted snap-front housecoat with loose three-quarter sleeves, reading glasses hanging on a beaded chain round her neck. No rings, no watch.",
+  "environment": "Her own lived-in American kitchen from the 1980s: dark brown wood cabinets, cream wallpaper with small roosters, a cream-white stove with a range hood, white tile backsplash, a cream fridge covered with family photos, notes and magnets, a brown floor, laminate counters with everyday kitchen things. Warm ceiling light mixed with soft daylight. Clean but clearly used.",
+  "look": [
+   "Red-brown hair with grey roots rolled up in pink foam rollers, the same in every frame.",
+   "Real skin around 60 with freckles, fine lines and visible pores; never smoothed or airbrushed.",
+   "Blue eyes, no glasses on the face, the reading glasses hang on their chain."
+  ],
+  "cta": [
+   "Want more simple pet recipes like this?",
+   "My book has 99 more for you to try.",
+   "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below.",
+   "Follow and comment yes for more tips like this."
+  ],
+  "cta_words": ",simple,pet,recipes,book,99,blue,link,discount,Facebook,captions,yes,follow",
+  "key": "sheryl",
+  "pack": {
+   "g": "f",
+   "pace": 3.0,
+   "book": "99 Simple Pet Recipes",
+   "cuisine": "pet",
+   "outfit": "A lilac and pale blue floral quilted snap-front housecoat with loose three-quarter sleeves, reading glasses hanging on a beaded chain round her neck. No rings, no watch.",
+   "outfit_short": "lilac floral housecoat, glasses on a chain",
+   "sleeves": "loose lilac floral quilted sleeves to just below the elbow",
+   "pov_outfit": "Only the forearms and hands show: loose lilac floral quilted sleeves to just below the elbow. No watch, no logos.",
+   "env": "Her own lived-in American kitchen from the 1980s: dark brown wood cabinets, cream wallpaper with small roosters, a cream-white stove with a range hood, white tile backsplash, a cream fridge covered with family photos, notes and magnets, a brown floor, laminate counters with everyday kitchen things. Warm ceiling light mixed with soft daylight. Clean but clearly used.",
+   "xmas": "",
+   "counter": "laminate kitchen counter",
+   "island": "laminate kitchen counter",
+   "stove": "cream-white stove",
+   "oven": "cream-white stove",
+   "fridge": "fridge",
+   "bookdish": "a bowl of small home-baked dog treats",
+   "headtop": "hair",
+   "nat": [
+    "America",
+    "pet",
+    "dog owners"
+   ],
+   "pet": {
+    "name": "tan Chihuahua mix",
+    "short": "small tan dog",
+    "photo": "assets/cast/sheryl-dog.jpg",
+    "look": "a small, slightly chubby tan Chihuahua mix with short smooth fur, very large upright ears, a greying white muzzle, big dark eyes and a black nose, wearing a pink and white gingham bandana round its neck, real size about 25 cm tall at the shoulder"
+   }
+  }
+ },
+ "SHEILA": {
+  "face": "sheila.jpg",
+  "gender": "f",
+  "country": "USA",
+  "cuisine": "pet",
+  "pace": 3.0,
+  "niche": "pet",
+  "language": "Language: English only; every word is spoken in English with a natural American accent.",
+  "outfit": "A loose faded teal sweatshirt with a few darker sweat patches, a white towel round her neck, a hot pink terry headband and one hot pink terry wristband on her left wrist. No rings, no watch.",
+  "environment": "Her own lived-in American kitchen from the 1990s: golden oak cabinets, a wallpaper border with mallard ducks along the top of the wall, a white sink under a window with green trees outside, a white fridge, a coffee maker, a paper towel roll and everyday things on a light laminate counter. Bright daylight. Clean but clearly used.",
+  "look": [
+   "Short curly copper-red hair held by a hot pink terry headband, the same in every frame.",
+   "Real skin around 60 with rosy, slightly sweaty cheeks, fine lines and visible pores; never smoothed or airbrushed.",
+   "Green eyes, no glasses, a white towel round the neck."
+  ],
+  "cta": [
+   "Want more simple pet recipes like this?",
+   "My book has 99 more for you to try.",
+   "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below.",
+   "Follow and comment yes for more tips like this."
+  ],
+  "cta_words": ",simple,pet,recipes,book,99,blue,link,discount,Facebook,captions,yes,follow",
+  "key": "sheila",
+  "pack": {
+   "g": "f",
+   "pace": 3.0,
+   "book": "99 Simple Pet Recipes",
+   "cuisine": "pet",
+   "outfit": "A loose faded teal sweatshirt with a few darker sweat patches, a white towel round her neck, a hot pink terry headband and one hot pink terry wristband on her left wrist. No rings, no watch.",
+   "outfit_short": "teal sweatshirt, pink headband, white towel",
+   "sleeves": "loose teal sweatshirt sleeves, one hot pink terry wristband on the left wrist",
+   "pov_outfit": "Only the forearms and hands show: loose teal sweatshirt sleeves, one hot pink terry wristband on the left wrist. No watch, no logos.",
+   "env": "Her own lived-in American kitchen from the 1990s: golden oak cabinets, a wallpaper border with mallard ducks along the top of the wall, a white sink under a window with green trees outside, a white fridge, a coffee maker, a paper towel roll and everyday things on a light laminate counter. Bright daylight. Clean but clearly used.",
+   "xmas": "",
+   "counter": "light laminate kitchen counter",
+   "island": "light laminate kitchen counter",
+   "stove": "white kitchen stove",
+   "oven": "white kitchen stove",
+   "fridge": "fridge",
+   "bookdish": "a bowl of small home-baked dog treats",
+   "headtop": "hair",
+   "nat": [
+    "America",
+    "pet",
+    "dog owners"
+   ],
+   "pet": {
+    "name": "corgi",
+    "short": "chubby corgi",
+    "photo": "assets/cast/sheila-dog.jpg",
+    "look": "a chubby orange and white corgi with short legs, large upright ears, a white chest and white muzzle stripe, dark eyes and a black nose, wearing a hot pink terry headband round its head below the ears, real size about 28 cm tall at the shoulder"
+   }
+  }
+ },
+ "BEV": {
+  "face": "bev.jpg",
+  "gender": "f",
+  "country": "USA",
+  "cuisine": "pet",
+  "pace": 3.0,
+  "niche": "pet",
+  "language": "Language: English only; every word is spoken in English with a natural American accent.",
+  "outfit": "A silky leopard print robe tied at the waist, a chunky gold chain necklace, several thin gold bangles on her left wrist, pink thick-framed glasses. No watch.",
+  "environment": "Her own lived-in Florida kitchen: cream painted cabinets, a pink tile backsplash, a window over the sink with palm trees outside, a dish rack, jars and everyday things on a light counter. Bright morning daylight. Clean but clearly used.",
+  "look": [
+   "Messy chin-length bleached blonde hair, the same in every frame.",
+   "Tanned, freckled real skin around 60 with fine lines and visible pores; never smoothed or airbrushed.",
+   "Pink thick-framed glasses on the face in every frame."
+  ],
+  "cta": [
+   "Want more simple pet recipes like this?",
+   "My book has 99 more for you to try.",
+   "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below.",
+   "Follow and comment yes for more tips like this."
+  ],
+  "cta_words": ",simple,pet,recipes,book,99,blue,link,discount,Facebook,captions,yes,follow",
+  "key": "bev",
+  "pack": {
+   "g": "f",
+   "pace": 3.0,
+   "book": "99 Simple Pet Recipes",
+   "cuisine": "pet",
+   "outfit": "A silky leopard print robe tied at the waist, a chunky gold chain necklace, several thin gold bangles on her left wrist, pink thick-framed glasses. No watch.",
+   "outfit_short": "leopard robe, pink glasses, gold chain",
+   "sleeves": "wide silky leopard print sleeves, thin gold bangles on the left wrist",
+   "pov_outfit": "Only the forearms and hands show: wide silky leopard print sleeves, thin gold bangles on the left wrist. No watch, no logos.",
+   "env": "Her own lived-in Florida kitchen: cream painted cabinets, a pink tile backsplash, a window over the sink with palm trees outside, a dish rack, jars and everyday things on a light counter. Bright morning daylight. Clean but clearly used.",
+   "xmas": "",
+   "counter": "light kitchen counter",
+   "island": "light kitchen counter",
+   "stove": "cream kitchen stove",
+   "oven": "cream kitchen stove",
+   "fridge": "fridge",
+   "bookdish": "a bowl of small home-baked dog treats",
+   "headtop": "hair",
+   "nat": [
+    "America",
+    "pet",
+    "dog owners"
+   ],
+   "pet": {
+    "name": "Pomeranian",
+    "short": "fluffy Pomeranian",
+    "photo": "assets/cast/bev-dog.jpg",
+    "look": "a small fluffy orange Pomeranian with a thick coat, small upright ears, a greying muzzle, round dark eyes and a black nose, wearing a leopard print bandana round its neck, real size about 22 cm tall at the shoulder"
+   }
+  }
  }
 }

@@ -168,6 +168,9 @@ Put each character's face photo, and optionally a short voice clip, in `{{WORK_D
 | CLAIRE (white woman about 55, long honey-blonde layered hair, black V-neck T-shirt; her lived-in Paris apartment bathroom; skincare book; added 2026-12-24) | `claire.jpg` | none (Omni picks) |
 | JOON (Korean man about 45, swept-back black hair with a few grey strands, plain black T-shirt; his lived-in Seoul apartment bathroom; skincare book; added 2026-12-24) | `joon.jpg` | none (Omni picks) |
 | NAOMI (Black woman about 50, long black curls, caramel ribbed tank, gold hoops, gold Africa pendant; her cosy home bathroom (satin bonnet, shea butter); skincare book; added 2026-12-24) | `naomi.jpg` | none (Omni picks) |
+| SHERYL + her dog (pet recipes; pet recipe book; added 2026-12-30) | `sheryl.jpg` + `sheryl-dog.jpg` | none (Omni picks) |
+| SHEILA + her dog (pet recipes; pet recipe book; added 2026-12-30) | `sheila.jpg` + `sheila-dog.jpg` | none (Omni picks) |
+| BEV + her dog (pet recipes; pet recipe book; added 2026-12-30) | `bev.jpg` + `bev-dog.jpg` | none (Omni picks) |
 | *(add a row per preset you use)* | | |
 
 ---
@@ -498,6 +501,13 @@ Claude does this from the server with `tools/ml_phone.py` (Multilogin API + adb)
 - Claude reads this log before writing prompts and before picking photos, and applies every rule in it.
 
 ### Mistakes log
+- **2026-12-30 · Word swaps changed a spoken line.** The remedy/skincare word swaps in `tools/mkpacks.py` ran over the whole prompt, the line included. Now `keepline` protects the spoken line: swaps touch only the scene text.
+- **2026-12-30 · Label with invented small print.** Asked for a real product label, the photo model fills it with gibberish. Prompt: only the brand word(s) on the label, no small print, no other text (vaporub, evian).
+- **2026-12-30 · A card about "a tired person" showed the character.** The face photo is attached to every photo, so an overlay card of somebody else must say in the prompt that this is a different, invented person (age, hair, clothes) and not the attached one.
+- **2026-12-30 · Mannequin belly from above.** Any "belly of a display model" seen from above comes out with hips and a groin. Ask for a flat beige practice pad with one navel dimple that runs out of the picture on all four sides.
+- **2026-12-30 · Free hand on the wrong side.** "Left hand" is read from either side. Name the side of the PICTURE ("on the right side of the picture"), so the overlay cards have the empty wall.
+- **2026-12-30 · Tall bottle pushes the head down.** A whole bottle in frame gives dead space above the hair. Say the bottle is cut off by the bottom edge.
+- **2026-12-30 · Food cut changed between shots.** Slices went into the oven, whole florets came out. Name the same cut ("thin flat slices, never whole florets") in every photo from cutting to the finished dish.
 - **2026-12-29 · Soft "s" endings ("Products", "pilaris", "turnover") failed the 0.2 s pause check render after render.** Why: the pause meter counts energy near the voice level, and drops a sound of 0.22 s or less with silence on both sides as a breath; pausefix then cuts into the word or pulls `end_at` in. Rule: (1) before the render slot is used, read `pauses_left` in `edit/auto_report.json` (written about a minute after `finalize` starts, once the sound is cut) and run `tools/voice_cut.py JOB`; stop and fix while it is still early. `[]` + `VOICE_CUT_OK` = let it render. (2) A soft ending: join it to its word with one short `edit.drop` over the dip (one or two frames), and raise it with `edit.lift` by 5-11 dB; 12 dB on a longer stretch made the levelling turn the next words down. (3) Do not change the volume inside `clips/` for this: when `clips_1080p/orig/` exists the HD clip is built again from there and the change is lost.
 - **2026-12-29 · Captions sat on the skin pictures (strawberry skin, three characters).** Why: the caption height changed at a word in the middle of a caption line, so the line kept the old height. Rule: start a caption zone at the start of the clip or at the first word of a caption line; keep the picture's bottom above y 1560 and make the picture a little smaller when two caption lines do not fit above it.
 - **2026-12-29 · A re-made photo's clip came back twice with the OLD picture (chicken instead of pizza).** Why: the photo was re-made while a clip lane of the same video was running; the clip run saved its older copy of `flow_api.json` over the new photo ids, so the files were new and the ids old. Rule: re-make a photo only when no clip of that video is running; after a pick compare the first frame of the new clip with the photo. Repair: list the account's pictures (`GET /assets/media/<account>`), match the four files, write the right ids into `photos` and `picks`, then queue the clip again.
@@ -953,6 +963,8 @@ Claude does this from the server with `tools/ml_phone.py` (Multilogin API + adb)
 
   - Georgia stays at "well past 80", never "to 100": the country average is in the low 70s; only its mountain elders are known for long life. Sardinia (Blue Zone) and Japan (about 100,000 people aged 100+) hold "to 100".
   - Line 3 "New Year discount" follows the same season rule as the cookbook CTA. Visual, captions and reuse rules are the same as above. Outfit, background and look locks are in `assets/cast/presets.json`; the held prop (bottle, mortar, teapot) follows each script's remedy.
+- **CTA for the pet recipe book: SHERYL, SHEILA, BEV (owner wording 2026-12-30, word for word; also in `assets/cast/presets.json` `cta`):** "Want more simple pet recipes like this?" / "My book has 99 more for you to try." / "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below." / "Follow and comment yes for more tips like this."
+- **Pet videos: the character AND the dog are in every scene (owner 2026-12-30: "do the video with the character and dog in each scene").** The preset's `pack.pet` (name, photo, look) does it: `tools/mkpacks.py` attaches the dog photo LAST on every photo, adds the DOG LOCK text and a "Dog:" line in every clip prompt; no food-only cutaways. The dog photo shows only the dog. `ref_gate` in `tools/flow_api.py` allows the dog photo on photo 1 only for a preset with `pack.pet`.
 - **CTA for the skincare book: CLAIRE, JOON, NAOMI (owner wording 2026-12-24).** These three sell a skincare book (99 skincare secrets) to the over-40 audience, so neither the cookbook nor the remedy ending is used. Add this ending after the last script line, word for word (the 4 lines are also in `assets/cast/presets.json` `cta`):
   - CLAIRE (owner 2026-12-28, word for word): "Want more French skincare tips like this?" / "My book has 99 more for you to try." / "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below." / "Follow and comment yes for more tips like this."
   - JOON (owner 2026-12-28, word for word): "Want more Korean skincare tips like this?" / then lines 2-4 the same as CLAIRE.
@@ -2101,3 +2113,8 @@ Lessons from the Jiyu kit: a 0.6–0.9 s join with room tone or breath (~−28 d
 | 3 | 2026-12-29 | "The egg needs to be in yolk form for it to be scrambled into that texture" | New zucchini cake opening scenes, raw eggs | Food that gets mixed is raw at the start |
 | 4 | 2026-12-29 | "Don't use the character's own skin as the overlay" | Skin close-ups remade with other people's skin (batch 2026-12-30) | Overlay skin is always another person, matched to the line or the inspiration; 80/20 |
 
+#### 2026-12-30 · Batch 2026-12-31 (3 foods, 3 remedies, 3 skincare, dog treats: 33 videos)
+| # | Date | You asked | What changed | Rule added to PLAYBOOK log |
+|---|---|---|---|---|
+| 1 | 2026-12-30 | "Dog Ebook character", "do the video with the character and dog in each scene" | SHERYL, SHEILA, BEV with their dogs in the cast; pet mode in the pack builder, photo-1 attach and reference gate | Pet videos; pet CTA |
+| 2 | 2026-12-30 | (Claude, at the photo check) labels, card people, belly model, hand side, cauliflower cut | Prompts changed in all characters' packs and the recipes; spoken lines protected in `tools/mkpacks.py` | Mistakes log 2026-12-30 |

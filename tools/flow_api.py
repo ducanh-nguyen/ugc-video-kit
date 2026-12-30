@@ -308,6 +308,7 @@ def ref_gate(pack, job=None):
     the book cover only on a photo that shows the book. Never a library/CTA photo, a photo from another job,
     or any other photo of this job, EXCEPT (user 2026-12-12) an ingredient step's `chain` photo: the previous step. Raises before anything is sent."""
     files = pack.get("files") or {}
+    def is_dog(a): return bool(pack.get("pet")) and str(a).endswith(" dog") and bool(re.fullmatch(r"assets/cast/[a-z0-9-]+-dog\.jpg", str(files.get(a) or "")))
     errs = []
     for label, path in files.items():
         pl = str(path).replace("\\", "/").lower()
@@ -324,6 +325,7 @@ def ref_gate(pack, job=None):
             if "face" in al: continue
             if "book cover" in al and shows_book: continue
             if al.startswith("product ") and a in files and str(files[a]).replace("\\", "/").startswith("assets/brand/"): continue   # user 2026-12-22 (Jiyu): a _pro product photo from assets/brand (playbook section 7, Ingredients)
+            if is_dog(a): continue   # owner 2026-12-30: pet videos, the character's own dog photo from assets/cast
             if al.startswith("comp ") and f.get("comp") == a and a in files: continue   # composition reference (see files check)
             if f.get("master") == 1 and n > 1 and re.fullmatch(r"photo\s*1", al): continue   # user 2026-12-12: the master image (photo 1)
             if f.get("chain") and re.fullmatch(r"photo\s*%d" % int(f["chain"]), al) and int(f["chain"]) < n:
@@ -331,7 +333,7 @@ def ref_gate(pack, job=None):
             if al.startswith(("photo", "frame", "f")) and al[-1:].isdigit():
                 errs.append(f"photo {n} attaches {a!r}: no photo is ever attached; the face photo only (user 2026-12-10: no scene references)"); continue
             errs.append(f"photo {n} attaches {a!r}: not allowed (the face photo only; book cover only on a book photo)")
-        if n == 1 and [a for a in att if "face" not in a.lower() and a != f.get("comp")]:
+        if n == 1 and [a for a in att if "face" not in a.lower() and a != f.get("comp") and not is_dog(a)]:
             errs.append(f"photo 1 attaches {att}: photo 1 attaches the face photo ONLY")
         if not any("face" in a.lower() for a in att):
             errs.append(f"photo {n} has no face photo attached")

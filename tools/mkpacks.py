@@ -395,14 +395,18 @@ REMEDY_WORDS = [
     (r"\bcooking\b", "preparing"), (r"\brecipes\b", "remedies"), (r"\brecipe\b", "remedy"),
 ]
 REMEDY_LEFT = r"\b(kitchen|cookbook|recipes?|food|dish|apron|cabinets?|Brickell|penthouse|marble)\b"
+def keepline(fn, x):   # 2026-12-30: the swaps also changed the SPOKEN line inside the clip prompt ("kitchen salt" -> "outdoor place salt"): the line is taken out first
+    line = x.get("line")
+    if not line or line not in x["prompt"]: return fn(x["prompt"])
+    return fn(x["prompt"].replace(line, "\x00")).replace("\x00", line)
 def remedy(t):
     for a, b in REMEDY_WORDS: t = re.sub(a, b, t)
     return t
 for slug, p in allp.items():
     if not CHARS.get(slug.split("-", 1)[1], {}).get("remedy"): continue
     p["remedy"] = True
-    for x in p["frames"] + p["clips"]: x["prompt"] = remedy(x["prompt"])
-    left = sorted({w.lower() for x in p["frames"] + p["clips"] for w in re.findall(REMEDY_LEFT, x["prompt"], re.I)})
+    for x in p["frames"] + p["clips"]: x["prompt"] = keepline(remedy, x)
+    left = sorted({w.lower() for x in p["frames"] + p["clips"] for w in re.findall(REMEDY_LEFT, x["prompt"].replace(x.get("line") or "\0", ""), re.I)})
     print(f"REMEDY_CHECK {slug}: " + ("clean" if not left else "STILL HAS " + ", ".join(left) + " (fix the recipe file before photos)"))
 
 
@@ -433,11 +437,23 @@ for slug, p in allp.items():
     if not CHARS.get(slug.split("-", 1)[1], {}).get("skincare"): continue
     p["skincare"] = True
     for x in p["frames"] + p["clips"]:
-        x["prompt"] = skincare(x["prompt"])
+        x["prompt"] = keepline(skincare, x)
     # the spoken words are never changed: check them against the line, outside the prompt
     left = sorted({w.lower() for x in p["frames"] + p["clips"] for w in re.findall(SKIN_LEFT, x["prompt"].replace(x.get("line") or "\0", ""), re.I)})
     print(f"SKINCARE_CHECK {slug}: " + ("clean" if not left else "STILL HAS " + ", ".join(left) + " (fix the recipe file before photos)"))
 
+# 2026-12-31: pet characters (presets.json pack.pet = {name, short, photo, look}: SHERYL, SHEILA, BEV) with their own dog in every shot (owner: "do the video with the character and dog in each scene").
+# The dog photo goes on every photo as the LAST attached image, with a text that keeps it the same dog. Spoken lines are not touched.
+for slug, p in allp.items():
+    pet = CHARS.get(slug.split("-", 1)[1], {}).get("pet")
+    if not pet: continue
+    label = p["settings"]["preset"] + " dog"; p["pet"] = True; p["files"][label] = pet["photo"]
+    for f in p["frames"]:
+        f["attach"].append(label)
+        f["prompt"] += (f"\n\nDOG LOCK (most important after the face): the LAST attached image shows the dog of this person. Exactly one dog is in the picture, and it is exactly that dog: {pet['look']}. Same fur colours, markings, ears, face and the same accessory in the same place. "
+                        "Copy only the dog from that image, not its chair, pose or background. Four normal legs, one head, one tail, natural dog anatomy and normal size next to the person. The dog wears nothing else and does not smile like a human.")
+    for c in p["clips"]:
+        c["prompt"] = c["prompt"].replace("\n\nNegative prompt:", f"\n\nDog: exactly one dog, exactly as in the photo: {pet['look']}. It moves like a real, calm dog: it blinks, sniffs, moves its ears. It never speaks, its mouth never moves with the words, it makes no sound, does not jump away, change size or change its accessory. Only the person speaks.\n\nNegative prompt:", 1)
 for slug, p in allp.items():
     if slug.split("-", 1)[1] in ("mexican-grandma", "greek-grandma", "korean-chef", "japanese-chef"):
         for f in p["frames"]:
