@@ -18,7 +18,7 @@ import json, os, re, shutil, sys
 J = os.path.abspath(sys.argv[1]); AIR = 0.07; MAXGAP = 0.2
 rep = json.load(open(f"{J}/edit/auto_report.json"))
 # 2026-12-30: only a zone that runs to the end of the video (999) is the CTA; picture cards (skin videos) make zones too, and every pause after the first card was left in
-z = [x.split(":")[0].split("-") for x in (rep.get("caption_zones") or "").split(",") if x]; cta0 = min([float(x[0]) for x in z if float(x[1]) >= 999] or [10 ** 6])
+import cta_zone; cta0 = cta_zone.start(J, rep)
 P = [(float(t), float(d)) for t, d in rep.get("pauses_left") or [] if float(d) > MAXGAP and float(t) < cta0]
 segs = []
 for l in open(f"{J}/edit/auto_edit.log", encoding="utf-8", errors="replace"):

@@ -44,8 +44,8 @@ cw = f"{J}/edit/captions/cove_words.json"   # the words the viewer READS, agains
 if os.path.exists(cw):
     import caption_words
     bad += ["CAPTION " + x for x in caption_words.check(json.load(open(cw, encoding="utf-8")), open(f"{J}/edit/script.txt", encoding="utf-8").read())]
-cta = r.get("caption_zones") or ""
-cta0 = min([float(x.split("-")[0]) for x in cta.split(",") if x and float(x.split(":")[0].split("-")[1]) >= 999] or [10 ** 6])   # 2026-12-30: a picture card's zone is not the CTA
+import cta_zone
+cta0 = cta_zone.start(J, r)   # 2026-12-30: a picture card's zone, or captions moved off a face, is not the CTA
 gaps = [(t, d) for t, d in r.get("pauses_left") or r.get("pauses_over_0.3s_left") or [] if d > MAXGAP and t < cta0]
 # 2026-12-26, owner on the board: "the cutter didn't catch this because of the blending sound, but the blending sound went on
 # for too long": the pause meter hears a blender or sizzle as sound, so the time between spoken words is checked too.
