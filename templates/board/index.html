@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Review board</title>
-<meta name="claude:search" content="A review board for short videos and their storyboard photos, sorted into Food, Health and Skin drop-downs with one page per character. You open a character, watch the videos, look at the photos, and flag problems at a moment or on a photo. Flags stay saved in one list until they are fixed and removed. Also: video approval board, flag tracker.">
+<meta name="claude:search" content="A review board for short videos and their storyboard photos, sorted into Food, Health, Skin and Pet drop-downs with one page per character. You open a character, watch the videos, look at the photos, and flag problems at a moment or on a photo. Flags stay saved in one list until they are fixed and removed. Also: video approval board, flag tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500;100,700;112,800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#141517;--card:#1e2023;--line:#30333a;--ink:#f2f2f0;--mute:#a0a4aa;--red:#ff4d3d;--amb:#ffc23d;--ok:#3ecf7a;--food:#ff7a1a;--health:#4cc38a;--skin:#e99ac0}
-:root[data-theme=light]{color-scheme:light;--bg:#ecebe7;--card:#fff;--line:#d6d4ce;--ink:#141517;--mute:#5a5e64;--amb:#b07800;--ok:#18865a;--food:#d65a00;--health:#18865a;--skin:#b5447c}
+:root{color-scheme:dark;--bg:#141517;--card:#1e2023;--line:#30333a;--ink:#f2f2f0;--mute:#a0a4aa;--red:#ff4d3d;--amb:#ffc23d;--ok:#3ecf7a;--food:#ff7a1a;--health:#4cc38a;--skin:#e99ac0;--pet:#6aa8ff}
+:root[data-theme=light]{color-scheme:light;--bg:#ecebe7;--card:#fff;--line:#d6d4ce;--ink:#141517;--mute:#5a5e64;--amb:#b07800;--ok:#18865a;--food:#d65a00;--health:#18865a;--skin:#b5447c;--pet:#2563c4}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
@@ -134,7 +134,7 @@ h2{font:800 22px/1.1 Archivo;margin:28px 0 12px}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COL={food:'var(--food)',health:'var(--health)',skin:'var(--skin)'};
+const COL={food:'var(--food)',health:'var(--health)',skin:'var(--skin)',pet:'var(--pet)'};
 const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 let M={cats:[]},F={},K={},db=null,view={c:null,j:0,v:0},pend=null,li=-1;
 const chars=()=>M.cats.flatMap(c=>(c.chars||[]).map(h=>Object.assign({cat:c.id,catName:c.name},h)));

@@ -501,6 +501,10 @@ Claude does this from the server with `tools/ml_phone.py` (Multilogin API + adb)
 - Claude reads this log before writing prompts and before picking photos, and applies every rule in it.
 
 ### Mistakes log
+- **2026-12-30 · Dog's underside in the picture, and the dog stuck in one place.** A dog standing on the counter shows its belly between the front legs, even when the prompt says "belly hidden". What works: "the dog is in a NEW place, lower than in the attached photo: behind the counter, only its head and bandana above the counter edge, chin on the counter". Without "NEW place" the attached photo 1 keeps the dog where it was. A jar, bowl or can in front of the chest also hides it.
+- **2026-12-30 · Small rows hide faults.** Under-eye shadows, the dog's belly and garbled tube print were only visible at full size. A "fixed" skin photo (clear under-eyes) is judged at full size, never from the row of four.
+- **2026-12-30 · Tube labels.** Write the exact words allowed ("only 'CeraVe' and 'Eye Repair Cream', the rest of the tube plain white and empty"), or the model fills the tube with invented print.
+- **2026-12-30 · Drinking from a bottle.** Bottle held upright = its mouth sits beside the lips. Pick only a photo where the bottle is tipped up and the opening is on the lips.
 - **2026-12-30 · Word swaps changed a spoken line.** The remedy/skincare word swaps in `tools/mkpacks.py` ran over the whole prompt, the line included. Now `keepline` protects the spoken line: swaps touch only the scene text.
 - **2026-12-30 · Label with invented small print.** Asked for a real product label, the photo model fills it with gibberish. Prompt: only the brand word(s) on the label, no small print, no other text (vaporub, evian).
 - **2026-12-30 · A card about "a tired person" showed the character.** The face photo is attached to every photo, so an overlay card of somebody else must say in the prompt that this is a different, invented person (age, hair, clothes) and not the attached one.
@@ -2118,3 +2122,4 @@ Lessons from the Jiyu kit: a 0.6–0.9 s join with room tone or breath (~−28 d
 |---|---|---|---|---|
 | 1 | 2026-12-30 | "Dog Ebook character", "do the video with the character and dog in each scene" | SHERYL, SHEILA, BEV with their dogs in the cast; pet mode in the pack builder, photo-1 attach and reference gate | Pet videos; pet CTA |
 | 2 | 2026-12-30 | (Claude, at the photo check) labels, card people, belly model, hand side, cauliflower cut | Prompts changed in all characters' packs and the recipes; spoken lines protected in `tools/mkpacks.py` | Mistakes log 2026-12-30 |
+| 3 | 2026-12-30 | (Claude, second photo check) dog pose, under-eye skin, tube labels; Pet section on the review board | Recipes and packs of all characters changed; `tools/boardpack.py` and `templates/board/index.html` have Pet (Sheryl, Sheila, Bev) |

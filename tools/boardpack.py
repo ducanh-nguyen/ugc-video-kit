@@ -1,4 +1,4 @@
-"""boardpack: build the review board folder for one batch (owner 2026-12-25: one board, Food / Health / Skin drop-downs,
+"""boardpack: build the review board folder for one batch (owner 2026-12-25: one board, Food / Health / Skin / Pet drop-downs,
 one page per character, flags that stay until the owner removes them).
 
   python tools/boardpack.py [batch]  ->  $REVIEW/board<MMDD>/  manifest.json + ph/<slug>_PNN.jpg (picked photos, 720 px)
@@ -15,14 +15,17 @@ REVIEW = os.environ.get("KIT_REVIEW_DIR", "/root/review")
 batch = sys.argv[1] if len(sys.argv) > 1 else open(f"{KIT}/.batch").read().strip()
 CATS = [("food", "Food", ["korean-chef", "japanese-chef", "mexican-grandma", "greek-grandma", "japanese-grandma", "american-2", "american-10"]),
         ("health", "Health", ["georgian-man", "sardinian-man", "japanese-man"]),
-        ("skin", "Skin", ["claire", "joon", "naomi"])]
+        ("skin", "Skin", ["claire", "joon", "naomi"]),
+        ("pet", "Pet", ["sheryl", "sheila", "bev"])]
 NAMES = {"korean-chef": "Korean Chef", "japanese-chef": "Japanese Chef", "mexican-grandma": "Mexican Grandma", "greek-grandma": "Greek Grandma",
          "japanese-grandma": "Japanese Grandma", "american-2": "American 2", "american-10": "American 10",
          "georgian-man": "Georgian Man", "sardinian-man": "Sardinian Man", "japanese-man": "Japanese Man",
-         "claire": "Claire", "joon": "Joon", "naomi": "Naomi"}
+         "claire": "Claire", "joon": "Joon", "naomi": "Naomi",
+         "sheryl": "Sheryl", "sheila": "Sheila", "bev": "Bev"}
 CAPTION = {"food": "Comment your state if you’re from USA #usa #healthyrecipes",
            "health": "Comment your state if you're from USA #usa #healthtips #healthremedy",
-           "skin": "Comment your state if you’re from USA #usa #skincaretips"}
+           "skin": "Comment your state if you’re from USA #usa #skincaretips",
+           "pet": "Comment your state if you’re from USA #usa #doghealth #dogtreats"}
 out = f"{REVIEW}/board{batch[5:7]}{batch[8:10]}"
 os.makedirs(f"{out}/ph", exist_ok=True); os.makedirs(f"{out}/vid", exist_ok=True)
 jobs = sorted(glob.glob(f"{KIT}/jobs/{batch} - *"))
@@ -49,6 +52,9 @@ for jd in jobs:
         if not c or not a: continue
         w = q["start"].get("word"); it = {"t": a.get("line", ""), "on": w or "start of the line"}
         L = says.setdefault(int(c["image"]), []); L.append(it) if it not in L else None
+    for r in p.get("shotplan", []):   # overlay pictures of the skincare videos: the line they appear on
+        if r.get("kind") == "overlay" and r.get("words") and r["words"] != "overlay card in the edit" and int(r["photo"]) not in says:
+            says.setdefault(int(r["photo"]), []).append({"t": r["words"], "ov": 1})
     doing = {int(r["photo"]): r.get("action", "") for r in p.get("shotplan", []) if str(r.get("photo", "")).isdigit()}
     order = {}; vo = {int(c["image"]) for c in p.get("clips", []) if c.get("voiceover")}
     for i, c in enumerate(p.get("clips", [])):
@@ -62,7 +68,7 @@ for jd in jobs:
         dst = f"{out}/ph/{slug}_P{n:02d}.jpg"
         if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
             im = Image.open(src).convert("RGB"); im.thumbnail((720, 1280)); im.save(dst, quality=80)
-        photos.append({"n": n, "kind": "cutaway" if says.get(n) and all("on" in q for q in says[n]) else "voice-over" if n in vo else "talking", "says": says.get(n, []), "what": doing.get(n, ""), "src": f"ph/{slug}_P{n:02d}.jpg?{int(os.path.getmtime(dst))}"})
+        photos.append({"n": n, "kind": "overlay picture" if any(q.get("ov") for q in says.get(n, [])) else "cutaway" if says.get(n) and all("on" in q for q in says[n]) else "voice-over" if n in vo else "talking", "says": says.get(n, []), "what": doing.get(n, ""), "src": f"ph/{slug}_P{n:02d}.jpg?{int(os.path.getmtime(dst))}"})
     photos.sort(key=lambda x: (order.get(x["n"], 99), x["n"]))   # in the order they play
     vids = []
     for v in sorted(glob.glob(f"{REVIEW}/vid/{slug}_v*.mp4"), key=lambda s: int(re.search(r"_v(\d+)", s).group(1))):
