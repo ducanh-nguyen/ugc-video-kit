@@ -5,7 +5,8 @@ shots had one weak line in the prompt ("zooms in smoothly ... stays close") that
 Three parts: (1) tools/mkpacks.py ZT writes a strong move, a different one for each scene; (2) tools/auto_edit.py asks this file which used
 shots are still static and gives those a smooth move in the edit (no new clip, no credits); (3) pre_render.py stops the old weak line.
   cam.py JOBDIR          the move measured in every newest clip, inside the seconds the edit uses
-Pack: edit.cam = "off" (whole video) or {"7": "off"} or {"7": "food" | "face" | "side" | "out" | "zoom"} = this move for clip 7, whatever was measured."""
+Pack: edit.cam = "off" (whole video) or {"7": "off"} or {"7": "food" | "face" | "side" | "out" | "zoom"} = this move for clip 7, whatever was measured.
+edit.cam = "in" (owner 2026-12-31: "zoom in motions in every scene"): every still shot of this video zooms IN, never out; works for skincare too (toward the face)."""
 import json, os, subprocess, sys
 import numpy as np
 MIN = 1.12       # the picture grows (or shrinks) by 12 percent, or slides by 8 percent of its size: less than that reads as a still shot
@@ -14,6 +15,7 @@ ORDER = ("food", "face", "side", "out")
 SKIN = ("claire", "naomi", "joon")
 
 def wanted(pack, slug):
+    if pack.get("edit", {}).get("cam") == "in": return True
     return not pack.get("skincare") and not slug.endswith(SKIN) and pack.get("edit", {}).get("cam") != "off"
 
 def measure(f, s=0.0, e=None):
@@ -46,6 +48,8 @@ def plan(use, pack, out):
     Measurements are kept in out/cam.json (a clip that did not change is not measured again)."""
     from concurrent.futures import ThreadPoolExecutor
     os.makedirs(out, exist_ok=True); cf = os.path.join(out, "cam.json"); hand = pack.get("edit", {}).get("cam") or {}
+    order = ORDER
+    if hand == "in": order = ("face",) if pack.get("skincare") else ("food", "face", "side"); hand = {}
     try: old = json.load(open(cf))
     except Exception: old = {}
     def one(n): f, s, e, _ = use[n]; key = f"{os.path.getsize(f)} {s:.1f} {e:.1f}"; return n, key, (old[n][1] if old.get(n, [0])[0] == key else measure(f, s, e))
@@ -57,8 +61,8 @@ def plan(use, pack, out):
         if h: m = h
         elif use[n][3] == "cut": m = "in"          # hands-only and oven shots: straight in, nothing leaves the picture
         else:
-            m = ORDER[k % len(ORDER)]; k += 1
-            if m == last: m = ORDER[k % len(ORDER)]; k += 1
+            m = order[k % len(order)]; k += 1
+            if m == last and len(order) > 1: m = order[k % len(order)]; k += 1
         todo[n] = last = m
     return todo, {n: g[1] for n, g in got.items()}
 
