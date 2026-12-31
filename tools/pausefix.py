@@ -75,6 +75,8 @@ for c in first:
     # 2026-12-26: the freeze rounds a hand-set 1.292 to 1.29; that is still the hand's edge, not a new trim (room hiss pulled it out to 3.1)
     near = lambda x, y: x is not None and abs(float(x) - float(y)) < 0.011
     if not near(SA0.get(q), SA[q]) and (ns != SA[q]): log.append(f"{c} start kept off a word {SA[q]} -> {ns}"); SA[q] = round(ns, 2)
+    # 2026-12-31: an end set by hand and measured (edit.pre_ok "VOICE C14") may still be trimmed, but never goes back out: the leftover noise behind the last word came back twice
+    if ne > EA[q] and EA0.get(q) is not None and f"VOICE {c}" in p.get("edit", {}).get("pre_ok", {}): ne = EA[q]
     if not near(EA0.get(q), EA[q]) and (ne != EA[q]): log.append(f"{c} end kept off a word {EA[q]} -> {ne}"); EA[q] = round(ne, 2)
     if q in DR:
         DR[q] = [list(z) for sp in DR[q] for z in ([sp] if sp in DR0.get(q, []) else VC.guard_cut(sp[0], sp[1], bl))]
