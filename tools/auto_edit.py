@@ -706,6 +706,9 @@ def main():
         fixed = os.path.join(cap, "final_asr_numbers.json"); json.dump(asr, open(fixed, "w", encoding="utf-8"), ensure_ascii=False)
         zones = ",".join(f"{pos(z['start']):.2f}-{pos(z['end']) if z.get('end') != 'end' else 999:.2f}:{z['y']}"
                          for z in capspec.get("zones", []))
+        if spec.get("cam") == "in":   # the zoom brings the mouth down to the captions: those shots get lower captions (cam.cap_zones); zones set by hand go first
+            au = _cam.cap_zones([g for g in segs if g["clip"] not in KEY], {n: CAM.get(n) or os.path.join(V, n + ".mp4") for n in ins})
+            if au: zones = ",".join([zones] * bool(zones) + [f"{a:.2f}-{b:.2f}:{y}" for a, b, y in au]); print("  CAPTIONS under the mouth: " + ", ".join(f"{a:.1f}-{b:.1f} s y {y}" for a, b, y in au))
         fd = os.path.join(TCC, "cove-style"); ass = os.path.join(cap, "cove.ass")
         env = dict(os.environ, COVE_BASE=zones, COVE_SHADOW=str(capspec.get("shadow", "")))
         r = subprocess.run([PY, "-I", "-X", "utf8", os.path.join(fd, "cove_subs.py"), fixed, "final", ass, fd,
