@@ -139,12 +139,18 @@ def probe(f):
     return dict(w=s["width"], h=s["height"], sec=float(m["duration"]), mb=int(m["size"]) / MB, mbps=int(m["bit_rate"]) / MB)
 
 
+# Put on top of the caption on EVERY platform (owner 2026-12-31: "all posts, including Instagram")
+TOP = {"greek-grandma": "https://greekgrandmarecipes.com/\n☝️GET MY COOKBOOK HERE☝️"}
+
+
 def words(job):
     p = f"{job}/final/post.json"
     if not os.path.exists(p): sys.exit(f"{os.path.basename(job)}: no final/post.json (title + caption) yet")
     w = json.load(open(p, encoding="utf-8"))
     title, cap = (w.get("title") or "").strip(), (w.get("caption") or "").strip()
     th = (w.get("threads") or cap).strip()
+    top = TOP.get(character(job))
+    if top and cap: cap, th = [x if top.split("\n")[0] in x else f"{top}\n\n{x}" for x in (cap, th)]
     bad = [m for c, m in [(not title or not cap, "title and caption are both needed"),
         (len(title) > 100, f"title is {len(title)} characters (YouTube max 100)"),
         ("<" in title + cap or ">" in title + cap, "YouTube refuses < and >"),
