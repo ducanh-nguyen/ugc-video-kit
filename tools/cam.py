@@ -51,7 +51,7 @@ def plan(use, pack, out):
     from concurrent.futures import ThreadPoolExecutor
     os.makedirs(out, exist_ok=True); cf = os.path.join(out, "cam.json"); hand = pack.get("edit", {}).get("cam") or {}
     order = ORDER; inn = hand == "in"
-    if hand == "in": order = ("face",) if pack.get("skincare") else ("lean", "face", "side"); hand = {}      # never "food" here: on a clip that already comes closer it pushed the eyes out of the picture
+    if hand == "in": order = ("face",) if pack.get("skincare") else ("lean", "face", "side"); hand = pack["edit"].get("cam_hand", {})      # never "food" here: on a clip that already comes closer it pushed the eyes out of the picture
     try: old = json.load(open(cf))
     except Exception: old = {}
     def one(n): f, s, e, _ = use[n]; key = f"{os.path.getsize(f)} {s:.1f} {e:.1f}"; return n, key, (old[n][1] if old.get(n, [0])[0] == key and len(old[n][1]) > 2 else measure(f, s, e))
