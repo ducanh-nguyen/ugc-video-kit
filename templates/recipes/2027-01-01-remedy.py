@@ -42,9 +42,10 @@ finish(f"hibiscus-{K}", "Hibiscus, lavender and bay leaf drink", fr, lines, cs, 
  rows_of(["stands between a lumpy dark red and a smooth pink uterus model", "pours water into the pot", "tips hibiscus into the pot, bay leaves and lavender in the other hand", "lavender and bay leaves colour the water red", "stirs the simmering red pot", "holds the jar and the strainer", "strains the drink into the jar", "shows lavender and hibiscus", "holds the cup and two bay leaves"], lines),
  ("jar of red hibiscus drink", JAR, f"In the jar: {RED}, nothing else.", "jar"),
  ("tray with the red drink", "a small wooden tray", f"On the tray: one small clear glass cup of {RED}, exactly two bay leaves and a small pile of dried hibiscus flowers, nothing else.", "tray"))
+near(f"hibiscus-{K}", {2: ("dark metal pot", "wide"), 3: ("dark metal pot", "wide")})
 
 # ---------------- SCRIPT 2: CLOVE AND LEMON TEA ----------------
-DISH = "one large round clear glass petri dish, about 20 cm wide, filled with whole dried brown cloves and about eight pale white, thin, smooth roundworms lying between them"
+DISH = "one large round clear glass petri dish, about 20 cm wide, filled with whole dried brown cloves and swarming with parasites: dozens and dozens of real, living roundworms, pale pinkish white, slimy, with thin pointed ends, short and long ones, coiling and crawling in knots all over and between the dark cloves from edge to edge, a few hanging over the rim; disgusting, clearly living worms and never like noodles, about as many worms as cloves"
 TEA = "clear, warm golden-orange clove and lemon tea"
 CUPC = "a small clear glass cup"
 TI = "whole cloves, lemon slices, one cinnamon stick, ginger slices"
@@ -65,14 +66,15 @@ finish(f"clovelemon-{K}", "Clove and lemon tea", fr, lines, cs, cues, "Never,clo
  rows_of(["squeezes lemon on a petri dish of worms and cloves, it fizzes up", "drops cloves into the pot, lemon and cinnamon in the other hand", "turmeric turns the water golden", "stirs the simmering golden pot", "holds the cup of tea", "holds the cup, hand on the belly"], lines),
  ("cup of golden tea", CUPC, f"In the cup: {TEA}, one thin lemon slice, nothing else.", "cup"),
  ("tray with the golden tea", "a small wooden tray", f"On the tray: one small clear glass cup of {TEA}, one lemon half and a small pile of whole cloves, nothing else.", "tray"))
+near(f"clovelemon-{K}", {1: ("petri dish swarming with worms", "wide"), 2: ("dark metal pot", "wide")})
 
 # ---------------- SCRIPT 3: CARROT AND GUAVA LEAF DRINK ----------------
-TORSO = (f"one life-size see-through clear glass mannequin torso standing on the {ch['counter']}, only the belly from the ribs to the hips, with realistic coiled intestines visible inside, the intestines filled with thick brown liquid waste; "
+TORSO = (f"one life-size see-through clear glass mannequin torso standing on the {ch['counter']}, only the belly from the ribs to the hips, with realistic, swollen, bulging, coiled intestines visible inside, disgusting at first sight: packed tight with thick, lumpy, chunky brown-green diarrhea sludge with foam bubbles, stringy yellow slime and dark lumps; brown sludge has leaked out into the belly and stands in a filthy puddle at the bottom, the inside of the glass is smeared and splattered with greasy brown streaks and drips; "
          "the end tube of the intestines comes out at the bottom front and points straight at the lens")
 ORA = "smooth, thick, bright orange carrot drink"
 BWL = "a small rustic wooden bowl"
 CARC = "a small clear glass cup"
-fr = [CLOSER(T(1, f"He sits behind {TORSO}, large and close to the lens at the bottom of the frame, his face just above it. One hand points at the brown-filled intestines.", "glass belly torso", f"On the table: {TORSO}. Exactly one torso, one end tube, nothing has come out yet.", "Serious, worried look straight into the lens."), "glass belly torso"),
+fr = [CLOSER(T(1, f"He sits behind {TORSO}, large and close to the lens at the bottom of the frame, his face just above it. One hand points at the brown-filled intestines.", "glass belly torso", f"On the table: {TORSO}. Exactly one torso, one end tube; one thick, lumpy brown drip hangs from its opening, nothing has shot out yet.", "Serious, worried look straight into the lens."), "glass belly torso"),
  T(2, f"{LEAN} behind {POT} at the bottom of the frame right against the lens. Both hands hold a big bunch of peeled whole orange carrots, without leaves, just above it.", "bunch of peeled carrots and the pot", "In the pot: clear steaming water. In his hands: about six peeled whole orange carrots, no green tops."),
  T(3, f"{LEAN} behind an old dark metal pot standing on the {ch['counter']} at the bottom of the frame right against the lens, no fire. His right hand holds a plain cordless hand blender upright with its foot down in the pot; his left hand holds the rim of the pot.", "pot of orange carrot drink and the hand blender", f"In the pot: {ORA}, no pieces of carrot left on top. One hand blender without any text on it."),
  T(4, f"{LEAN} behind {BWL} at the bottom of the frame right against the lens. His right hand pours pale green-gold guava leaf tea into it from a small clear glass cup; his left hand holds two fresh green guava leaves right at the lens.", "bowl of carrot drink, the cup of tea and the guava leaves", f"In the bowl: {ORA}. In the left hand: exactly two fresh green guava leaves, oval with clear ribs. " + LIQ("pale green-gold leaf tea", "glass cup")),

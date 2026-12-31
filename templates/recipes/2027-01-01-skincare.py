@@ -48,6 +48,16 @@ EYEP = "one pair of silvery-white gel eye patches with a fine dotted pattern"
 SHEET = "one thin, wet, white cotton sheet mask with cut-outs for the eyes, nose and mouth"
 CLAY = "thick, smooth, matte grey-green clay mask"
 PAD = "round white textured cotton toner pads, about 7 cm wide, soaked with toner"
+BRAND = {"toner": ("product anua toner", "anua-heartleaf-77-toner"), "pads": ("product anua pads", "anua-heartleaf-77-pads"), "pdrn": ("product medicube serum", "medicube-pdrn-pink-serum"), "copper": ("product the ordinary serum", "ordinary-copper-peptides"), "collagen": ("product biodance mask", "biodance-collagen-mask"), "teatree": ("product mediheal mask", "mediheal-teatree-mask")}
+def real(slug, d):   # the real product photos are attached to these photos
+    p = out[slug]
+    for f in p["frames"]:
+        for k in d.get(f["n"], ()):
+            p["files"][BRAND[k][0]] = f"assets/brand/{BRAND[k][1]}.png"; f["attach"] = f["attach"] + [BRAND[k][0]]
+RL1 = "it is EXACTLY the product in its attached product image: copy shape, colours, logo, layout and every word 1:1, sharp and undistorted, add nothing"
+PADS = f'the Anua toner pads (one round white jar with a white lid, a green band and the words "Anua" and "Pore Care Pad"; {RL1})'
+BIOD = f'the Biodance mask (one flat pink sachet with "Biodance" and "BIO COLLAGEN -REAL DEEP MASK"; {RL1})'
+TEAT = f'the Mediheal mask (one flat white and green sachet with leaves, "MEDIHEAL" and "TEATREE ESSENTIAL MASK"; {RL1})'
 JAR = 'one round jar with a mint-green lid, its label facing the camera with ONLY these words, large and sharp: "TONER PADS"'
 s = [(BANDCUT(1, f"Both hands hold a whole fan of skincare right up at the lens: {JAR}, one flat white sachet with ONLY the words \"COLLAGEN MASK\" and one flat green sachet with ONLY the words \"SHEET MASK\". No other text.{BAND}", "Friendly 'listen up' look straight into the lens, speaking.", held=True), "holds the masks and pads up at the lens"),
  (V(2, f"Each hand holds one upper corner of {COL} stretched out right in front of his face, just about to lay it on; his eyes look through the holes.{BAND}{OPEN_}"), "holds up the collagen mask"),
@@ -68,8 +78,14 @@ ON = [("collagen", 3, "both palms press the mask gently once", "m2", "once", "m3
 cs = [(k, n, 4, f"{m}; the phone travels clearly closer to his face from the first second", "His mouth stays closed, he does not speak; the mask or pads stay exactly as in the photo.") for k, n, m, *_ in ON]
 cues = [(k, W(a, w), S(b, 0.0), 0.3, "jf") for k, _, _, a, w, b in ON]
 finish(f"maskweek-{K}", "How often to use each mask", [f for f, _ in s], lines, cs, cues, "Remember,collagen,once,eye,patches,twice,sheet,four,clay,toner,pads,seven,week", rows_(s, lines),
- ("woven tray with the masks", "a small round woven tray", f"On the tray: {JAR}, one flat white sachet with ONLY the words \"COLLAGEN MASK\" and one flat green sachet with ONLY the words \"SHEET MASK\", nothing else.", "tray"),
- ("jar of toner pads", "one round jar", f"Exactly one closed jar: {JAR}.", "jar"))
+ ("woven tray with the masks", "a small round woven tray", f"On the tray: exactly three products side by side, {PADS}; {BIOD}; and {TEAT}, nothing else.", "tray"),
+ ("jar of toner pads", "one round jar", f"Exactly one closed jar: {PADS}.", "jar"))
+real(f"maskweek-{K}", {12: ("pads", "collagen", "teatree"), 13: ("pads",)})
+_m = BANDCUT(14, f"Both hands hold a whole fan of exactly three products right up at the lens, fronts to the camera: in the middle {PADS}; on the left {BIOD}; on the right {TEAT}.{BAND}", "Friendly 'listen up' look straight into the lens, speaking.", held=True)
+_m["prompt"] = _m["prompt"].replace(" The sachets carry only their two large words, no small print.", " The products are only those from the product images, never the ones in photo 1.")
+addphoto(f"maskweek-{K}", _m, "holds the real masks and pads up at the lens", "Remember,"); startwith(f"maskweek-{K}", 1, 14)   # photo 1 may attach only the face, so the opening with the real products is its own photo
+real(f"maskweek-{K}", {14: ("pads", "collagen", "teatree")})
+near(f"maskweek-{K}", {12: ("tray with the three products", "wide"), 13: ("jar of toner pads", "tall")})
 
 # ---------------- SCRIPT 2: WHICH ACID FOR WHAT ----------------
 def PR(n, what): return CU(n, f"PRODUCT CUT-OUT: {what}, standing upright, photographed straight from the front on a flat, pure white background, the whole product in the picture with wide empty white space around it, no shadow. The label is sharp and spelled exactly; there is no small print, no lines of tiny letters and no other text anywhere.")
@@ -113,9 +129,10 @@ finish(f"acidguide-{K}", "Which acid for which skin problem", [f for f, _ in s],
  ("bottle of salicylic acid", "one small dropper bottle", f"Exactly one closed bottle: {ORD('Salicylic Acid 2%')}.", "bottle"))
 
 # ---------------- SCRIPT 3: FINE LINES ----------------
-TON = 'one tall clear plastic bottle of clear toner with a white cap and a pale green label with ONLY these words, large and sharp: "ANUA" and "Heartleaf 77 Toner"'
-PDRN = 'one slim glossy pink serum bottle with a white pump top and ONLY these words on it, large and sharp: "medicube" and "PDRN Pink Peptide Serum"'
-COPP = 'one small glass dropper bottle of bright blue serum with a black dropper cap and a white label with ONLY these words in plain black letters: "The Ordinary." and "Copper Peptides 1%"'
+RL = "it is EXACTLY the product in its attached product image: copy shape, colours, cap, logo, layout and every word 1:1, sharp and undistorted, add nothing"   # owner 2026-12-31: "Use real labels"
+TON = f'the Anua toner (one tall clear bottle with a white cap and a white label with "Anua" and "77+"; {RL})'
+PDRN = f'the medicube serum (one pink glass bottle with a white dropper cap and a white label with "medicube" and "PDRN PINK PEPTIDE SERUM"; {RL})'
+COPP = f'the The Ordinary serum (one dark amber glass bottle with a white dropper cap and a white label with "The Ordinary." and "Multi-Peptide + Copper Peptides 1% Serum"; {RL})'
 GLASS = "one big clear glass of still water, about 8 cm wide and 14 cm tall"
 SAY.update({"card: smile lines": "This is why your fine lines keep coming back.", "card: lines beside the eye": "If you're seeing this in your 40s and 50s, honey, we need to talk.", "card: dry skin with lines": "Dehydrated, dry skin can't bounce back, so those lines look deeper and deeper.", "card: collagen slowing down": "From your 30s on, collagen starts slowing down, and that's when fine lines start to show up.", "card: plump skin": "Copper peptides help support your collagen and elastin so your skin looks firmer."})
 s = [(V(1, "One index finger points along the fold from the side of his nose to the corner of his mouth, almost touching it. Nothing in his hands.", "Serious, knowing look straight into the lens, speaking."), "points at the smile line"),
@@ -127,9 +144,9 @@ s = [(V(1, "One index finger points along the fold from the side of his nose to 
  (V(7, f"One hand holds {TON} right up at the lens, label to the camera; the other hand, wet with toner, pats his cheek.", held=True), "shows the toner, pats it in"),
  (V(8, f"One hand holds {PDRN} right up at the lens, label to the camera; the other hand holds up exactly two fingers.", held=True), "two fingers up, PDRN serum at the lens"),
  (V(9, "Both index fingers point at the smile lines, one on each side of his mouth. Nothing in his hands."), "points at both smile lines"),
- (V(10, f"One hand holds {PDRN} beside his cheek, label to the camera; one fingertip of the other hand spreads one drop of clear serum on the other cheek. The bottle is clear pink all over with the words in small white letters running straight across it, no other marks. FINAL FRAMING CHECK: the hair on top of the head is cut off by the top edge of the picture, no wall above it."), "spreads the PDRN serum"),
+ (V(10, f"One hand holds {PDRN} right up at the lens, label to the camera; one fingertip of the other hand spreads one drop of clear serum on the other cheek."), "spreads the PDRN serum"),
  (V(11, f"One hand holds {COPP} right up at the lens, label to the camera; the other hand holds up exactly three fingers.", held=True), "three fingers up, copper peptides at the lens"),
- (V(12, f"One hand holds {COPP} beside his face, label to the camera; the open palm of the other hand rests on the other cheek. The glass and the serum are bright see-through blue, and the white label is plain and empty except for one thin grey line and those two short texts: no small print, no other lines of text. FINAL FRAMING CHECK: the hair on top of the head is cut off by the top edge of the picture, no wall above it.", "Happy, confident smile straight into the lens, speaking."), "palm on the cheek, serum beside the face"),
+ (V(12, f"One hand holds {COPP} right up at the lens, label to the camera; the open palm of the other hand rests on the other cheek.", "Happy, confident smile straight into the lens, speaking."), "palm on the cheek, serum beside the face"),
  (SKINCU(20, f"an adult of about 50 with {SK[1]} skin", "the skin between the side of the nose and the corner of the lips, with a deep, long smile line and several fine lines beside it; only half of the lips shows." + XT), "card: smile lines"),
  (EYES(21, "one eye seen from the side: many clear, fanned-out fine lines at its outer corner and under it." + XT), "card: lines beside the eye"),
  (SKINCU(22, f"an adult of about 50 with {SK[3]} skin", "one cheek with very dry, dull, crinkled skin like thin paper, many small fine lines and a few white flakes." + XT), "card: dry skin with lines"),
@@ -145,8 +162,10 @@ lines = [("t1", 1, "This is why your fine lines keep coming back.", ZF, "The fin
  ("t8", 8, "Tip 2. Use PDRN.", ZH("pink serum bottle"), "The two fingers stay up; the bottle stays still, its label exactly as in the photo. He says P, D, R, N as four separate letters." + NOW, None),
  ("t9", 9, "From your 30s on, collagen starts slowing down, and that's when fine lines start to show up.", ZF, "Both fingers move slowly down along the smile lines once.", None),
  ("t10", 10, "PDRN helps support that renewal, kind of like a wake-up call for your skin.", ZF, "The fingertip spreads the one drop in small slow circles; the bottle stays still. He says P, D, R, N as four separate letters.", None),
- ("t11", 11, "Tip 3. Use anti-aging ingredients like copper peptides.", ZH("blue serum bottle"), "The three fingers stay up; the bottle stays still, its label exactly as in the photo.", None),
+ ("t11", 11, "Tip 3. Use anti-aging ingredients like copper peptides.", ZH("copper peptide bottle"), "The three fingers stay up; the bottle stays still, its label exactly as in the photo.", None),
  ("t12", 12, "Copper peptides help support your collagen and elastin so your skin looks firmer.", ZF, "The palm rests on the cheek; the bottle stays still.", None)]
 finish(f"finelines-{K}", "How to take care of fine lines", [f for f, _ in s], lines, [], [], "fine,lines,40s,50s,honey,talk,researcher,Tip,1,Hydrate,Dehydrated,dry,deeper,water,inside,hydrating,toner,lock,2,PDRN,30s,collagen,slowing,renewal,wake-up,3,anti-aging,copper,peptides,elastin,firmer", rows_(s, lines),
- ("woven tray with the three products", "a small round woven tray", f"On the tray: exactly three products side by side, {TON}; {PDRN}; and {COPP}, nothing else. The three labels are plain: every word on them is one of the words above, in big letters, and the rest of each label and each bottle is empty: no small print, no sizes, no badges. The copper bottle is bright see-through blue.", "tray"),
- ("pink PDRN serum", "one slim pink serum bottle", f"Exactly one closed bottle: {PDRN}.", "bottle"))
+ ("woven tray with the three products", "a small round woven tray", f"On the tray: exactly three products side by side, {TON}; {PDRN}; and {COPP}, nothing else.", "tray"),
+ ("pink PDRN serum", "one pink serum bottle", f"Exactly one closed bottle: {PDRN}.", "bottle"))
+real(f"finelines-{K}", {7: ("toner",), 8: ("pdrn",), 10: ("pdrn",), 11: ("copper",), 12: ("copper",), 25: ("toner", "pdrn", "copper"), 26: ("pdrn",)})
+near(f"finelines-{K}", {**{n: ("serum bottle", "tall") for n in (8, 10, 11, 12, 26)}, 7: ("toner bottle", "tall"), 25: ("tray with the three products", "wide")})

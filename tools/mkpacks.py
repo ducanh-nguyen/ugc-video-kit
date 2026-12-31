@@ -344,6 +344,16 @@ def build(key, ch):
     GLOW = " The glowing heating element along the top edge, warm orange light."
     K = key
 
+    def near(slug, d):   # owner 2026-12-31: these photos get the closer framing (tools/closer.py) after all other framing texts
+        for f in out[slug]["frames"]:
+            if f["n"] in d: f["near"] = d[f["n"]]; f["near_who"] = ("his" if ch["g"] == "m" else "her", TOP, bool(ch.get("pet")))
+        assert set(d) <= {f["n"] for f in out[slug]["frames"]}, f"{slug}: near() names a photo that does not exist"
+    def addphoto(slug, f, action, words):   # a photo no clip starts with (end picture) or that takes over from photo 1
+        out[slug]["frames"].append(f); out[slug]["shotplan"].append(dict(zip(PK, (f["n"], "talking", words, action, "as in the photo", "as in the photo", "as in the photo", "as in the action"))))
+    def startwith(slug, clip, n):   # the clip starts with photo n instead of its own
+        c = next(c for c in out[slug]["clips"] if c["n"] == clip); old = f"Scene {clip} - {c['image']}:"; assert old in c["prompt"]
+        c["prompt"] = c["prompt"].replace(old, f"Scene {clip} - {n}:"); c["image"] = n
+
     # ---------------- the batch's scripts (recipe file) ----------------
     _env = dict(globals()); _env.update(locals())
     exec(compile(RECIPE, sys.argv[1], "exec"), _env)
@@ -374,6 +384,10 @@ def talk_fix(t):
 for p in allp.values():
     for f in p["frames"]:
         if f["kind"] == "talking" and f.get("framing") != "inspo": f["prompt"] = framing.deco(framing.tight(talk_fix(f["prompt"]))) if f["n"] == 1 else framing.tight(talk_fix(f["prompt"]))   # framing.py: one close distance text, decoration in view; framing "inspo": a shot that copies the framing of the inspo video (owner 2026-12-25, five creams)
+import closer
+for p in allp.values():
+    for f in p["frames"]:
+        if f.get("near"): closer.apply(f, *f.pop("near_who"))
 
 # 2026-12-23: remedy characters (presets.json pack.remedy = true) are outdoors making herbal remedies, not cooking.
 # Only the photo and clip PROMPTS change; spoken lines, script and captions stay word for word. Cooking packs are untouched.
