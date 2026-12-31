@@ -480,12 +480,17 @@ def main():
         return v + x.get("offset", 0.0)
 
     # cue cutaways from the template
+    SCENE = set()   # ends of cutaways that lie on the start of a new step (maskweek-joon 2026-12-31: the label said "eye patches" while the old mask was held 0.8 s longer)
     CUT = []; FIXED = []   # "fix": true in a cut = it starts exactly on its cue, never pulled forward to hide a jump (Naomi: bed shot over "it locks it in", 2026-12-25)
     for k in spec.get("cuts", []):
         if int(k["clip"]) in spec.get("skip", []): continue
         s0 = pos(k["start"]); e0 = pos(k["end"]) if "end" in k else s0 + k.get("dur", 1.0)
         if e0 - s0 < 0.4: e0 = s0 + 0.8
         CUT.append([C(k["clip"]), s0, e0, k.get("src", 0.3), "cue"])
+        en = k.get("end") if isinstance(k.get("end"), dict) else {}
+        if spec.get("plain") and en.get("at") == "start" and not en.get("offset") and isinstance(k.get("start"), dict) and abs(e0 - pos(k["end"])) < 1e-3 \
+           and clips.get(int(en["clip"]), {}).get("image") != clips.get(int(k["start"]["clip"]), {}).get("image"):
+            SCENE.add(snap(e0))   # the next step starts here with its own photo: never hold the old step over it
         if k.get("fix"): FIXED.append(CUT[-1])
     pool = [C(n) for n in (spec.get("pool") or cutaways) if int(n) not in spec.get("skip", [])]; used = {}
     def filler(s0, dur=1.0):
@@ -520,7 +525,7 @@ def main():
     # jumping, 2026-12-08): a gap under MIN_BACK is bridged by holding the earlier cutaway until the next one starts
     for i in range(len(CUT) - 1):
         c, s0, e0, src = CUT[i]; gap = CUT[i + 1][1] - e0
-        if 0 < gap < MIN_BACK:
+        if 0 < gap < MIN_BACK and e0 not in SCENE:
             room = dur(os.path.join(V, c + ".mp4")) - 0.05 - (src + CUT[i + 1][1] - s0)
             CUT[i] = (c, s0, CUT[i + 1][1], round(max(0.0, src + min(0.0, room)), 3))
     # fewer, longer overlays: a 1 s filler right after a cutaway, or the same clip twice in a row, becomes one shot
@@ -572,7 +577,7 @@ def main():
         for j in range(len(CUT)):
             c, s0, e0, src = CUT[j]
             nxt_s = CUT[j + 1][1] if j + 1 < len(CUT) else TOTAL
-            if 0 < nxt_s - e0 < MINVIS: e0 = nxt_s                       # tiny gap to the next overlay: hold this shot
+            if 0 < nxt_s - e0 < MINVIS and e0 not in SCENE: e0 = nxt_s                       # tiny gap to the next overlay: hold this shot
             prv_e = CUT[j - 1][2] if j else 0.0
             back = max([t for t in cuts_t if t <= s0 + 1e-3] + [prv_e])  # last cut or overlay end before this overlay
             if 0 < s0 - back < MINVIS: s0 = back                          # talking shot would flash before it: start the overlay there
