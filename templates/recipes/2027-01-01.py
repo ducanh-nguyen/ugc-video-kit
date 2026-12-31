@@ -58,7 +58,7 @@ cues = [("oven", W("a4", "degrees"), S("a5", 0.0), 0.3, "jf")]
 pack("pearcookies", "Pear oat cookies", s, lines, cs, cues, f"{PLACE},smash,ripe,pears,oats,{NUT},{SPICE},375,25,crispy,golden,caramel,edge,no,seed,oils,added,sugar,fiber,gut,four,pie,bite",
  ("plate of pear cookies", "a white plate", f"On the plate: exactly eight cookies in a loose heap, each a {COOK}, covering almost the whole plate, nothing else.", "plate"),
  ("wooden board of pear cookies", "a wooden board", f"On the board: exactly six cookies, each a {COOK}, and one whole ripe yellow pear, nothing else.", "board"))
-near(f"pearcookies-{K}", {1: ("tray of pears", "wide"), 11: ("wooden board of cookies", "wide")})
+near(f"pearcookies-{K}", {2: ("mixing bowl", "wide"), 3: ("mixing bowl", "wide"), 1: ("tray of pears", "wide"), 11: ("wooden board of cookies", "wide")})
 _e = photo(12, "END PICTURE OF THE OPENING SHOT: two seconds after photo 1, the phone has moved right down into the same tray. MACRO CLOSE-UP from above at a slant, 10 cm away: crushed pears fill the whole picture from edge to edge. The one metal masher with the wooden handle is pressed deep into them in the middle, his one hand on its handle at the top of the picture, only the hand and the wrist show. No face, no rim of the tray, no table and no room in the picture. Vertical 9:16.\n\nFOOD STATE (most important, different from photo 1): every pear is crushed: a thick, wet, shiny, lumpy pale yellow pear mash, juice and pulp squeezed up through the slots of the masher, pale rolled oats mixed in and stuck to it. No whole pear is left. Exactly one masher.", "talking"); _e["framing"] = "inspo"
 addphoto(f"pearcookies-{K}", _e, "the pears are mashed", "end picture of the opening"); out[f"pearcookies-{K}"]["clips"][0]["end_image"] = 12
 
@@ -97,7 +97,7 @@ cues = [("pat", W("b5", "Pat"), W("b5", "set"), 0.3, "jf")]
 pack("saltsteak", "Steak on salt", s, lines, cs, cues, f"{PLACE},never,oil,steak,instead,one,cup,coarse,salt,dry,cast,iron,hot,two,thick,leave,alone,sticking,Four,crust,pink,middle,brush,sweep,thin,{WORD},{I1.split()[-1]},{I2.split()[0]},{I2.split()[-1]},no,marinade,steakhouse,bill",
  ("plate of sliced steak", "a white plate", f"On the plate: exactly eight {SLCS}, fanned out, covering almost the whole plate, with {I1V}, nothing else.", "plate"),
  ("wooden board of steak", "a wooden board", f"On the board: one whole {CRST.replace(' and a few white salt grains stuck to it', '')} and exactly five {SLCS} beside it, nothing else.", "board"))
-near(f"saltsteak-{K}", {7: ("pan with the two steaks", "wide"), 8: ("pan and the crusted steak held just above it", "wide"), 10: ("wooden board with the two steaks", "wide"), 11: ("wooden board of sliced steak", "wide")})
+near(f"saltsteak-{K}", {**{n: ("cast iron pan", "wide") for n in (3, 4, 5)}, 7: ("pan with the two steaks", "wide"), 8: ("pan and the crusted steak held just above it", "wide"), 10: ("wooden board with the two steaks", "wide"), 11: ("wooden board of sliced steak", "wide")})
 startwith(f"saltsteak-{K}", 1, 14)   # owner 2026-12-31: "Use the end photo for the hook"; photo 1 stays the master for the room and the clothes
 
 # ---------------- SCRIPT 3: MUSHROOMS WITHOUT SALT ----------------
@@ -143,4 +143,4 @@ cues = [("mix", W("c7", "gently"), S("c8", 0.0), 0.3, "jf"), ("simmer", W("c9", 
 pack("nosaltmushrooms", "Golden mushrooms without salt", s, lines, cs, cues, f"{PLACE},never,mushrooms,Instead,olive,oil,ten,no,salt,caps,{MSH.split()[0]},golden,family,mind,wait,deep,brown,pepper,two,garlic,one,shallot,Half,{WINE.split()[-1]},{HRB.split()[-1]},heavy,cream,skillet,low,five,creamy,flour,butter,cheese,start,end,water,brown,steam,fiber,gut,full,longer",
  ("plate of creamy mushrooms", "a white plate", f"On the plate: {CRMM}, a generous heap covering almost the whole plate, nothing else.", "plate"),
  ("skillet of creamy mushrooms", SKIL, f"In the pan: {CRMM}, nothing else.", "pan"))
-near(f"nosaltmushrooms-{K}", {**{n: ("pan of mushrooms", "wide") for n in (2, 4, 6, 7, 10, 18)}, 9: ("glass bowl", "wide"), 17: ("white plate of mushrooms", "wide")})
+near(f"nosaltmushrooms-{K}", {**{n: ("pan of mushrooms", "wide") for n in (2, 3, 4, 5, 6, 7, 10, 18)}, 9: ("glass bowl", "wide"), 17: ("white plate of mushrooms", "wide")})

@@ -42,7 +42,7 @@ finish(f"hibiscus-{K}", "Hibiscus, lavender and bay leaf drink", fr, lines, cs, 
  rows_of(["stands between a lumpy dark red and a smooth pink uterus model", "pours water into the pot", "tips hibiscus into the pot, bay leaves and lavender in the other hand", "lavender and bay leaves colour the water red", "stirs the simmering red pot", "holds the jar and the strainer", "strains the drink into the jar", "shows lavender and hibiscus", "holds the cup and two bay leaves"], lines),
  ("jar of red hibiscus drink", JAR, f"In the jar: {RED}, nothing else.", "jar"),
  ("tray with the red drink", "a small wooden tray", f"On the tray: one small clear glass cup of {RED}, exactly two bay leaves and a small pile of dried hibiscus flowers, nothing else.", "tray"))
-near(f"hibiscus-{K}", {2: ("dark metal pot", "wide"), 3: ("dark metal pot", "wide")})
+near(f"hibiscus-{K}", {5: ("dark metal pot", "wide"), 2: ("dark metal pot", "wide"), 3: ("dark metal pot", "wide")})
 
 # ---------------- SCRIPT 2: CLOVE AND LEMON TEA ----------------
 DISH = "one large round clear glass petri dish, about 20 cm wide, filled with whole dried brown cloves and swarming with parasites: dozens and dozens of real, living roundworms, pale pinkish white, slimy, with thin pointed ends, short and long ones, coiling and crawling in knots all over and between the dark cloves from edge to edge, a few hanging over the rim; disgusting, clearly living worms and never like noodles, about as many worms as cloves"
@@ -66,7 +66,7 @@ finish(f"clovelemon-{K}", "Clove and lemon tea", fr, lines, cs, cues, "Never,clo
  rows_of(["squeezes lemon on a petri dish of worms and cloves, it fizzes up", "drops cloves into the pot, lemon and cinnamon in the other hand", "turmeric turns the water golden", "stirs the simmering golden pot", "holds the cup of tea", "holds the cup, hand on the belly"], lines),
  ("cup of golden tea", CUPC, f"In the cup: {TEA}, one thin lemon slice, nothing else.", "cup"),
  ("tray with the golden tea", "a small wooden tray", f"On the tray: one small clear glass cup of {TEA}, one lemon half and a small pile of whole cloves, nothing else.", "tray"))
-near(f"clovelemon-{K}", {1: ("petri dish swarming with worms", "wide"), 2: ("dark metal pot", "wide")})
+near(f"clovelemon-{K}", {4: ("dark metal pot", "wide"), 1: ("petri dish swarming with worms", "wide"), 2: ("dark metal pot", "wide")})
 
 # ---------------- SCRIPT 3: CARROT AND GUAVA LEAF DRINK ----------------
 TORSO = (f"one life-size see-through clear glass mannequin torso standing on the {ch['counter']}, only the belly from the ribs to the hips, with realistic, swollen, bulging, coiled intestines visible inside, disgusting at first sight: packed tight with thick, lumpy, chunky brown-green diarrhea sludge with foam bubbles, stringy yellow slime and dark lumps; brown sludge has leaked out into the belly and stands in a filthy puddle at the bottom, the inside of the glass is smeared and splattered with greasy brown streaks and drips; "
@@ -95,3 +95,4 @@ finish(f"carrotguava-{K}", "Carrot and guava leaf drink", fr, lines, cs, cues, "
  rows_of(["points at the glass belly, the end tube explodes at the camera", "lowers peeled carrots into the pot", "blends the carrots smooth", "pours guava leaf tea into the bowl", "half a teaspoon of salt falls in", "stirs the bowl", "shows carrots and guava leaves", "holds the finished drink"], lines),
  ("cup of carrot drink", CARC, f"In the cup: {ORA}, nothing else.", "cup"),
  ("tray with the carrot drink", "a small wooden tray", f"On the tray: one small clear glass cup of {ORA}, one peeled orange carrot and two fresh green guava leaves, nothing else.", "tray"))
+near(f"carrotguava-{K}", {2: ("dark metal pot", "wide"), 3: ("dark metal pot", "wide"), 4: ("wooden bowl", "wide")})
