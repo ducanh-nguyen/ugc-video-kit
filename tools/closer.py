@@ -29,10 +29,13 @@ def apply(f, his, top, pet=False):
         a = (f"FRAMING FIRST (owner 2026-12-31, most important): a phone macro selfie with the {v} right in the lens. The {v} is only 4 cm from the lens and gigantic through the short distance: it is as large as {his} face, more than half as wide as the picture, in the middle of the lower half, every detail of its surface sharp. The fingers holding it are just as large and run out of the picture at the bottom. "
              f"{who[0].upper() + who[1:]} right behind it in the upper half; {cut}. Nothing of the chest shows. ")
         z = f"if the {v} is smaller than {his} face, or if the top of the head can be seen, the picture is wrong: move everything closer to the lens."
-    else:   # oven: the view from the back of the oven stays, only the sheet comes nearer
-        a = ""
+    else:   # oven: "sheet near the lens" alone kept the camera far back (2026-12-31), so the oven shot gets the same two-part picture, lit by the oven
+        a = (f"FRAMING FIRST (owner 2026-12-31, most important): the lens stands inside a hot, lit oven, only 6 cm from the near side of the {v}, and {his} face leans in at the oven door directly behind it. The picture has two parts and nothing else. "
+             f"TOP 40 PERCENT: {who}, very large, cheek to cheek, lit warm orange by the oven; {cut}. {chin[0].upper() + chin[1:]} right above the far edge of the {v}; the chest, the dog's body, the floor and the room are not visible. Only a narrow dark strip of the oven wall shows at the far left and right. "
+             f"BOTTOM 60 PERCENT: only the {v}, gigantic and WIDER THAN THE PICTURE: its left, right and near side run out of the picture, so no oven rack and no rim shows in front. What lies on it is very large, every detail sharp. ")
+        t = re.sub(r"VIEW FROM INSIDE THE OVEN:.*?warm orange oven light on both faces\.", f"{He} slides the {v} into the oven toward the lens, thick oven gloves at its far left and right corner. The small dog of the attached photo is right beside {him}, only its head showing above the far edge of the {v}, looking into the oven too.", t, flags=re.S)
         t = re.sub(r"very large in the bottom 45 percent of the picture", "gigantic", t)
-        z = (f"CLOSER (owner 2026-12-31): the near edge of the {v} is only 5 cm from the lens: the {v} is WIDER than the picture, fills its bottom 60 percent and runs out at the left, the right and the bottom. Both faces are right above and behind it, large, in the top 40 percent; no floor, no legs and little of the room show.")
+        z = f"if the chest, the dog's body, the room, an oven rack or the near rim of the {v} can be seen, or if the top of the head can be seen, the picture is wrong: move the lens closer."
     k = "CAMERA + COMPOSITION + LIGHTING + SCENE:\n"; assert k in t, f["n"]
     t = t.replace(k, k + a, 1)
     f["prompt"] = t + "\n\nFINAL FRAMING CHECK (most important): " + z
