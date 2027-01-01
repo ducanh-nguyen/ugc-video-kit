@@ -1095,7 +1095,9 @@
    "pair": {
     "who": "the white-haired woman",
     "partner": "the man with the big black moustache and the gold glasses",
-    "talks": "the woman"
+    "talks": "each in turn, the woman first",
+    "turns": true,
+    "partner_sleeves": "warm off-white linen sleeves"
    },
    "xmas": "",
    "stove": "single black gas ring",

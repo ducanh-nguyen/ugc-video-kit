@@ -480,20 +480,40 @@ for slug, p in allp.items():
                         "Copy only the dog from that image, not its chair, pose or background. Four normal legs, one head, one tail, natural dog anatomy and normal size next to the person. The dog wears nothing else and does not smile like a human.")
     for c in p["clips"]:
         c["prompt"] = c["prompt"].replace("\n\nNegative prompt:", f"\n\nDog: exactly one dog, exactly as in the photo: {pet['look']}. It moves like a real, calm dog: it blinks, sniffs, moves its ears. It never speaks, its mouth never moves with the words, it makes no sound, does not jump away, change size or change its accessory. Only the person speaks.\n\nNegative prompt:", 1)
-# 2027-01-01: two people on one face photo (presets.json pack.pair: HERB COUPLE). One holds, works and talks; the partner is beside them, silent. Spoken lines are not touched.
+# 2027-01-01: two people on one face photo (presets.json pack.pair: HERB COUPLE). The one who speaks holds and works; the other is beside them, silent. Spoken lines are not touched.
+# pair.turns = true (owner 2027-01-01: "one of them speaks one line each in the video"): they take turns line by line, the woman first.
+def HIM(t):   # the pack is written for the woman (g = f): on his lines everything about hands and looks is his
+    for x, y in (("herself", "himself"), ("Herself", "Himself"), ("her", "his"), ("Her", "His"), ("she", "he"), ("She", "He")): t = re.sub(r"\b" + x + r"\b", y, t)
+    return t
 for slug, p in allp.items():
     pair = CHARS.get(slug.split("-", 1)[1], {}).get("pair")
     if not pair: continue
-    who, mate = pair["who"], pair["partner"]; p["pair"] = True
+    W, M = pair["who"], pair["partner"]; p["pair"] = True
+    talk = [c for c in p["clips"] if c.get("kind") == "talking"]; byn = {c["n"]: c for c in p["clips"]}
+    man = {c["n"]: bool(pair.get("turns") and i % 2) for i, c in enumerate(talk)}
+    for q in p["edit"]["cuts"]:   # a cutaway shows the hands of the one who is speaking there
+        man.setdefault(q["clip"], man[q["start"]["clip"]])
+    ofphoto = {}
+    for c in p["clips"]:
+        if ofphoto.setdefault(int(c["image"]), man[c["n"]]) != man[c["n"]]: sys.exit(f"PAIR_ERROR {slug}: photo {c['image']} is used by both speakers; give each speaker their own photo")
     for f in p["frames"]:
         if f.get("manual"): continue
+        m = ofphoto[f["n"]]; who, mate = (M, W) if m else (W, M)
+        if m:
+            k = f["prompt"].index("CAMERA + COMPOSITION"); head, t = f["prompt"][:k], HIM(f["prompt"][k:])
+            sl, top = CHARS["herb-couple"]["sleeves"], CHARS["herb-couple"]["headtop"]
+            t = t.replace(sl, pair["partner_sleeves"]).replace("his " + top, "his shaved head"); head = head.replace(sl, pair["partner_sleeves"]); f["prompt"] = head + t
         if f["kind"] == "talking":
-            f["prompt"] += (f"\n\nTWO PEOPLE LOCK (most important, overrides the DISTANCE and face-size texts above): the attached face photo shows two people and BOTH are in this picture: {who} on the left and {mate} on the right, side by side, heads almost touching, both faces exactly as in the face photo, both complete and not hidden. "
+            f["prompt"] += (f"\n\nTWO PEOPLE LOCK (most important, overrides the DISTANCE and face-size texts above): the attached face photo shows two people and BOTH are in this picture: {W} on the left and {M} on the right, side by side, heads almost touching, both faces exactly as in the face photo, both complete and not hidden. "
                             f"Everything written above about the hands, the held objects and the look is {who}. {mate[0].upper() + mate[1:]} stands close beside with closed mouth, calm, looking into the lens; the arms hang down and the hands are out of the picture. Exactly two people and only two hands in the picture. Still no empty space above the heads.")
         else:
             f["prompt"] += f"\n\nHANDS LOCK: the two hands in this picture are both the hands of {who}. Nobody else is in the picture."
     for c in p["clips"]:
-        if c.get("kind") == "talking": c["prompt"] = c["prompt"].replace("\n\nNegative prompt:", f"\n\nWho speaks: ONLY {who} speaks; only her mouth moves with the words. {mate[0].upper() + mate[1:]} never speaks: his mouth stays closed the whole clip, he blinks, listens and gives one small nod. Both stay side by side in the picture, same faces, same clothes, same places.\n\nNegative prompt:", 1)
+        m = man[c["n"]]; who, mate = (M, W) if m else (W, M); own, oth, He = ("his", "her", "she") if m else ("her", "his", "he")
+        if m: c["prompt"] = keepline(HIM, c)
+        if c.get("kind") == "talking":
+            c["speaker"] = "man" if m else "woman"
+            c["prompt"] = c["prompt"].replace("\n\nNegative prompt:", f"\n\nWho speaks: ONLY {who} speaks, in {own} own natural {'deep male' if m else 'female'} voice; only {own} mouth moves with the words. {mate[0].upper() + mate[1:]} never speaks: {oth} mouth stays closed the whole clip, {He} blinks, listens and gives one small nod. Both stay side by side in the picture, same faces, same clothes, same places.\n\nNegative prompt:", 1)
 for slug, p in allp.items():
     if slug.split("-", 1)[1] in ("topknot-man", "herb-couple"):   # their face photo also shows a jar or bowl and the shop
         for f in p["frames"]:
