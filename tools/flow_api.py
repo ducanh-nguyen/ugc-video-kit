@@ -337,7 +337,7 @@ def ref_gate(pack, job=None):
             errs.append(f"photo 1 attaches {att}: photo 1 attaches the face photo ONLY")
         if not any("face" in a.lower() for a in att):
             errs.append(f"photo {n} has no face photo attached")
-    jb = re.match(r"(\d{4}-\d\d-\d\d) - ([a-z0-9-]+?)-(american-\d+|greek-grandma|mexican-grandma|korean-chef|japanese-chef|japanese-grandma)$", os.path.basename(str(job or "").rstrip("/\\")))
+    jb = re.match(r"(\d{4}-\d\d-\d\d) - ([a-z0-9-]+?)-(american-\d+|greek-grandma|mexican-grandma|korean-chef|japanese-chef|japanese-grandma|silver-beard|silver-bob|amber-glasses|kabuki-chef|geisha-chef)$", os.path.basename(str(job or "").rstrip("/\\")))
     if jb and jb[1] >= "2026-12-19":   # user 2026-12-19: talking shots attach THIS video's photo 1; nothing from another video
         for f in pack.get("frames") or []:
             if f.get("kind") == "talking" and int(f["n"]) > 1 and not f.get("manual") and "photo 1" not in (f.get("attach") or []):

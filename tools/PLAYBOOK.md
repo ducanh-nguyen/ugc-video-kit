@@ -171,6 +171,11 @@ Put each character's face photo, and optionally a short voice clip, in `{{WORK_D
 | SHERYL + her dog (pet recipes; pet recipe book; added 2026-12-30) | `sheryl.jpg` + `sheryl-dog.jpg` | none (Omni picks) |
 | SHEILA + her dog (pet recipes; pet recipe book; added 2026-12-30) | `sheila.jpg` + `sheila-dog.jpg` | none (Omni picks) |
 | BEV + her dog (pet recipes; pet recipe book; added 2026-12-30) | `bev.jpg` + `bev-dog.jpg` | none (Omni picks) |
+| SILVER BEARD (Japanese man 72, silver beard, round black glasses, all black; concrete Tokyo home kitchen; cookbook; added 2027-01-01) | `silver-beard.jpg` | none (Omni picks) |
+| SILVER BOB (Japanese woman 74, silver bob, big black square glasses, red lips, black top; mint-green 1970s kitchen; cookbook; added 2027-01-01) | `silver-bob.jpg` | none (Omni picks) |
+| AMBER GLASSES (Japanese man 71, silver moustache, amber glasses, black turtleneck and waistcoat; family diner; cookbook; added 2027-01-01) | `amber-glasses.jpg` | none (Omni picks) |
+| KABUKI CHEF (Japanese man 40, kabuki make-up and wig, striped kimono, black apron; noodle restaurant; cookbook; added 2027-01-01) | `kabuki-chef.jpg` | none (Omni picks) |
+| GEISHA CHEF (Kyoto geiko 38, emerald kimono with cranes; Kyoto townhouse kitchen; cookbook; added 2027-01-01) | `geisha-chef.jpg` | none (Omni picks) |
 | *(add a row per preset you use)* | | |
 
 ---
@@ -972,6 +977,7 @@ On since 2026-12-30 for Mexican, Greek and Japanese Grandma: one Upload-Post acc
   | KOREAN CHEF | Korean | Korea |
   | JAPANESE GRANDMA | Japanese | Japan |
   | JAPANESE CHEF (replaces KOREAN CHEF from 2026-12-28) | Japanese | Japan |
+  | SILVER BEARD, SILVER BOB, AMBER GLASSES, KABUKI CHEF, GEISHA CHEF (added 2027-01-01; a recipe file's `HOB` list takes their stove from presets.json `pack.hob`) | Japanese | Japan |
 
   - Visual (owner 2026-12-22, default): the character holds the FINISHED dish up at the lens and says the CTA: two dish photos (whole dish / one served plate), lines 1 + 3 on the first, 2 + 4 on the second; no iPad, no book (Mistakes log 2026-12-22).
   - The word follows the CHARACTER, not the script's hook or dish (AMERICAN 2 says "Hawaiian" even when the hook is "Michelin chefs will never tell you").

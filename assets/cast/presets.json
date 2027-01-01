@@ -1,5 +1,5 @@
 {
- "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet. cta (2026-12-23) = the 4 CTA lines word for word, the ONLY copy the pack builder uses (change a CTA here and in the playbook CTA rule in the same save); cta_words = caption emphasis words of the CTA (default: the cookbook list). pack.nat = [place, cuisine word, people] used in hook lines. pack.remedy = true: a herbal-remedy character (outdoors, no kitchen; counter/stove/oven/fridge name the remedy equivalents). niche = \"skincare\" (2026-12-24): a skincare-ebook character (CLAIRE, JOON, NAOMI); pack.skincare = true: built by mkpacks.py in skincare mode (home bathroom, no kitchen; counter/stove/oven/fridge name the bathroom equivalents; SKINCARE_CHECK).",
+ "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, hob (the stove wording for a recipe file), headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet. cta (2026-12-23) = the 4 CTA lines word for word, the ONLY copy the pack builder uses (change a CTA here and in the playbook CTA rule in the same save); cta_words = caption emphasis words of the CTA (default: the cookbook list). pack.nat = [place, cuisine word, people] used in hook lines. pack.remedy = true: a herbal-remedy character (outdoors, no kitchen; counter/stove/oven/fridge name the remedy equivalents). niche = \"skincare\" (2026-12-24): a skincare-ebook character (CLAIRE, JOON, NAOMI); pack.skincare = true: built by mkpacks.py in skincare mode (home bathroom, no kitchen; counter/stove/oven/fridge name the bathroom equivalents; SKINCARE_CHECK).",
  "GREEK GRANDMA": {
   "face": "greek-grandma.jpg",
   "gender": "f",
@@ -801,5 +801,214 @@
     "look": "a small fluffy orange Pomeranian with a thick coat, small upright ears, a greying muzzle, round dark eyes and a black nose, wearing a leopard print bandana round its neck, real size about 22 cm tall at the shoulder"
    }
   }
+ },
+ "SILVER BEARD": {
+  "face": "silver-beard.jpg",
+  "gender": "m",
+  "country": "Japan",
+  "cuisine": "Japanese",
+  "pace": 2.9,
+  "language": "Language: English only; every word is spoken in English with a light Japanese accent.",
+  "look": [
+   "Whenever the face is in the picture: Japanese man, 72: full silver-white beard, silver hair combed straight back, thick round black glasses, elegant deep wrinkles. Exactly the same in every frame."
+  ],
+  "key": "silver-beard",
+  "pack": {
+   "g": "m",
+   "pace": 2.9,
+   "book": "99 Healthy Japanese Recipes",
+   "cuisine": "Japanese",
+   "outfit": "Loose layered all-black Japanese clothes: a black wrap-front linen jacket closing left over right over a black T-shirt, sleeves pushed up, and a black linen bib apron. One chunky plain silver ring on his left hand only. Worn-in real clothes, not a costume. No embroidery, no names, no logos, no watch.",
+   "outfit_short": "all-black layered linen wrap jacket, black linen bib apron, one chunky silver ring on his left hand",
+   "sleeves": "loose black linen sleeves pushed up, one chunky plain silver ring on his left hand only",
+   "pov_outfit": "Only the forearms and hands show: loose black linen sleeves pushed up. Exactly one ring: a chunky plain silver ring on his left hand; the right hand is bare. No watch, no logos.",
+   "env": "His small modern Tokyo home kitchen: raw grey concrete wall, pale wood cabinets, one small hanging lamp, a shelf of handmade ceramic bowls and cups, a small bonsai tree by the big bright window. Window daylight. A real lived-in place, softly out of focus, no other people.",
+   "xmas": "",
+   "counter": "pale wood counter",
+   "island": "pale wood counter",
+   "stove": "modern black gas hob",
+   "oven": "small stainless steel oven",
+   "fridge": "plain stainless steel fridge",
+   "hob": "a modern black gas hob built into the pale wood counter",
+   "bookdish": "a Japanese home-cooked dish (grilled salmon with rice, miso soup and pickles)",
+   "nat": [
+    "Japan",
+    "Japanese",
+    "Japanese people"
+   ]
+  },
+  "cta": [
+   "Want more simple Japanese recipes like this?",
+   "My recipe cookbook has 99 simple Japanese recipes for you to try.",
+   "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below.",
+   "Follow and comment yes for more recipes like this."
+  ]
+ },
+ "SILVER BOB": {
+  "face": "silver-bob.jpg",
+  "gender": "f",
+  "country": "Japan",
+  "cuisine": "Japanese",
+  "pace": 2.9,
+  "language": "Language: English only; every word is spoken in English with a light Japanese accent.",
+  "look": [
+   "Whenever the face is in the picture: Japanese woman, 74: razor-sharp chin-length silver bob with a blunt straight fringe, oversized thick black square glasses, matte red lipstick, slim face with elegant deep wrinkles. Exactly the same in every frame."
+  ],
+  "key": "silver-bob",
+  "pack": {
+   "g": "f",
+   "pace": 2.9,
+   "book": "99 Healthy Japanese Recipes",
+   "cuisine": "Japanese",
+   "outfit": "A loose black round-neck top with elbow-length sleeves and a charcoal-black linen bib apron. One wide plain silver cuff bracelet on her left wrist only. No embroidery, no names, no logos, no watch.",
+   "outfit_short": "loose black top with elbow-length sleeves, charcoal-black linen bib apron, one wide silver cuff bracelet on her left wrist",
+   "sleeves": "bare forearms below loose black elbow-length sleeves, one wide plain silver cuff bracelet on her left wrist only",
+   "pov_outfit": "Only the forearms and hands show: bare forearms below loose black elbow-length sleeves. Exactly one bracelet: a wide plain silver cuff on her left wrist; the right wrist is bare. No rings, no watch, no logos.",
+   "env": "Her cheerful, tidy 1970s Japanese apartment kitchen: small glossy white square wall tiles, mint-green cabinets, a cream range hood, a red enamel pot, a white rice cooker, a sunny window with a small floral curtain. Window daylight. A real, clean, lived-in kitchen, softly out of focus, no other people.",
+   "xmas": "",
+   "counter": "warm wooden counter",
+   "island": "warm wooden counter",
+   "stove": "white 1970s gas stove",
+   "oven": "small stainless steel oven",
+   "fridge": "old cream fridge",
+   "hob": "a white 1970s Japanese gas stove with black iron grates",
+   "bookdish": "a Japanese home-cooked dish (grilled salmon with rice, miso soup and pickles)",
+   "nat": [
+    "Japan",
+    "Japanese",
+    "Japanese people"
+   ]
+  },
+  "cta": [
+   "Want more simple Japanese recipes like this?",
+   "My recipe cookbook has 99 simple Japanese recipes for you to try.",
+   "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below.",
+   "Follow and comment yes for more recipes like this."
+  ]
+ },
+ "AMBER GLASSES": {
+  "face": "amber-glasses.jpg",
+  "gender": "m",
+  "country": "Japan",
+  "cuisine": "Japanese",
+  "pace": 2.9,
+  "language": "Language: English only; every word is spoken in English with a light Japanese accent.",
+  "look": [
+   "Whenever the face is in the picture: Japanese man, 71: thick silver moustache, slicked-back silver hair, dark eyebrows, amber-tinted glasses with thick honey-brown frames, tanned, deep-lined charming face, no beard. Exactly the same in every frame."
+  ],
+  "key": "amber-glasses",
+  "pack": {
+   "g": "m",
+   "pace": 2.9,
+   "book": "99 Healthy Japanese Recipes",
+   "cuisine": "Japanese",
+   "outfit": "A black fine-knit turtleneck, a charcoal-grey wool waistcoat with a short silver watch chain, and a black bib apron over it: the look of a restaurant owner. No embroidery, no names, no logos, no wristwatch, no rings.",
+   "outfit_short": "black turtleneck, charcoal-grey wool waistcoat with a short silver chain, black bib apron",
+   "sleeves": "black fine-knit sleeves pushed up a little above the wrists",
+   "env": "The working open kitchen of his small traditional Japanese family diner: warm honey-coloured wood, shelves of stacked bowls and plates, hanging black pans and ladles on a steel wall, a big pot steaming on the gas range, a plain short navy fabric curtain at the doorway. Warm ceiling light plus daylight. A real working kitchen, softly out of focus, no paper notes on the walls, no writing, no other people.",
+   "xmas": "",
+   "counter": "honey-coloured wooden counter",
+   "island": "honey-coloured wooden counter",
+   "stove": "black gas range",
+   "oven": "stainless steel oven",
+   "fridge": "stainless steel fridge",
+   "hob": "a black restaurant gas range with iron grates",
+   "bookdish": "a Japanese home-cooked dish (grilled salmon with rice, miso soup and pickles)",
+   "nat": [
+    "Japan",
+    "Japanese",
+    "Japanese people"
+   ]
+  },
+  "cta": [
+   "Want more simple Japanese recipes like this?",
+   "My recipe cookbook has 99 simple Japanese recipes for you to try.",
+   "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below.",
+   "Follow and comment yes for more recipes like this."
+  ]
+ },
+ "KABUKI CHEF": {
+  "face": "kabuki-chef.jpg",
+  "gender": "m",
+  "country": "Japan",
+  "cuisine": "Japanese",
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a light Japanese accent.",
+  "look": [
+   "Whenever the face is in the picture: Japanese kabuki actor man, 40, in full stage make-up: white painted face, bold red stripes sweeping up around the inner brows and eyes, black brows, black-lined eyes, red lips, big glossy black kabuki wig with a large rounded roll above the forehead and a second round bun on top. The make-up is identical in every shot and never smears or fades. Exactly the same in every frame."
+  ],
+  "key": "kabuki-chef",
+  "pack": {
+   "g": "m",
+   "pace": 3.0,
+   "book": "99 Healthy Japanese Recipes",
+   "cuisine": "Japanese",
+   "headtop": "black kabuki wig",
+   "outfit": "A black, persimmon-orange and green striped cotton kimono with short tied-back sleeves, wrapped left side over right side, a thick red cord with a knot over both shoulders, and a plain black cook's bib apron over it. No embroidery, no names, no logos, no jewellery, no watch.",
+   "outfit_short": "black, orange and green striped kimono with short sleeves, red shoulder cord, black bib apron",
+   "sleeves": "bare forearms below short striped kimono sleeves in black, orange and green; the hands are natural skin, not painted white",
+   "env": "Behind the counter of his small Japanese noodle restaurant kitchen: big steaming noodle pots, noodle strainer baskets and ladles hanging on a steel wall, a gas range, stacked blue-and-white bowls, two glowing plain red paper lanterns without writing. A real working kitchen, softly out of focus, no other people.",
+   "xmas": "",
+   "counter": "worn wooden counter",
+   "island": "worn wooden counter",
+   "stove": "black gas range",
+   "oven": "stainless steel oven",
+   "fridge": "stainless steel fridge",
+   "hob": "a black restaurant gas range with iron grates",
+   "bookdish": "a Japanese home-cooked dish (grilled salmon with rice, miso soup and pickles)",
+   "nat": [
+    "Japan",
+    "Japanese",
+    "Japanese people"
+   ]
+  },
+  "cta": [
+   "Want more simple Japanese recipes like this?",
+   "My recipe cookbook has 99 simple Japanese recipes for you to try.",
+   "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below.",
+   "Follow and comment yes for more recipes like this."
+  ]
+ },
+ "GEISHA CHEF": {
+  "face": "geisha-chef.jpg",
+  "gender": "f",
+  "country": "Japan",
+  "cuisine": "Japanese",
+  "pace": 2.9,
+  "language": "Language: English only; every word is spoken in English with a light Japanese accent.",
+  "look": [
+   "Whenever the face is in the picture: Japanese geiko from Kyoto, 38: thin white make-up with real skin texture and fine lines showing through, small red lips, soft red at the corners of her eyes, black traditional hairstyle with a tortoiseshell comb and one silver flower hairpin. The make-up is identical in every shot and never smears or fades. Exactly the same in every frame."
+  ],
+  "key": "geisha-chef",
+  "pack": {
+   "g": "f",
+   "pace": 2.9,
+   "book": "99 Healthy Japanese Recipes",
+   "cuisine": "Japanese",
+   "headtop": "traditional hairstyle with the tortoiseshell comb",
+   "outfit": "A deep emerald-green silk kimono with white cranes, high modest cream inner collar, wrapped left side over right side, a gold obi sash, and the sleeves tied back with a pale cream cord over both shoulders. No names, no logos, no rings, no watch.",
+   "outfit_short": "emerald-green kimono with white cranes, cream inner collar, gold obi, pale cream sleeve cord",
+   "sleeves": "emerald-green kimono sleeves with white cranes tied back above the wrists; the hands are natural skin, not painted white",
+   "env": "The narrow kitchen of her old Kyoto townhouse: dark wood, a plain round paper lantern, bamboo blinds, hanging copper pots, a tiny inner garden with a mossy stone lantern seen through the open door. Late afternoon daylight. A real lived-in kitchen, softly out of focus, no other people.",
+   "xmas": "",
+   "counter": "worn dark wooden counter",
+   "island": "worn dark wooden counter",
+   "stove": "old black gas stove",
+   "oven": "small stainless steel oven",
+   "fridge": "old white fridge",
+   "hob": "a simple old Japanese table-top gas stove with a black iron grate on the dark wooden counter",
+   "bookdish": "a Japanese home-cooked dish (grilled salmon with rice, miso soup and pickles)",
+   "nat": [
+    "Japan",
+    "Japanese",
+    "Japanese people"
+   ]
+  },
+  "cta": [
+   "Want more simple Japanese recipes like this?",
+   "My recipe cookbook has 99 simple Japanese recipes for you to try.",
+   "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below.",
+   "Follow and comment yes for more recipes like this."
+  ]
  }
 }

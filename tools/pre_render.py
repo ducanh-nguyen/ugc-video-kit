@@ -13,7 +13,7 @@ A finding that was checked and is fine: pack.json edit.pre_ok = {"ZOOM": "why", 
 import functools, glob, json, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import voice_cut as V
-FOOD = ("korean-chef", "japanese-chef", "mexican-grandma", "greek-grandma", "japanese-grandma", "american-2", "american-10")
+FOOD = ("korean-chef", "japanese-chef", "mexican-grandma", "greek-grandma", "japanese-grandma", "american-2", "american-10", "silver-beard", "silver-bob", "amber-glasses", "kabuki-chef", "geisha-chef")
 ZOOM_MIN, LAUGH_MIN = 1.4, 0.45
 
 def zoom(f, t0=0.0, t1=None, step=0.25):

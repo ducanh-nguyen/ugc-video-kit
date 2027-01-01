@@ -469,7 +469,7 @@ for slug, p in allp.items():
     for c in p["clips"]:
         c["prompt"] = c["prompt"].replace("\n\nNegative prompt:", f"\n\nDog: exactly one dog, exactly as in the photo: {pet['look']}. It moves like a real, calm dog: it blinks, sniffs, moves its ears. It never speaks, its mouth never moves with the words, it makes no sound, does not jump away, change size or change its accessory. Only the person speaks.\n\nNegative prompt:", 1)
 for slug, p in allp.items():
-    if slug.split("-", 1)[1] in ("mexican-grandma", "greek-grandma", "korean-chef", "japanese-chef"):
+    if slug.split("-", 1)[1] in ("mexican-grandma", "greek-grandma", "korean-chef", "japanese-chef", "silver-beard", "silver-bob", "amber-glasses", "kabuki-chef", "geisha-chef"):
         for f in p["frames"]:
             if not f.get("manual") and "\n\nIMAGE QUALITY:" in f["prompt"]: f["prompt"] = f["prompt"].replace("\n\nIMAGE QUALITY:", "\n\n" + NEWFACE + "\n\nIMAGE QUALITY:", 1)
     for c in p["clips"]:
