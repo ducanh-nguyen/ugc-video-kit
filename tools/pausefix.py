@@ -29,6 +29,14 @@ for l in open(f"{J}/edit/auto_edit.log", encoding="utf-8", errors="replace"):
         segs.append((c, s, e, o, n))
 if not P: print("PAUSEFIX nothing to fix (no pause over 0.2 s before the CTA)"); sys.exit(2)
 if not segs: print("PAUSEFIX no SEG lines in edit/auto_edit.log: cannot map the pauses to clips"); sys.exit(2)
+# 2027-01-01: crackling oil in a pause was read as soft words, so each try cut a few frames and the same pause (0.63 s) came back for 8 renders:
+# the same pauses, no shorter, after the last try = stop, Claude looks at the sound and cuts the pause in one piece
+lf = f"{J}/edit/pausefix_last.json"
+try: old = json.load(open(lf))
+except Exception: old = []
+with open(lf, "w") as _f: json.dump(P, _f)
+if old and len(old) == len(P) and all(abs(t - u) < 0.15 and d > e - 0.03 for (t, d), (u, e) in zip(P, old)):
+    print("PAUSEFIX stuck: same pause(s) as after the last try, no shorter: " + ", ".join(f"{t:.1f}s ({d:.2f})" for t, d in P)); sys.exit(2)
 pk = f"{J}/input/pack.json"; p = json.load(open(pk, encoding="utf-8")); ed = p.setdefault("edit", {})
 tr = int(ed.get("pausefix_try", 0)) + 1; shutil.copy(pk, f"{pk}.pausefix_{tr}")
 EA, SA, DR = ed.setdefault("end_at", {}), ed.setdefault("start_at", {}), ed.setdefault("drop", {})
