@@ -1,7 +1,7 @@
 """closer: the object really close to the lens (owner 2026-12-31, 34 flags "Move the object closer" on batch 2027-01-01).
 A CLOSER note added at the end of the prompt was flagged again: the old framing, scale and stove texts above it kept pushing the camera back.
 apply(f, his, top): takes those texts out and puts ONE new framing text at the start. Used by mkpacks.py for every photo a recipe marks with
-near(slug, {photo number: ("the object", kind)}); kinds: wide (bowl, pan, board, plate, tray), tall (bottle, jar), small (one treat), oven."""
+near(slug, {photo number: ("the object", kind)}); kinds: wide (bowl, board, plate, tray), "stove: <what it stands on>" (pan or pot on a lit burner, burner and flames visible), tall (bottle, jar), small (one treat), oven."""
 import re
 OUT = [r"DISTANCE \(owner 2026-12-25\):.*?Extreme close camera framing\. ", r"FRAMING FIRST \(user 2026-12-22, redone.*?Extreme close camera framing\. ",
        r"FRAMING FIRST \(owner: NO dead space above the head\):.*?(?:fills the bottom half of the frame\. |ends at (?:his|her) collarbones\. |cut off by the bottom edge\. )",
@@ -21,6 +21,13 @@ def apply(f, his, top, pet=False):
              f"BOTTOM 60 PERCENT: only the {v}, gigantic through the short distance, much wider than the head and WIDER THAN THE PICTURE: its left side, its right side and its near side run out of the picture at the left, the right and the bottom. Its far edge is right under the chin and hides the neck, the chest and the clothes. The phone looks down at a slant, so the inside with its content fills this part and none of the outer front side shows. What lies in it is very large, every detail sharp. "
              f"What it stands on and any fire or burner are below the picture and not visible. ")
         z = f"if the chest, or the near side of the {v}, or anything below the {v} can be seen, or if the top of the head or anything above it can be seen, the picture is wrong: move the phone closer."
+    elif kind.startswith("stove"):   # owner flags 2027-01-01 "the pan is floating": "wide" cuts the stove away, so a pan looked held up in the air
+        hob = kind.split(":", 1)[1].strip()
+        a = (f"FRAMING FIRST (owner 2026-12-31, most important): an extreme wide-angle phone selfie with the {v} right in the lens, {his} face leans in directly behind it. The picture has two parts and nothing else. "
+             f"TOP 40 PERCENT: {who}, very large too, because {his} forehead almost touches the phone: {cut}. {chin[0].upper() + chin[1:]} at the height of the middle of the picture. Left and right of the face a little of the shoulders with the clothes from OUTFIT shows. "
+             f"BOTTOM 60 PERCENT: the {v}, very large through the short distance, almost as wide as the picture, standing on {hob}, with a ring of small bright blue gas flames under it. The black grate, the blue flames and the surface around them are clearly visible to the left, to the right and in front of the {v}. The whole round rim is in the picture, the near rim a little above the bottom edge. Its far edge is right under the chin and hides the neck, the chest and the clothes. "
+             f"The phone looks down at a slant into it; what lies in it is very large, every detail sharp. It rests with its full weight on the grate, level and firm; it never hangs in the air, is not held up to the lens and is not tilted. ")
+        z = f"if the {v} does not clearly stand on the lit burner, if the grate and the blue flames cannot be seen, or if the top of the head can be seen, the picture is wrong."
     elif kind == "tall":
         a = (f"FRAMING FIRST (owner 2026-12-31, most important): a phone selfie with the {v} right in the lens. The {v} is only 8 cm from the lens, far in front of {his} face, and gigantic through the short distance: it is taller than {his} face, more than half as wide as the picture, reaches from the bottom edge up to the lips, and its foot is cut off by the bottom edge. The front is turned straight to the lens, sharp and easy to read. "
              f"It is firmly held: the fingers go around it from the side and from below and never cover the front. {who[0].upper() + who[1:]} behind and above it, large; {cut}. The {v} and the hands hide the neck and the chest. ")
