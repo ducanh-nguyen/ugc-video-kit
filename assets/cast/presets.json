@@ -1,5 +1,5 @@
 {
- "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, hob (the stove wording for a recipe file), headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet. cta (2026-12-23) = the 4 CTA lines word for word, the ONLY copy the pack builder uses (change a CTA here and in the playbook CTA rule in the same save); cta_words = caption emphasis words of the CTA (default: the cookbook list). pack.nat = [place, cuisine word, people] used in hook lines. pack.remedy = true: a herbal-remedy character (outdoors, no kitchen; counter/stove/oven/fridge name the remedy equivalents). niche = \"skincare\" (2026-12-24): a skincare-ebook character (CLAIRE, JOON, NAOMI); pack.skincare = true: built by mkpacks.py in skincare mode (home bathroom, no kitchen; counter/stove/oven/fridge name the bathroom equivalents; SKINCARE_CHECK).",
+ "_note": "One entry per character preset (the name from the master prompt). face = file in assets/cast/. gender f/m swaps her/she <-> his/he in the template. country/cuisine fill {{COUNTRY}}/{{CUISINE}} in the template lines and the book title. outfit/environment: leave out to use the master prompt's text; write them here to override it. pace = words per second Omni speaks for this character (3.0 if unknown). look = lines that must hold in every photo and clip; language = added to the Voice: line of every speaking clip (both used by tools/prompt_rules.py at send time, 2026-12-22). key + pack (2026-12-23): the slug used in job names and the fields tools/mkpacks.py builds packs from (g, pace, book, cuisine, outfit, outfit_short, sleeves, env, xmas, counter, island, stove, oven, fridge, bookdish, hob (the stove wording for a recipe file), headtop, watch, pov_outfit, lib). pack.pace / pack.g are what the pack builder uses; a preset with no pack cannot be built by mkpacks.py yet. cta (2026-12-23) = the 4 CTA lines word for word, the ONLY copy the pack builder uses (change a CTA here and in the playbook CTA rule in the same save); cta_words = caption emphasis words of the CTA (default: the cookbook list). pack.nat = [place, cuisine word, people] used in hook lines. pack.indoor = true (with pack.remedy; 2027-01-01): the remedy character is in a herb shop, not outdoors. pack.pair = {who, partner, talks} (2027-01-01): two people on ONE face photo; who holds and talks, partner beside them silent. pack.remedy = true: a herbal-remedy character (outdoors, no kitchen; counter/stove/oven/fridge name the remedy equivalents). niche = \"skincare\" (2026-12-24): a skincare-ebook character (CLAIRE, JOON, NAOMI); pack.skincare = true: built by mkpacks.py in skincare mode (home bathroom, no kitchen; counter/stove/oven/fridge name the bathroom equivalents; SKINCARE_CHECK).",
  "GREEK GRANDMA": {
   "face": "greek-grandma.jpg",
   "gender": "f",
@@ -1010,5 +1010,98 @@
    "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below.",
    "Follow and comment yes for more recipes like this."
   ]
+ },
+ "TOPKNOT MAN": {
+  "face": "topknot-man.jpg",
+  "gender": "m",
+  "country": "Japan",
+  "cuisine": "Japanese",
+  "pace": 3.0,
+  "language": "Language: English only; every word is spoken in English with a light Japanese accent.",
+  "look": [
+   "Whenever the face is in the picture: Japanese man, 50, jet-black hair tied up in a topknot and a full short beard that is black on the sides with a clean white patch down the centre of the chin. Exactly the same in every frame."
+  ],
+  "cta": [
+   "In the villages of Japan, so many of our elders live to 100 on simple, old remedies like this.",
+   "And that's exactly what my book is built around, 99 of these Japanese remedies for you to try.",
+   "You can find it by clicking the blue link on my profile page with a New Year discount.",
+   "Comment yes for more remedies like this, and follow so you don't miss the next one."
+  ],
+  "cta_words": ",Japanese,villages,elders,100,simple,old,remedies,book,99,blue,link,New,Year,discount,yes,follow",
+  "key": "topknot-man",
+  "pack": {
+   "g": "m",
+   "pace": 3.0,
+   "book": "99 Japanese Herbal Remedies",
+   "cuisine": "Japanese",
+   "remedy": true,
+   "indoor": true,
+   "outfit": "A natural off-white heavy linen jacket with a standing collar, worn open over a plain black round-neck T-shirt. No jewellery, no watch, no names, no logos.",
+   "outfit_short": "open off-white linen jacket with a standing collar over a black T-shirt",
+   "sleeves": "off-white linen jacket sleeves",
+   "headtop": "topknot",
+   "env": "His modern working herb shop: dark green glazed wall tiles, a cream upper wall, a small steel shelf and a brushed steel counter with plain clear glass jars of dried roots, herbs and seeds, one small green plant by the window. Window daylight. A real, clean, lived-in place, softly out of focus, no labels with writing, no other people.",
+   "counter": "brushed steel counter",
+   "island": "brushed steel counter",
+   "xmas": "",
+   "stove": "single black gas ring",
+   "oven": "small stainless steel oven",
+   "fridge": "tall shelf of plain clear glass jars with dried roots and leaves",
+   "bookdish": "a steaming clay teapot of herbal decoction with dried roots, citrus peel and goji berries",
+   "nat": [
+    "Japan",
+    "Japanese",
+    "Japanese people"
+   ]
+  }
+ },
+ "HERB COUPLE": {
+  "face": "herb-couple.jpg",
+  "gender": "f",
+  "country": "Japan",
+  "cuisine": "Japanese",
+  "pace": 2.9,
+  "language": "Language: English only; every word is spoken in English with a light Japanese accent.",
+  "look": [
+   "Whenever the faces are in the picture: the woman, 61, has a razor-sharp chin-length pure-white bob parted in the middle, dark plum lipstick and no glasses; the man, 66, has a shaved head with short dark stubble, thick black eyebrows, a big thick jet-black moustache, thin round gold wire glasses and no beard. Exactly the same in every frame."
+  ],
+  "cta": [
+   "In the villages of Japan, so many of our elders live to 100 on simple, old remedies like this.",
+   "And that's exactly what my book is built around, 99 of these Japanese remedies for you to try.",
+   "You can find it by clicking the blue link on my profile page with a New Year discount.",
+   "Comment yes for more remedies like this, and follow so you don't miss the next one."
+  ],
+  "cta_words": ",Japanese,villages,elders,100,simple,old,remedies,book,99,blue,link,New,Year,discount,yes,follow",
+  "key": "herb-couple",
+  "pack": {
+   "g": "f",
+   "pace": 2.9,
+   "book": "99 Japanese Herbal Remedies",
+   "cuisine": "Japanese",
+   "remedy": true,
+   "indoor": true,
+   "outfit": "The woman wears a plain black high-neck long-sleeved top. The man wears a warm off-white linen band-collar shirt jacket, buttoned. No jewellery, no watches, no names, no logos.",
+   "outfit_short": "the woman in a plain black high-neck top, the man in an off-white linen band-collar jacket",
+   "sleeves": "plain black long sleeves",
+   "headtop": "white hair",
+   "env": "Behind the dark stone counter of their modern herb shop: a white wall with dark wooden shelves and neat rows of plain clear glass jars of dried herbs, mushrooms, seeds and roots. Side window daylight. A real, clean, lived-in place, softly out of focus, no labels with writing, nobody except these two people.",
+   "counter": "dark stone counter with fine white veins",
+   "island": "dark stone counter with fine white veins",
+   "pair": {
+    "who": "the white-haired woman",
+    "partner": "the man with the big black moustache and the gold glasses",
+    "talks": "the woman"
+   },
+   "xmas": "",
+   "stove": "single black gas ring",
+   "oven": "small stainless steel oven",
+   "fridge": "tall shelf of plain clear glass jars with dried roots and leaves",
+   "bookdish": "a steaming clay teapot of herbal decoction with dried roots, citrus peel and goji berries",
+   "nat": [
+    "Japan",
+    "Japanese",
+    "Japanese people"
+   ]
+  }
  }
 }

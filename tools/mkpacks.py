@@ -408,6 +408,13 @@ REMEDY_WORDS = [
     (r"\bcountertop\b", "table top"), (r"\bcounter\b", "table"), (r"\bfood\b", "remedy"), (r"\bFood\b", "Remedy"),
     (r"\bcooking\b", "preparing"), (r"\brecipes\b", "remedies"), (r"\brecipe\b", "remedy"),
 ]
+# 2027-01-01: pack.indoor = true: the remedy is made in a herb shop, not outdoors (TOPKNOT MAN, HERB COUPLE). Applied after the remedy words.
+INDOOR_WORDS = [("the outdoor scene", "the herb shop"), ("outdoor background", "herb shop"), ("No wall, tower, tree or fire in frame", "No wall, shelves or window in frame"),
+                (r"over an? (?:very )?low open fire", "on a lit black gas ring with small blue flames"), (r"\b(?:very )?low open fire\b", "low gas flame"), (r"away from the fire\b", "away from the gas ring"),
+                (r"(?<!dark )\bstone table\b", "counter"), (r"\bOutdoor place\b", "Herb shop"), (r"\boutdoor place\b", "herb shop"), (r"\btable\b", "counter")]
+def indoor(t):
+    for a, b in INDOOR_WORDS: t = re.sub(a, b, t)
+    return t
 REMEDY_LEFT = r"\b(kitchen|cookbook|recipes?|food|dish|apron|cabinets?|Brickell|penthouse|marble)\b"
 def keepline(fn, x):   # 2026-12-30: the swaps also changed the SPOKEN line inside the clip prompt ("kitchen salt" -> "outdoor place salt"): the line is taken out first
     line = x.get("line")
@@ -420,6 +427,11 @@ for slug, p in allp.items():
     if not CHARS.get(slug.split("-", 1)[1], {}).get("remedy"): continue
     p["remedy"] = True
     for x in p["frames"] + p["clips"]: x["prompt"] = keepline(remedy, x)
+    if CHARS[slug.split("-", 1)[1]].get("indoor"):
+        p["indoor"] = True
+        for x in p["frames"] + p["clips"]: x["prompt"] = keepline(indoor, x)
+        out = sorted({w.lower() for x in p["frames"] + p["clips"] for w in re.findall(r"\b(outdoors?|open fire|campfire|grass|meadow|field|mountains?)\b", x["prompt"].replace(x.get("line") or "\0", ""), re.I)})
+        if out: print(f"INDOOR_CHECK {slug}: STILL HAS " + ", ".join(out) + " (this character is in a herb shop: fix the recipe file before photos)")
     left = sorted({w.lower() for x in p["frames"] + p["clips"] for w in re.findall(REMEDY_LEFT, x["prompt"].replace(x.get("line") or "\0", ""), re.I)})
     print(f"REMEDY_CHECK {slug}: " + ("clean" if not left else "STILL HAS " + ", ".join(left) + " (fix the recipe file before photos)"))
 
@@ -468,7 +480,24 @@ for slug, p in allp.items():
                         "Copy only the dog from that image, not its chair, pose or background. Four normal legs, one head, one tail, natural dog anatomy and normal size next to the person. The dog wears nothing else and does not smile like a human.")
     for c in p["clips"]:
         c["prompt"] = c["prompt"].replace("\n\nNegative prompt:", f"\n\nDog: exactly one dog, exactly as in the photo: {pet['look']}. It moves like a real, calm dog: it blinks, sniffs, moves its ears. It never speaks, its mouth never moves with the words, it makes no sound, does not jump away, change size or change its accessory. Only the person speaks.\n\nNegative prompt:", 1)
+# 2027-01-01: two people on one face photo (presets.json pack.pair: HERB COUPLE). One holds, works and talks; the partner is beside them, silent. Spoken lines are not touched.
 for slug, p in allp.items():
+    pair = CHARS.get(slug.split("-", 1)[1], {}).get("pair")
+    if not pair: continue
+    who, mate = pair["who"], pair["partner"]; p["pair"] = True
+    for f in p["frames"]:
+        if f.get("manual"): continue
+        if f["kind"] == "talking":
+            f["prompt"] += (f"\n\nTWO PEOPLE LOCK (most important, overrides the DISTANCE and face-size texts above): the attached face photo shows two people and BOTH are in this picture: {who} on the left and {mate} on the right, side by side, heads almost touching, both faces exactly as in the face photo, both complete and not hidden. "
+                            f"Everything written above about the hands, the held objects and the look is {who}. {mate[0].upper() + mate[1:]} stands close beside with closed mouth, calm, looking into the lens; the arms hang down and the hands are out of the picture. Exactly two people and only two hands in the picture. Still no empty space above the heads.")
+        else:
+            f["prompt"] += f"\n\nHANDS LOCK: the two hands in this picture are both the hands of {who}. Nobody else is in the picture."
+    for c in p["clips"]:
+        if c.get("kind") == "talking": c["prompt"] = c["prompt"].replace("\n\nNegative prompt:", f"\n\nWho speaks: ONLY {who} speaks; only her mouth moves with the words. {mate[0].upper() + mate[1:]} never speaks: his mouth stays closed the whole clip, he blinks, listens and gives one small nod. Both stay side by side in the picture, same faces, same clothes, same places.\n\nNegative prompt:", 1)
+for slug, p in allp.items():
+    if slug.split("-", 1)[1] in ("topknot-man", "herb-couple"):   # their face photo also shows a jar or bowl and the shop
+        for f in p["frames"]:
+            if not f.get("manual") and "\n\nIMAGE QUALITY:" in f["prompt"]: f["prompt"] = f["prompt"].replace("\n\nIMAGE QUALITY:", "\n\n" + indoor(remedy(NEWFACE)).replace("Ignore everything else in it: ", "Ignore everything else in it: the jar or bowl, ") + "\n\nIMAGE QUALITY:", 1)
     if slug.split("-", 1)[1] in ("mexican-grandma", "greek-grandma", "korean-chef", "japanese-chef", "silver-beard", "silver-bob", "amber-glasses", "kabuki-chef", "geisha-chef"):
         for f in p["frames"]:
             if not f.get("manual") and "\n\nIMAGE QUALITY:" in f["prompt"]: f["prompt"] = f["prompt"].replace("\n\nIMAGE QUALITY:", "\n\n" + NEWFACE + "\n\nIMAGE QUALITY:", 1)

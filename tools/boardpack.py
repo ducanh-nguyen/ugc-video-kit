@@ -14,12 +14,12 @@ KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REVIEW = os.environ.get("KIT_REVIEW_DIR", "/root/review")
 batch = sys.argv[1] if len(sys.argv) > 1 else open(f"{KIT}/.batch").read().strip()
 CATS = [("food", "Food", ["korean-chef", "japanese-chef", "mexican-grandma", "greek-grandma", "japanese-grandma", "american-2", "american-10", "silver-beard", "silver-bob", "amber-glasses", "kabuki-chef", "geisha-chef"]),
-        ("health", "Health", ["georgian-man", "sardinian-man", "japanese-man"]),
+        ("health", "Health", ["georgian-man", "sardinian-man", "japanese-man", "topknot-man", "herb-couple"]),
         ("skin", "Skin", ["claire", "joon", "naomi"]),
         ("pet", "Pet", ["sheryl", "sheila", "bev"])]
 NAMES = {"korean-chef": "Korean Chef", "japanese-chef": "Japanese Chef", "mexican-grandma": "Mexican Grandma", "greek-grandma": "Greek Grandma",
          "japanese-grandma": "Japanese Grandma", "silver-beard": "Silver Beard", "silver-bob": "Silver Bob", "amber-glasses": "Amber Glasses", "kabuki-chef": "Kabuki Chef", "geisha-chef": "Geisha Chef", "american-2": "American 2", "american-10": "American 10",
-         "georgian-man": "Georgian Man", "sardinian-man": "Sardinian Man", "japanese-man": "Japanese Man",
+         "georgian-man": "Georgian Man", "sardinian-man": "Sardinian Man", "japanese-man": "Japanese Man", "topknot-man": "Topknot Man", "herb-couple": "Herb Couple",
          "claire": "Claire", "joon": "Joon", "naomi": "Naomi",
          "sheryl": "Sheryl", "sheila": "Sheila", "bev": "Bev"}
 CAPTION = {"food": "Comment your state if you’re from USA #usa #healthyrecipes",

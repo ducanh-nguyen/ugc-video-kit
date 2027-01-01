@@ -176,6 +176,8 @@ Put each character's face photo, and optionally a short voice clip, in `{{WORK_D
 | AMBER GLASSES (Japanese man 71, silver moustache, amber glasses, black turtleneck and waistcoat; family diner; cookbook; added 2027-01-01) | `amber-glasses.jpg` | none (Omni picks) |
 | KABUKI CHEF (Japanese man 40, kabuki make-up and wig, striped kimono, black apron; noodle restaurant; cookbook; added 2027-01-01) | `kabuki-chef.jpg` | none (Omni picks) |
 | GEISHA CHEF (Kyoto geiko 38, emerald kimono with cranes; Kyoto townhouse kitchen; cookbook; added 2027-01-01) | `geisha-chef.jpg` | none (Omni picks) |
+| TOPKNOT MAN (Japanese man 50, black topknot, white patch in his beard, off-white linen jacket; green-tiled herb shop, indoors; remedy book; added 2027-01-01) | `topknot-man.jpg` | none (Omni picks) |
+| HERB COUPLE (white-haired woman 61 in black + man 66 with a big black moustache and gold glasses; herb shop, indoors; remedy book; added 2027-01-01) | `herb-couple.jpg` (both on one photo) | none (Omni picks) |
 | *(add a row per preset you use)* | | |
 
 ---
@@ -997,6 +999,9 @@ On since 2026-12-30 for Mexican, Greek and Japanese Grandma: one Upload-Post acc
   | GEORGIAN MAN | "In the mountains of Georgia, so many of our elders live well past 80 on simple, old remedies like this." | Georgian | Georgia (the country) |
   | SARDINIAN MAN | "In the mountains of Sardinia, so many of our elders live to 100 on simple, old remedies like this." | Sardinian | Sardinia |
   | JAPANESE MAN | "In the villages of Japan, so many of our elders live to 100 on simple, old remedies like this." | Japanese | Japan |
+  | TOPKNOT MAN, HERB COUPLE (added 2027-01-01) | the same line as JAPANESE MAN | Japanese | Japan |
+
+  - **Herb shop instead of outdoors, and two people (2027-01-01):** presets.json `pack.indoor` puts a remedy character in a herb shop (the builder swaps the outdoor words; `INDOOR_CHECK` names what a recipe file still has to change, e.g. a fire or a field). `pack.pair` = two people on one face photo: the woman holds, works and talks, the man stands beside her with his mouth closed (two talking mouths in one clip get mixed up). Give scripts for the couple to her voice.
 
   - Georgia stays at "well past 80", never "to 100": the country average is in the low 70s; only its mountain elders are known for long life. Sardinia (Blue Zone) and Japan (about 100,000 people aged 100+) hold "to 100".
   - Line 3 "New Year discount" follows the same season rule as the cookbook CTA. Visual, captions and reuse rules are the same as above. Outfit, background and look locks are in `assets/cast/presets.json`; the held prop (bottle, mortar, teapot) follows each script's remedy.
