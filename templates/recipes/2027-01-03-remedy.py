@@ -1,5 +1,6 @@
 # Recipe file for tools/mkpacks.py: 2027-01-03 health batch (watermelon cucumber lemon drink, fizzing carrot banana milk, cranberry honey drink) for Japanese Man, Topknot Man, Herb Couple.
-# Scripts word for word as the owner sent them 2027-01-01 (last sentence of the milk drink as the owner approved it the same day); only [COUNTRY] is filled. CTA = presets.json cta.
+# Scripts word for word as the owner sent them 2027-01-01 (last sentence of the milk drink as the owner approved it the same day); only [COUNTRY] is filled. CTA = presets.json cta, with the link line of the 2027-01-01 and 2027-01-02 health videos.
+CTA22[2] = "You can find it by clicking the blue link on my profile page with a discount, and if you're on Facebook it's down in the captions below."
 LEAN = "He leans in very close to the camera"
 def UP(what): return f"{LEAN} and holds {what} right up at the lens"
 def BEHIND(what): return f"{LEAN} behind {what} at the bottom of the frame right against the lens"
@@ -14,7 +15,7 @@ ND = "he does not drink"
 CT = ch["counter"]
 JAR = "the clear glass jar of a plain blender without a logo"
 GL = "one tall plain clear glass"
-OFF = "The blender is off, no lid."
+OFF = "The blender is off, no lid. The glass of the blender jar is completely plain: no numbers, no measuring lines, no letters."
 STAY = " The jar stands still from the first frame to the last; the blender stays off and silent."
 # ---------------- SCRIPT 1: WATERMELON, CUCUMBER AND LEMON ----------------
 WM = "bright red, juicy watermelon flesh with a few black seeds"
@@ -76,8 +77,9 @@ near(f"carrotmilk-{K}", {1: ("tall glass of fizzing orange drink", "tall"), 2: (
 # ---------------- SCRIPT 3: CRANBERRY, CORNSTARCH AND HONEY ----------------
 CB = "shiny, round, deep red fresh cranberries"
 CDR = "smooth, glossy, slightly thick, deep red cranberry drink"
-BLD = "one life-size see-through clear glass anatomical teaching model of a human bladder, about 15 cm wide, half full of cloudy yellow liquid"
-s = [(T(1, f"{LEAN} behind {BLD}, standing on the {CT} large and close to the lens at the bottom of the frame. One hand crushes a fistful of cranberries just above it, the red juice running out between the fingers; the other hand rests open beside the model.", "glass bladder model and the fist of cranberries", f"On the table: {BLD}. Exactly one model, no blood. In the fist: {CB}, bursting, bright red juice running down in thick drops onto the model.", "Serious, secret-sharing look straight into the lens."), "crushes cranberries over a glass bladder model"),
+# 2027-01-01: "glass bladder" with the wide framing came out as a fish bowl four times; the organ's shape is now spelled out and the model is held like a tall object
+BLD = "one anatomical teaching model of a human urinary bladder made of see-through clear glass, about 15 cm tall, shaped like the organ in a medical book: a CLOSED, rounded, upside-down-pear-shaped sac with softly folded pinkish muscle walls, two thin curved tubes (the ureters) coming in at the upper left and the upper right side, and one short narrow tube (the urethra) at the bottom; half full of cloudy yellow liquid. It is closed at the top: no opening, no rim, not a bowl, not a vase, not a fish bowl"
+s = [(T(1, f"{LEAN} and holds {BLD} right up at the lens with one hand, the fingers around its lower side. The fist of the other hand is just above it and crushes a fistful of cranberries, the red juice running out between the fingers and down over the outside of the glass.", "glass bladder model and the fist of cranberries", f"In the lower hand: {BLD}. Exactly one model, no blood. In the fist above it: {CB}, bursting, bright red juice running down in thick drops over the outside of the model.", "Serious, secret-sharing look straight into the lens."), "crushes cranberries over a glass bladder model"),
  (T(2, BEHIND("one wide wooden bowl heaped with cranberries") + ". One hand lifts a big handful of cranberries out of it right up at the lens, a few falling back; the other hand holds the rim.", "bowl of cranberries", f"In the bowl and in the hand: only {CB}."), "lifts a handful of cranberries"),
  (T(3, f"{LEAN}. One hand pours clear water from {GL} into {JAR} right up at the lens; the other hand is wrapped around the handle of the jar.", "glass blender jar", f"In the glass jar: {CB}, filling it a third, clear water running over them. " + LIQ("clear water", "glass") + f" {OFF}"), "pours the water over the cranberries"),
  (T(4, BEHIND(f"{JAR}") + ". One hand holds one tablespoon heaped with fine white powder just above its opening right at the lens; the other hand is wrapped around the handle of the jar.", "glass blender jar and the tablespoon", f"In the glass jar: {CDR}, filling it halfway. On the tablespoon: only fine, matte white cornstarch powder. One spoon. {OFF}"), "adds the cornstarch"),
@@ -98,6 +100,6 @@ lines = [("k1", 1, "Learn how to support a urinary tract infection in just 60 se
 pack("cranberry", "Cranberry and honey drink", s, lines, [], [], "support,urinary,tract,infection,60,seconds,useful,blend,one,cup,cranberry,glass,water,two,tablespoons,cornstarch,tablespoon,honey,compounds,PACs,stop,bacterias,sticking,flush,slippery,washes,away,bladder,thank",
  ("glass of cranberry drink", GL, f"In the glass: {CDR}, nothing else.", "glass"),
  ("tray with the cranberry drink", "a small wooden tray", f"On the tray: one clear glass of {CDR} and a small pile of {CB}, nothing else.", "tray"))
-near(f"cranberry-{K}", {1: ("glass bladder model with the fist of cranberries just above it", "wide"), 2: ("wooden bowl of cranberries", "wide"), **{n: ("clear glass blender jar", "tall") for n in (3, 4, 5)}, 6: ("cranberry cut in half", "small"), 7: ("tall glass of water", "tall"), 8: ("pair of tall glasses", "tall"), 9: ("tall glass of cranberry drink", "tall"), 10: ("tall glass of cranberry drink", "tall"), 11: ("wooden tray with the glass of cranberry drink", "wide")})
+near(f"cranberry-{K}", {1: ("glass anatomical bladder model", "tall"), 2: ("wooden bowl of cranberries", "wide"), **{n: ("clear glass blender jar", "tall") for n in (3, 4, 5)}, 6: ("cranberry cut in half", "small"), 7: ("tall glass of water", "tall"), 8: ("pair of tall glasses", "tall"), 9: ("tall glass of cranberry drink", "tall"), 10: ("tall glass of cranberry drink", "tall"), 11: ("wooden tray with the glass of cranberry drink", "wide")})
 
 for _p in out.values(): _p["edit"]["cam"] = "in"
