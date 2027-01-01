@@ -355,8 +355,8 @@ def build(key, ch):
         for f in o["frames"]:
             if f["n"] in photos: f["prompt"] = "MUST BE RIGHT: " + G(photos[f["n"]]) + "\n\n" + f["prompt"]
         for c in o["clips"]:
-            x = " ".join(s for s in (motions.get(c["n"], ""), every if c.get("kind") == "talking" else "") if s)
-            if x: assert "Motion: " in c["prompt"]; c["prompt"] = c["prompt"].replace("Motion: ", "Motion: " + G(x) + " ", 1)
+            x = " ".join(s for s in (G(motions.get(c["n"], "")), every if c.get("kind") == "talking" else "") if s)
+            if x: assert "Motion: " in c["prompt"]; c["prompt"] = c["prompt"].replace("Motion: ", "Motion: " + x + " ", 1)
         assert set(photos) <= {f["n"] for f in o["frames"]} and set(motions) <= {c["n"] for c in o["clips"]}, f"{slug}: sure() names a photo or clip that does not exist"
     def addphoto(slug, f, action, words):   # a photo no clip starts with (end picture) or that takes over from photo 1
         out[slug]["frames"].append(f); out[slug]["shotplan"].append(dict(zip(PK, (f["n"], "talking", words, action, "as in the photo", "as in the photo", "as in the photo", "as in the action"))))
