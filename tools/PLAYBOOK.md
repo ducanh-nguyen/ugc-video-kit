@@ -463,7 +463,7 @@ A video that was never added is posted as the NORMAL final without a warning, so
 
 ### 12b. Posting through Upload-Post (optional; user, 2026-12-19: "just build it, and then I'll just test one account or two accounts or three accounts")
 
-`tools/social_post.py` posts finished videos to Instagram, Facebook Pages, Threads, TikTok and YouTube through upload-post.com. It is a test on new accounts. It runs automatically after STOP 2 (user, 2026-12-19: "for the videos to be automatically posted").
+`tools/social_post.py` posts finished videos to Instagram, Facebook Pages, Threads, TikTok and YouTube through upload-post.com. It is a test on new accounts. After STOP 2 Claude sends the posting plan and posts once the owner says yes to it (owner 2027-01-01; replaces the automatic posting of 2026-12-19).
 
 **Automatic posting, in order:**
 1. Before STOP 2, write each video's `final/post.json` and run `social_post.py plan`. Show the title, caption and accounts together with the finished videos.
