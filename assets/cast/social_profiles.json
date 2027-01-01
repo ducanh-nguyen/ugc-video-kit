@@ -6,7 +6,6 @@
  "japanese-grandma": "japanese-grandma",
  "serene-new": "serene-new",
  "jiyu-woman": "jiyu-woman",
- "gu-man": "gu-man",
  "american-2": "american-2",
  "american-10": "american-10",
  "ecom-degree-1": "ecom-degree-1",
@@ -15,13 +14,14 @@
  "ecom-degree-4": "ecom-degree-4",
  "ecom-degree-5": "ecom-degree-5",
  "ecom-degree-6": "ecom-degree-6",
- "sardinian-man": "sardinian-man",
  "japanese-man": "japanese-man",
- "georgian-man": "georgian-man",
  "claire": "jiyu-woman",
  "naomi": "naomi",
  "joon": "joon",
  "sheryl": "sheryl",
  "sheila": "bev",
- "bev": "sheila"
+ "bev": "sheila",
+ "topknot-man": "georgian-man",
+ "herb-couple": "sardinian-man",
+ "kabuki-chef": "gu-man"
 }

@@ -169,16 +169,37 @@ def load_pack(job):
     return json.load(open(p, encoding="utf-8"))
 
 
+_BASE = {}   # job -> photos/picks as this process last read or wrote them
+
+
+def _parts(st): return json.loads(json.dumps({k: st.get(k) or {} for k in ("photos", "picks")}))
+
+
 def load_state(job):
     p = os.path.join(job, "flow_api.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"uploads": {}, "photos": {}, "picks": {}, "clips": {}}
+    st = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"uploads": {}, "photos": {}, "picks": {}, "clips": {}}
+    _BASE[os.path.abspath(job)] = _parts(st)
+    return st
 
 
 def save_state(job, st):
-    p = os.path.join(job, "flow_api.json")
-    with LOCK:
+    """2027-01-01: two processes on one job (new photos + a running clip) used to save their own old copy over each other, so 7 clips
+    were made from an older photo. Now photos and picks that THIS process did not change are taken from the disk, under a lock."""
+    import fcntl
+    p = os.path.join(job, "flow_api.json"); key = os.path.abspath(job)
+    with LOCK, open(p + ".lock", "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        if os.path.exists(p) and key in _BASE:
+            disk, base = json.load(open(p, encoding="utf-8")), _BASE[key]
+            for part in ("photos", "picks"):
+                mine, was, now = st.setdefault(part, {}), base[part], disk.get(part) or {}
+                for n in set(mine) | set(now):
+                    if json.dumps(mine.get(n)) == json.dumps(was.get(n)):   # not changed here: the disk is right
+                        if n in now: mine[n] = now[n]
+                        else: mine.pop(n, None)
         with open(p + ".tmp", "w", encoding="utf-8") as f: json.dump(st, f, indent=2)
         os.replace(p + ".tmp", p)
+        _BASE[key] = _parts(st)
 
 
 def norm_model(v, table, default):
