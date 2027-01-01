@@ -171,10 +171,10 @@ Put each character's face photo, and optionally a short voice clip, in `{{WORK_D
 | SHERYL + her dog (pet recipes; pet recipe book; added 2026-12-30) | `sheryl.jpg` + `sheryl-dog.jpg` | none (Omni picks) |
 | SHEILA + her dog (pet recipes; pet recipe book; added 2026-12-30) | `sheila.jpg` + `sheila-dog.jpg` | none (Omni picks) |
 | BEV + her dog (pet recipes; pet recipe book; added 2026-12-30) | `bev.jpg` + `bev-dog.jpg` | none (Omni picks) |
-| SILVER BEARD (named Kenji, Japanese man 72, silver beard, round black glasses, all black; concrete Tokyo home kitchen; cookbook; added 2027-01-01) | `silver-beard.jpg` | none (Omni picks) |
+| SILVER BEARD (named Isao, Japanese man 72, silver beard, round black glasses, all black; concrete Tokyo home kitchen; cookbook; added 2027-01-01) | `silver-beard.jpg` | none (Omni picks) |
 | SILVER BOB (named Michiko, Japanese woman 74, silver bob, big black square glasses, red lips, black top; mint-green 1970s kitchen; cookbook; added 2027-01-01) | `silver-bob.jpg` | none (Omni picks) |
 | AMBER GLASSES (named Tetsuo, Japanese man 71, silver moustache, amber glasses, black turtleneck and waistcoat; family diner; cookbook; added 2027-01-01) | `amber-glasses.jpg` | none (Omni picks) |
-| KABUKI CHEF (named Ren, Japanese man 40, kabuki make-up and wig, striped kimono, black apron; noodle restaurant; cookbook; added 2027-01-01) | `kabuki-chef.jpg` | none (Omni picks) |
+| KABUKI CHEF (named Raizo, Japanese man 40, kabuki make-up and wig, striped kimono, black apron; noodle restaurant; cookbook; added 2027-01-01) | `kabuki-chef.jpg` | none (Omni picks) |
 | GEISHA CHEF (named Hanae, Kyoto geiko 38, emerald kimono with cranes; Kyoto townhouse kitchen; cookbook; added 2027-01-01) | `geisha-chef.jpg` | none (Omni picks) |
 | TOPKNOT MAN (named Ryuji, Japanese man 50, black topknot, white patch in his beard, off-white linen jacket; green-tiled herb shop, indoors; remedy book; added 2027-01-01) | `topknot-man.jpg` | none (Omni picks) |
 | HERB COUPLE (named Fumiko & Goro, white-haired woman 61 in black + man 66 with a big black moustache and gold glasses; herb shop, indoors; remedy book; added 2027-01-01) | `herb-couple.jpg` (both on one photo) | none (Omni picks) |

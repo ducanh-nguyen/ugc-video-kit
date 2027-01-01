@@ -18,7 +18,7 @@ CATS = [("food", "Food", ["korean-chef", "japanese-chef", "mexican-grandma", "gr
         ("skin", "Skin", ["claire", "joon", "naomi"]),
         ("pet", "Pet", ["sheryl", "sheila", "bev"])]
 NAMES = {"korean-chef": "Korean Chef", "japanese-chef": "Japanese Chef", "mexican-grandma": "Mexican Grandma", "greek-grandma": "Greek Grandma",
-         "japanese-grandma": "Japanese Grandma", "silver-beard": "Kenji (Silver Beard)", "silver-bob": "Michiko (Silver Bob)", "amber-glasses": "Tetsuo (Amber Glasses)", "kabuki-chef": "Ren (Kabuki Chef)", "geisha-chef": "Hanae (Geisha Chef)", "american-2": "American 2", "american-10": "American 10",
+         "japanese-grandma": "Japanese Grandma", "silver-beard": "Isao (Silver Beard)", "silver-bob": "Michiko (Silver Bob)", "amber-glasses": "Tetsuo (Amber Glasses)", "kabuki-chef": "Raizo (Kabuki Chef)", "geisha-chef": "Hanae (Geisha Chef)", "american-2": "American 2", "american-10": "American 10",
          "georgian-man": "Georgian Man", "sardinian-man": "Sardinian Man", "japanese-man": "Japanese Man", "topknot-man": "Ryuji (Topknot Man)", "herb-couple": "Fumiko & Goro (Herb Couple)",
          "claire": "Claire", "joon": "Joon", "naomi": "Naomi",
          "sheryl": "Sheryl", "sheila": "Sheila", "bev": "Bev"}
