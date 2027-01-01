@@ -348,6 +348,16 @@ def build(key, ch):
         for f in out[slug]["frames"]:
             if f["n"] in d: f["near"] = d[f["n"]]; f["near_who"] = ("his" if ch["g"] == "m" else "her", TOP, bool(ch.get("pet")))
         assert set(d) <= {f["n"] for f in out[slug]["frames"]}, f"{slug}: near() names a photo that does not exist"
+    KEEP = ("KEEP CLOSE (most important): the phone never moves back; the face and the object never get smaller than in the first frame, and the top of the head stays cut off by the top edge of the picture "
+            "until the last frame, no sky, wall or ceiling above it.")
+    def sure(slug, photos={}, motions={}, every=""):   # 2027-01-01: what every re-make had to be told again goes first: photos {n: text}, motions {clip: text}, every = first sentence of each talking clip's motion
+        o = out[slug]
+        for f in o["frames"]:
+            if f["n"] in photos: f["prompt"] = "MUST BE RIGHT: " + G(photos[f["n"]]) + "\n\n" + f["prompt"]
+        for c in o["clips"]:
+            x = " ".join(s for s in (motions.get(c["n"], ""), every if c.get("kind") == "talking" else "") if s)
+            if x: assert "Motion: " in c["prompt"]; c["prompt"] = c["prompt"].replace("Motion: ", "Motion: " + G(x) + " ", 1)
+        assert set(photos) <= {f["n"] for f in o["frames"]} and set(motions) <= {c["n"] for c in o["clips"]}, f"{slug}: sure() names a photo or clip that does not exist"
     def addphoto(slug, f, action, words):   # a photo no clip starts with (end picture) or that takes over from photo 1
         out[slug]["frames"].append(f); out[slug]["shotplan"].append(dict(zip(PK, (f["n"], "talking", words, action, "as in the photo", "as in the photo", "as in the photo", "as in the action"))))
     def startwith(slug, clip, n):   # the clip starts with photo n instead of its own
@@ -496,6 +506,7 @@ for slug, p in allp.items():
     ofphoto = {}
     for c in p["clips"]:
         if ofphoto.setdefault(int(c["image"]), man[c["n"]]) != man[c["n"]]: sys.exit(f"PAIR_ERROR {slug}: photo {c['image']} is used by both speakers; give each speaker their own photo")
+        if c.get("end_image"): ofphoto.setdefault(int(c["end_image"]), man[c["n"]])   # the end picture belongs to the same speaker
     for f in p["frames"]:
         if f.get("manual"): continue
         m = ofphoto[f["n"]]; who, mate = (M, W) if m else (W, M)
