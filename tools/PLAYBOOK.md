@@ -520,7 +520,7 @@ Claude does this from the server with `tools/ml_phone.py` (Multilogin API + adb)
 | Raizo Japanese Cooking | Jiyu Man | yongkoreanskin | Yong Korean Skin | yes, profile `gu-man` |
 | Ryuji Japanese Apocrathy | Georgian Healer | georgian.roots | Georgian Roots | yes, profile `georgian-man` |
 | Fumiko & Goro Japanese Herbs | Sardinian Healer | sardinian_roots | Sardinian Roots | yes, profile `sardinian-man` |
-| Japanese Chef New | (new phone; the old one is "Japanese Chef BANNED") | chef.sasuke | not linked | no. ALL Japanese Chef videos go here; the old chef.daiki is banned, never post there (owner 2027-01-01) |
+| Japanese Chef New | (new phone; the old one is "Japanese Chef BANNED") | chef.sasuke | not linked | no. ALL Japanese Chef videos go here; the old Instagram chef.daiki is banned, never post there (owner 2027-01-01). His old TikTok korean.healthy.re5 (profile `korean-chef`) is NOT banned and keeps getting the Japanese Chef videos: `--platforms tiktok` (owner 2027-01-02) |
 
 The five new accounts with "no" are posted BY HAND through their phones first; they are connected to Upload-Post later, when the owner says so (owner 2027-01-01: "Let's post manually first before we connect upload post").
 
