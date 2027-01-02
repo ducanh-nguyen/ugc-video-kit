@@ -157,7 +157,7 @@ for v, ns in acct.items():
           + f"resting: lane {lead} until {time.strftime('%H:%M', time.localtime(now + 1800))}, the others until it works again")
 # ---- 2b: lines stuck on WAIT (owner 2026-12-24, approved: Skincare's photo lanes waited 1.5 h for picks and nothing fired,
 # because a waiting lane logs START/WAIT every minute and never looks quiet). A line that has waited 10+ min:
-#   no pick yet for the photo it needs  -> alert "NEEDS PICK" (the owner's PC plays a 3-minute sound: tools/pc_alarm.ps1)
+#   no pick yet for the photo it needs  -> alert "CLAUDE PICKS": Claude's job, so NOT the words "NEEDS PICK", which play the 3-minute sound on the owner's PC (owner 2027-01-02)
 #   picked, but on another account      -> its 2K copy (M line) is queued at the front of that lane by itself, and noted
 def waits(n):
     first, last = {}, {}
@@ -189,7 +189,7 @@ for n, v in (L.items() if FQ else []):
     for sl, ph in nopick.items():
         t0 = min(ph.values())
         alert(f"needpick|{sl}|{','.join(map(str, sorted(ph)))}|{int(now // 3600)}",
-              f"NEEDS PICK {sl}: photo(s) {', '.join(map(str, sorted(ph)))} have no pick; lane {n} waiting since {time.strftime('%H:%M', time.localtime(t0))} ({int((now - t0) / 60)} min)")
+              f"CLAUDE PICKS {sl}: photo(s) {', '.join(map(str, sorted(ph)))} have no pick; lane {n} waiting since {time.strftime('%H:%M', time.localtime(t0))} ({int((now - t0) / 60)} min)")
     for sl, ph in copy.items():
         add_ = [f"M {sl} {k} {v}" for k in sorted(ph)]
         with open(f"{D}/{n}.txt.lock", "w") as lk:
