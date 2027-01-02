@@ -197,7 +197,8 @@ for n, v in (L.items() if FQ else []):
             t = rd(f"{D}/{n}.txt"); d = set(rd(f"{D}/{n}.done"))
             new = [x for x in add_ if x not in t or x in d]
             if new:
-                open(f"{D}/{n}.done", "w").write("".join(x + "\n" for x in rd(f"{D}/{n}.done") if x not in new))
+                keep = [x for x in rd(f"{D}/{n}.done") if x not in new]   # read BEFORE open(..., "w"), which empties the file first (2027-01-02: this wiped lane pA2's done list)
+                open(f"{D}/{n}.done", "w").write("".join(x + "\n" for x in keep))
                 open(f"{D}/{n}.txt", "w").write("".join(x + "\n" for x in new + [y for y in t if y not in new]))
         if new: alert(f"copy|{sl}|{n}|{','.join(map(str, sorted(ph)))}", f"PHOTO COPY {sl}: photo(s) {', '.join(map(str, sorted(ph)))} were on another account; 2K copy queued first in lane {n}")
 # ---- 2b: captcha money, every 10 min (2026-12-25: both captcha accounts hit $0, all 12 lanes hung 30 min and no alert named the cause)
