@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Review board</title>
-<meta name="claude:search" content="A review board for short videos and their storyboard photos, sorted into Food, Health, Skin and Pet drop-downs with one page per character. You open a character, watch the videos, look at the photos, and flag problems at a moment or on a photo. Flags stay saved in one list until they are fixed and removed. Also: video approval board, flag tracker.">
+<meta name="claude:search" content="A review board for short videos and their storyboard photos, sorted into Food, Health, Skin and Pet drop-downs with one page per character. You open a character, watch the videos, look at the photos, and flag problems at a moment or on a photo. A note can be typed or spoken with the mic button. Flags stay saved in one list until they are fixed and removed. Also: video approval board, flag tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500;100,700;112,800&display=swap" rel="stylesheet">
 <style>
@@ -59,6 +59,11 @@ h2{font:800 22px/1.1 Archivo;margin:28px 0 12px}
 .new.on{display:flex;flex-wrap:wrap}
 .new select,.new input{flex:1 1 100%;width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:2px solid var(--red);border-radius:8px;padding:8px 10px;font:16px Archivo}
 .new input{border-color:var(--line)}
+.dt{display:flex;gap:8px;flex:1 1 100%}.new .dt input{flex:1 1 0;width:auto}
+.mic{flex:none;width:52px;min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;display:grid;place-items:center}
+.mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mic[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.mh{flex:1 1 100%;margin:0;font-size:14px;color:var(--mute)}
 .new .miss{border-color:var(--red);outline:2px solid var(--red)}
 .new .btn{flex:1 1 90px}.new .sv{background:var(--red);border-color:var(--red);color:#fff}
 .okbtn{flex:1 1 180px;background:transparent;color:var(--ok);border:2px solid var(--ok);border-radius:10px;min-height:52px;font:800 17px Archivo;cursor:pointer}
@@ -150,7 +155,7 @@ const lastV=x=>{const a=x.videos||[];return a.length?a.reduce((m,y)=>(+y.v||0)>(
 const okOf=x=>{const v=lastV(x),k=K[x.job];return v&&k&&String(k.v)===String(v.v)};
 const okc=jobs=>{const a=jobs.filter(x=>(x.videos||[]).length);return{n:a.filter(okOf).length,t:a.length}};
 const okPill=jobs=>{const c=okc(jobs);return c.n?`<span class="pill k" title="Videos good to go">✓ ${c.n}/${c.t}</span>`:''};
-const form=(list,where,pre)=>`<select ${pre}t aria-label="What is wrong ${where}"><option value="">What's wrong ${where}?</option>${list.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select><input ${pre}d aria-label="Details" placeholder="Details (optional)"><button class="btn sv" ${pre}s>Save flag</button><button class="btn" ${pre}x>Cancel</button>`;
+const form=(list,where,pre)=>`<select ${pre}t aria-label="What is wrong ${where}"><option value="">What's wrong ${where}?</option>${list.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select><div class="dt"><input ${pre}d aria-label="Details" placeholder="Details (optional)"><button type="button" class="mic" ${pre}m aria-pressed="false" aria-label="Speak your note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><p class="mh" ${pre}h role="status" hidden></p><button class="btn sv" ${pre}s>Save flag</button><button class="btn" ${pre}x>Cancel</button>`;
 const whereTxt=f=>f.kind==='video'?(f.v?'v'+f.v+' ':'')+fmt(f.t||0):'P'+f.n;
 
 function nav(){
@@ -211,6 +216,7 @@ function photoCard(j,p,i){
   ${pf.length?`<ul class="fl">${pf.map(f=>`<li class="${f.status==='fixed'?'fixed':''}"><span class="nt">${esc(f.note)}${f.status==='fixed'?`<span class="fx">Fixed${f.fix?': '+esc(f.fix):''}</span>`:''}</span><button class="rm" data-rm="${esc(f.id)}">${f.status==='fixed'?'Seen, remove':'Remove'}</button></li>`).join('')}</ul>`:''}</article>`;
 }
 function render(keepVideo){
+  if(rec&&recP!==pend)micStop();if(!pend)micMsg='';
   nav();const m=$('main');
   const vp=$('vp');const t=keepVideo&&vp?{src:vp.getAttribute('src'),ct:vp.currentTime,paused:vp.paused}:null;
   if(view.c==='#flags')m.innerHTML=flagsPage();
@@ -223,13 +229,35 @@ const formBox=()=>!pend?null:pend.kind==='video'?$('vnew'):document.querySelecto
 function showForm(focus){document.querySelectorAll('.new.on').forEach(x=>x.classList.remove('on'));const b=formBox();if(!b)return;
   b.classList.add('on');const s=b.querySelector('[data-qt]'),d=b.querySelector('[data-qd]');
   if(pend.kind==='video')s.options[0].textContent=`What's wrong at ${fmt(pend.t)}?`;
-  s.value=pend.type||'';d.value=pend.draft||'';d.placeholder=pend.type==='other'?'Write what to change':'Details (optional)';if(focus)s.focus()}
+  s.value=pend.type||'';d.value=pend.draft||'';d.placeholder=pend.type==='other'?'Write what to change':'Details (optional)';micLook();if(focus)s.focus()}
+// Speak a note: the browser's own speech-to-text. The Claude phone app gives pages no mic, so there the button opens the keyboard, which has a mic key.
+const SR=self.SpeechRecognition||self.webkitSpeechRecognition,DROID=/Android/i.test(navigator.userAgent);
+const KEYS='The mic button is blocked here. Tap the mic key on your keyboard and speak, or open this page in your phone’s browser.';
+let rec=null,recP=null,micMsg='';
+function micLook(){const b=formBox();if(!b)return;const m=b.querySelector('[data-qm]'),h=b.querySelector('[data-qh]'),on=!!rec&&recP===pend;
+  m.setAttribute('aria-pressed',on);m.setAttribute('aria-label',on?'Stop listening':'Speak your note');h.textContent=on?'Listening… tap the mic to stop.':micMsg;h.hidden=!h.textContent}
+function micStop(){const r=rec;rec=null;recP=null;if(r)try{r.abort()}catch(e){}}
+function micKeys(){micMsg=KEYS;micLook();formBox()?.querySelector('[data-qd]').focus()}
+function micTap(){if(rec&&recP===pend){const r=rec;r.done=true;try{r.stop()}catch(e){}return}
+  micStop();micMsg='';if(!SR){micKeys();return}
+  try{sessionStorage.setItem('rb-pend',JSON.stringify({h:location.hash,j:view.j,v:view.v,pend}))}catch(e){}
+  listen(pend)}
+function listen(P){const r=new SR(),base=(P.draft||'').trim();let heard=false,bad='';
+  r.lang=/^en/i.test(navigator.language)?navigator.language:'en-US';r.interimResults=true;r.continuous=!DROID;
+  r.onresult=e=>{if(rec!==r||pend!==P)return;const s=[...e.results].map(x=>x[0].transcript.trim()).filter(Boolean).join(' ');if(!s)return;heard=true;
+    P.draft=(base?base+' ':'')+s;if(!P.type)P.type='other';const b=formBox(),d=b?.querySelector('[data-qd]');if(d){d.value=P.draft;d.classList.remove('miss');d.scrollLeft=d.scrollWidth;const q=b.querySelector('[data-qt]');q.value=P.type;q.classList.remove('miss')}};
+  r.onerror=e=>{bad=e.error};
+  r.onend=()=>{if(rec!==r)return;rec=null;recP=null;if(pend!==P)return;
+    if(/not-allowed|service-not-allowed/.test(bad)){micKeys();return}
+    if(DROID&&heard&&!r.done){listen(P);return}
+    micMsg=bad==='audio-capture'?'No microphone found.':bad==='network'?'Speech needs an internet connection. Try again.':heard?'':'I did not hear anything. Tap the mic to try again.';micLook()};
+  rec=r;recP=P;try{r.start()}catch(e){rec=null;recP=null;micKeys();return}micLook()}
 function closeForm(){pend=null;render(true)}
 function saveForm(){const b=formBox();if(!b)return;const s=b.querySelector('[data-qt]'),d=b.querySelector('[data-qd]');const type=s.value,txt=d.value.trim();
   s.classList.toggle('miss',!type);d.classList.toggle('miss',type==='other'&&!txt);
   if(!type){s.focus();return}if(type==='other'&&!txt){d.focus();return}
   const lab=(pend.kind==='video'?VT:PT).find(x=>x[0]===type)[1];const note=type==='other'?txt:lab+(txt?': '+txt:'');
-  const h=charBy(view.c),j=h.jobs[view.j];const P=pend;pend=null;
+  const h=charBy(view.c),j=h.jobs[view.j];const P=pend;pend=null;micStop();
   if(P.kind==='video'){const v=(j.videos||[])[view.v];if(K[j.job]&&okOf(j))setOk(j,h,false);
     put(Object.assign(base(j,h),{id:mkid(j.job+'__v'+(v?.v||'')),kind:'video',v:v?.v||'',t:P.t,tc:fmt(P.t),type,note}))}
   else{const p=j.photos[P.i];put(Object.assign(base(j,h),{id:mkid(j.job+'__P'+p.n),kind:'photo',n:p.n,type,note}))}}
@@ -260,12 +288,13 @@ $('main').addEventListener('click',e=>{
     if(f.kind==='video'){const p=$('vp');if(p){p.scrollIntoView({block:'center'});const seek=()=>{p.currentTime=Math.max(0,(f.t||0)-1);p.play().catch(()=>{})};p.readyState>0?seek():p.addEventListener('loadedmetadata',seek,{once:true})}}
     else{const i=(jb.x.photos||[]).findIndex(p=>+p.n===+f.n);document.querySelector(`.card[data-i="${i}"]`)?.scrollIntoView({block:'center'})}
     return}
-  if(T.id==='vflag'){const p=$('vp');p.pause();pend={kind:'video',t:+p.currentTime.toFixed(2),type:'',draft:''};showForm(true);return}
+  if(T.id==='vflag'){const p=$('vp');p.pause();micMsg='';pend={kind:'video',t:+p.currentTime.toFixed(2),type:'',draft:''};showForm(true);return}
   if(T.id==='vok'){const j=h.jobs[view.j];setOk(j,h,!okOf(j));return}
+  if(T.closest('[data-qm]')){micTap();return}
   if(T.closest('[data-qs]')){saveForm();return}
   if(T.closest('[data-qx]')){closeForm();return}
   const z=T.closest('[data-z]');if(z){openL(+z.dataset.z);return}
-  const pf=T.closest('[data-pf]');if(pf){pend={kind:'photo',i:+pf.dataset.pf,type:'',draft:''};showForm(true);return}
+  const pf=T.closest('[data-pf]');if(pf){micMsg='';pend={kind:'photo',i:+pf.dataset.pf,type:'',draft:''};showForm(true);return}
 });
 $('main').addEventListener('keydown',e=>{if(!e.target.closest('.new'))return;if(e.key==='Enter'&&e.target.tagName==='INPUT')saveForm();if(e.key==='Escape')closeForm()});
 $('main').addEventListener('input',e=>{if(!pend)return;if(e.target.matches('[data-qt]')){pend.type=e.target.value;e.target.classList.remove('miss');const d=formBox().querySelector('[data-qd]');d.classList.remove('miss');d.placeholder=pend.type==='other'?'Write what to change':'Details (optional)';if(pend.type==='other')d.focus()}
@@ -275,13 +304,13 @@ function openL(i){const j=charBy(view.c).jobs[view.j],p=j.photos[i];if(!p)return
 function closeL(){$('loupe').classList.remove('on');li=-1}
 const stepL=d=>{const n=charBy(view.c).jobs[view.j].photos.length;openL((li+d+n)%n)};
 $('lx').onclick=closeL;$('lp').onclick=()=>stepL(-1);$('ln').onclick=()=>stepL(1);
-$('lf').onclick=()=>{const i=li;closeL();pend={kind:'photo',i,type:'',draft:''};showForm(true);formBox()?.scrollIntoView({block:'center'})};
+$('lf').onclick=()=>{const i=li;closeL();micMsg='';pend={kind:'photo',i,type:'',draft:''};showForm(true);formBox()?.scrollIntoView({block:'center'})};
 $('loupe').addEventListener('click',e=>{if(e.target.id==='loupe')closeL()});
 addEventListener('keydown',e=>{if(li<0)return;if(e.key==='Escape')closeL();if(e.key==='ArrowRight')stepL(1);if(e.key==='ArrowLeft')stepL(-1)});
 
 window.claude?.hot?.snapshot?.(()=>({h:location.hash,j:view.j,v:view.v,pend}));
 fetch('manifest.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{M=m;M.cats=M.cats||[];
-  const hd=window.claude?.hot?.data;route();if(hd&&hd.h===location.hash){view.j=hd.j|0;view.v=hd.v|0;pend=hd.pend||null;render()}
+  let hd=window.claude?.hot?.data;try{const q=JSON.parse(sessionStorage.getItem('rb-pend')||'null');sessionStorage.removeItem('rb-pend');if(!hd)hd=q}catch(e){}route();if(hd&&hd.h===location.hash){view.j=hd.j|0;view.v=hd.v|0;pend=hd.pend||null;render()}
   (async()=>{try{db=await claude.use('db')}catch(e){db=null}
     if(!db){alertSave();return}
     $('dbs').textContent='Flags save for you automatically.';
