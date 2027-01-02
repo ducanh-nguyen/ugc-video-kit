@@ -515,7 +515,7 @@ Claude does this from the server with `tools/ml_phone.py` (Multilogin API + adb)
 | Phone now | Was | Instagram | Facebook linked to it | Upload-Post |
 |---|---|---|---|---|
 | Isao Japanese Cooking | Naomi | chef.isao | Isao Japanese Cooking | no |
-| Michiko Japanese Cooking | Joon | chef.michiko | Michiko Japanese Cooking | no |
+| Michiko Kitchen | (new phone, owner 2027-01-02; the old one says "Old Do Not Use") | read it on the phone before the first post (old: chef.michiko, never post there) | read it on the phone | no. ALL Silver Bob (Michiko) videos go here |
 | Tetsuo Japanese Cooking | Claire | chef.tetsuo | Tetsuo Japanese Cooking | no |
 | Hanae Geisha Cooking | Serene 1 | geisha.chef | Geisha Cooking | no |
 | Raizo Japanese Cooking | Jiyu Man | yongkoreanskin | Yong Korean Skin | yes, profile `gu-man` |
