@@ -15,7 +15,7 @@ def pack(slug, title, shots, lines, cs, cues, serif, dA, dB, acts):
 NOEAT = "he does not eat it"
 HOB = ch.get("hob") or ("a sleek modern black gas hob built into the pale cypress counter" if K == "japanese-chef" else "a simple old Japanese table-top gas stove with a black iron grate on the dark wooden worktop" if K == "japanese-grandma" else "an old white enamel gas stove with black iron grates")
 STILLV = lambda v: f" The {v} stands still from the first frame to the last, as if screwed down: it never lifts, slides, tilts or floats; when the phone comes closer, it only grows in the picture."
-def HOOK(obj, act): return lambda L: f"[0-{L}s: {act}] [0-2.5s: one clear, steady push-in: the phone pushes in toward the {obj} until the {obj} is almost twice as big as at the start and fills the picture from edge to edge] [2.5-{L}s: the phone keeps creeping closer, slowly]. He speaks from the very first frame. It never pulls back and never stands still. One unbroken shot, no cut."
+def HOOK(obj, act): return lambda L: f"[0-3s: from the very first moment {act.replace('from the very first moment ', '')}, and at the same time the phone zooms straight into it, one clear, steady push-in: the {obj} comes to the middle of the picture and is twice as big as at the start after 3 seconds; his eyes may leave the picture at the top, his voice carries on] [3-{L}s: this goes on and the phone keeps creeping closer to the {obj}, slowly]. He speaks from the very first frame. It never pulls back and never stands still. One unbroken shot, no cut."
 FILL_ = "jp" if PLACE == "Japan" else "mx" if PLACE == "Mexico" else "gr"
 
 # ---------------- SCRIPT 1: MARINATED JAMMY EGGS (all nine) ----------------

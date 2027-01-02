@@ -11,7 +11,7 @@ def pack(slug, title, shots, lines, cs, cues, serif, dA, dB, acts):
              G(act), "as in the photo", "as in the photo", "as in the photo", "as in the action") for f, act in shots]
     finish(f"{slug}-{K}", title, [f for f, _ in shots], lines, cs, cues, serif, rows, dA, dB)
     out[f"{slug}-{K}"]["edit"]["cam_act"] = act_
-def HOOK(obj, act): return lambda L: f"[0-{L}s: {act}] [0-2.5s: one clear, steady push-in: the phone pushes in toward the {obj} until the {obj} is almost twice as big as at the start] [2.5-{L}s: the phone keeps creeping closer, slowly]. He speaks from the very first frame. It never pulls back and never stands still. One unbroken shot, no cut."
+def HOOK(obj, act): return lambda L: f"[0-3s: from the very first moment {act.replace('from the very first moment ', '')}, and at the same time the phone zooms straight into it, one clear, steady push-in: the {obj} comes to the middle of the picture and is twice as big as at the start after 3 seconds; his eyes may leave the picture at the top, his voice carries on] [3-{L}s: this goes on and the phone keeps creeping closer to the {obj}, slowly]. He speaks from the very first frame. It never pulls back and never stands still. One unbroken shot, no cut."
 ND = "he does not drink"
 CT = ch["counter"]
 CUP = "a small clear glass cup"

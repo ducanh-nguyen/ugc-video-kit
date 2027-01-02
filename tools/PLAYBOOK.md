@@ -533,6 +533,7 @@ On since 2026-12-30 for Mexican, Greek and Japanese Grandma: one Upload-Post acc
 - **Check:** `GET /api/uploadposts/autodms/rules` (`stats`, `webhook`). A missed comment can be answered for 7 days with `POST /api/uploadposts/comments/reply`; its answer also gives Instagram's real reason.
 
 ## 13. Learning from mistakes
+- **2027-01-02 · Opening clips and dog clips hardly zoomed (x1.05).** Why: the action and the zoom stood in two separate time blocks, and "both faces stay in the picture" forbade the zoom. Rule for every clip with an action: ONE block, "[0-3s: from the very first moment <action>, and at the same time the phone zooms straight into it ... twice as big ...; the eyes may leave the picture at the top]". Never "both faces stay" in an action clip. Result: x1.6.
 
 - When you say something is bad or wrong, **or ask for any revision**: Claude fixes it, then adds **the mistake + root cause + the new rule** to the log below in the same session, and a row to the Revision history below. **This playbook is the single source of truth** (it goes to the editor too): no rule or revision lives anywhere else. If it came from the prompt engine, Claude also proposes the matching skill edit.
 - Claude reads this log before writing prompts and before picking photos, and applies every rule in it.
