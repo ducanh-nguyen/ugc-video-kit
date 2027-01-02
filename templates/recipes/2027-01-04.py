@@ -5,12 +5,13 @@ LEAN = "He leans in very close to the camera"
 def UP(what): return f"{LEAN} and holds {what} right up at the lens"
 def BEHIND(what): return f"{LEAN} behind {what} at the bottom of the frame right against the lens"
 NIGHT = " PLACE AND TIME: the same Tokyo omakase restaurant at night, warm low light on the pale cypress counter, no daylight." if K == "japanese-chef" else ""
-def pack(slug, title, shots, lines, cs, cues, serif, dA, dB):
-    talk = {}
+def pack(slug, title, shots, lines, cs, cues, serif, dA, dB, acts):
+    lines = ZOOMS(lines, acts); act_ = list(ZACT); talk = {}
     for l in lines: talk.setdefault(l[1], []).append(l[2])
     rows = [(f["n"], "talking" if f["n"] in talk else "overlay", " / ".join(talk.get(f["n"], [])) or next(c[0] for c in cs if c[1] == f["n"]),
              G(act), "as in the photo", "as in the photo", "as in the photo", "as in the action") for f, act in shots]
     finish(f"{slug}-{K}", title, [f for f, _ in shots], lines, cs, cues, serif, rows, dA, dB)
+    out[f"{slug}-{K}"]["edit"]["cam_act"] = act_
 NOEAT = "he does not eat it"
 HOB = ch.get("hob") or ("a sleek modern black gas hob built into the pale cypress counter" if K == "japanese-chef" else "a simple old Japanese table-top gas stove with a black iron grate on the dark wooden worktop" if K == "japanese-grandma" else "an old white enamel gas stove with black iron grates")
 STILLV = lambda v: f" The {v} stands still from the first frame to the last, as if screwed down: it never lifts, slides, tilts or floats; when the phone comes closer, it only grows in the picture."
@@ -53,7 +54,9 @@ lines = [("e1", 1, f"In {PLACE} this is the secret to {DISH}, the perfect {WORD}
  ("e10", 10, f"Soft, {FLV}, and full of protein.", ZT("jammy yolk"), f"The yolk drips slowly once; the other hand stays open below it; {NOEAT}.", None)]
 pack("jammyeggs", f"{DISH[0].upper() + DISH[1:]}, marinated jammy eggs", s, lines, [], [], f"{PLACE},secret,{','.join(DISH.split())},perfect,{WORD},egg,Boil,eggs,six,half,minutes,Ice,water,yolk,jammy,{','.join(I1.split())},{','.join(I2.split())},{I3},Marinate,four,12,hours,refrigerator,Soft,{FLV},protein",
  ("plate of egg halves", "a white plate", f"On the plate: exactly six egg halves, each {HALF}, cut sides up, covering almost the whole plate, nothing else.", "plate"),
- ("bowl of marinated eggs", "a wide, low ceramic bowl", f"In the bowl: exactly three whole {EGG}s and two halves with the {YOLK} facing the camera, in a little {LIQD}, nothing else.", "bowl"))
+ ("bowl of marinated eggs", "a wide, low ceramic bowl", f"In the bowl: exactly three whole {EGG}s and two halves with the {YOLK} facing the camera, in a little {LIQD}, nothing else.", "bowl"),
+ {"e2": ("egg and the boiling water", "the spoon lowers the egg into the bubbling water"), "e3": ("egg in the ice water", "the fingers let the egg sink into the ice water, the ice cubes sway"), "e5": (f"stream of {I2}", f"the {I2} pours into the container in one clear stream"),
+  "e6": ("stream of water", "the water pours into the container in one clear stream"), "e7": (f"teaspoon and the falling {I3}", f"the teaspoon tips and the {I3} falls into the marinade"), "e8": ("egg and the marinade", "the fingers let the egg sink into the marinade"), "e10": ("dripping jammy yolk", "the thick orange yolk bulges out and drips slowly")})
 _s = f"jammyeggs-{K}"
 near(_s, {1: ("marinated egg breaking in half in the two hands", "held"), 2: ("pot of boiling eggs", "stove: " + HOB), 3: ("glass bowl of ice water and eggs", "wide"), 4: ("small glass jug", "tall"), **{n: ("glass container", "wide") for n in (5, 6, 7, 8, 9)}, 10: ("egg half with the jammy yolk", "small"), 11: ("white plate of egg halves", "wide"), 12: ("bowl of marinated eggs", "wide")})
 sure(_s, {1: "the egg is in the exact MIDDLE of the picture, right below the free mouth, and the orange yolk is the brightest thing in the picture; every drip still hangs on the egg or the fingers, no drop is in the air."},
@@ -65,8 +68,8 @@ if K in ("greek-grandma", "mexican-grandma", "japanese-grandma"):
     QU = "soaked, drained, pale beige quinoa grains"
     BAT = "smooth, thick, pale cream quinoa batter"
     PAN = "one large round black frying pan, about 28 cm wide"
-    RAWF = f"one even, round, flat circle of {BAT}, about 20 cm wide"
-    FB = "round, soft, fluffy, puffed-up quinoa flatbread, about 20 cm wide and 1 cm thick, pale golden with brown toasted spots"
+    RAWF = f"one even, round, flat circle of {BAT}, about 26 cm wide, covering the pan almost to its edge"
+    FB = "round, soft, fluffy, puffed-up quinoa flatbread, about 26 cm wide and 1 cm thick, pale golden with brown toasted spots"
     FILLG = {"gr": "crumbled white feta, cucumber slices and tomato", "mx": "sliced avocado, black beans and tomato", "jp": "grilled salmon flakes, cucumber slices and thin scallion rings"}[FILL_]
     RP = "the other hand holds the handle of the pan"; RF = "the other hand holds the rim of the bowl"
     def INF(n, comp, food, obj="food processor bowl", look="Friendly, confident look straight into the lens."): return T(n, BEHIND(FP) + ". " + comp, obj, "In the bowl: " + food + " One bowl, no logo, the lid is off.", look)
@@ -79,7 +82,7 @@ if K in ("greek-grandma", "mexican-grandma", "japanese-grandma"):
      (T(6, f"{LEAN}. One hand presses down the clear lid of the food processor right up at the lens; the other hand rests on its side.", "food processor", f"In the closed clear bowl: {BAT}, swirling around the blade, no whole grains left. One plain food processor without a logo."), "closes the lid and blends it smooth"),
      (INPN(7, f"One hand brushes the pan with a small kitchen brush right up at the lens; {RP}.", "only a thin, shiny film of olive oil on the black base, no pool. One brush."), "brushes the hot pan with olive oil"),
      (INPN(8, f"One hand spreads the batter into a circle with the round back of one metal ladle right up at the lens; {RP}.", f"{RAWF}, still wet and shiny. One ladle."), "spreads the batter into an even circle"),
-     (INPN(9, f"One hand slides one wide spatula under the flatbread and has lifted its near edge a little right up at the lens; {RP}.", f"exactly one {FB}, its surface dry with many small bubbles. One spatula."), "flips it and it fluffs up"),
+     (INPN(9, f"One hand slides one wide spatula under the flatbread and has lifted its near edge a little right up at the lens; {RP}.", f"exactly one {FB}, as big as the circle of batter before: it covers the whole base of the pan almost to its edge all around, only a narrow ring of black pan is free. Its surface is dry with many small bubbles. One spatula."), "flips it and it fluffs up"),
      (T(10, UP("one whole flatbread") + " with the fingertips of both hands, bending it softly.", "fluffy quinoa flatbread", f"In his hands: exactly one {FB}, bending softly without breaking, light steam." + SCALE("flatbread"), "Amazed 'look at that' look straight into the lens."), "shows the fluffiest flatbread"),
      (T(11, UP("one folded, filled flatbread") + " with both hands, its open side facing the camera.", "filled flatbread", f"In his hands: exactly one {FB}, folded in half and filled generously with {FILLG}." + SCALE("flatbread"), "Happy, proud smile straight into the lens."), "shows the filled flatbread"),
      (T(12, f"{LEAN}. Both hands tear one flatbread apart right up at the lens, the soft crumb stretching between the halves.", "torn flatbread", f"In his hands: exactly two halves of one {FB}, airy and soft where it tears, light steam." + SCALE("flatbread"), "Delighted smile straight into the lens."), "tears the soft flatbread")]
@@ -98,10 +101,15 @@ if K in ("greek-grandma", "mexican-grandma", "japanese-grandma"):
      ("q12", 12, "So convenient, and it tastes like you got it straight from a bakery.", ZT("torn flatbread"), f"Both hands slowly pull the two halves a little further apart and hold them still; exactly two halves; {NOEAT}.", None)]
     pack("quinoabread", "Quinoa flatbread", s, lines, [], [], "old,one,cup,soaked,quinoa,food,processor,half,water,two,tablespoons,olive,oil,baking,powder,pinch,salt,lid,blend,smooth,brush,hot,pan,scoop,batter,circle,three,minutes,flip,fluff,fluffiest,flatbread,no,flour,yeast,fill,convenient,bakery",
      ("plate of flatbreads", "a white plate", f"On the plate: a stack of exactly four flatbreads, each a {FB}, covering almost the whole plate, nothing else.", "plate"),
-     ("board with the filled flatbread", "a wooden board", f"On the board: exactly two {FB}s, each folded in half and filled with {FILLG}, nothing else.", "board"))
+     ("board with the filled flatbread", "a wooden board", f"On the board: exactly two {FB}s, each folded in half and filled with {FILLG}, nothing else.", "board"),
+     {"q2": ("stream of water", "the water pours out of the jug onto the quinoa"), "q3": ("golden oil", "the tablespoon tips and the golden oil runs onto the quinoa"), "q4": ("falling white powder", "the teaspoon tips and the white powder falls onto the quinoa"), "q5": ("falling salt", "the fingertips rub and the salt falls onto the quinoa"),
+      "q6": ("swirling batter", "the batter swirls around the blade, fast and smooth"), "q7": ("brush and the shining oil", "the brush strokes across the hot pan and leaves a shining film of oil"), "q8": ("spreading circle of batter", "the ladle spreads the batter in one slow spiral"),
+      "q9": ("flatbread puffing up in the pan", "the spatula turns the flatbread over once and it puffs up"), "q12": ("tearing flatbread and its soft crumb", "both hands pull the flatbread apart and the soft crumb stretches")})
     _s = f"quinoabread-{K}"
-    near(_s, {**{n: ("clear food processor bowl", "wide") for n in (1, 2, 3, 4, 5)}, 6: ("clear food processor", "tall"), **{n: ("frying pan", "stove: " + HOB) for n in (7, 8, 9)}, 10: ("fluffy flatbread", "held"), 11: ("filled flatbread", "held"), 12: ("torn flatbread", "held"), 13: ("white plate of flatbreads", "wide"), 14: ("wooden board with the filled flatbreads", "wide")})
-    sure(_s, {6: "MOUTH FREE: the whole mouth and the chin are visible above the lid; the lid ends just below the chin and never covers the mouth."}, every=KEEP)
+    near(_s, {1: ("clear food processor bowl with the quinoa", "deep"), **{n: ("clear food processor bowl", "wide") for n in (2, 3, 4, 5)}, 6: ("clear food processor", "tall"), **{n: ("frying pan", "stove: " + HOB) for n in (7, 8, 9)}, 10: ("fluffy flatbread", "held"), 11: ("filled flatbread", "held"), 12: ("torn flatbread", "held"), 13: ("white plate of flatbreads", "wide"), 14: ("wooden board with the filled flatbreads", "wide")})
+    sure(_s, {6: "MOUTH FREE: the whole mouth and the chin are visible above the lid; the lid ends just below the chin and never covers the mouth.",
+     1: "the food processor bowl is EXTREMELY LARGE and close, as wide as the picture or wider, its clear far rim right under the chin, its plastic walls and the handle clearly recognisable. The heap of quinoa rises high in it, right up at the lens, every grain big and sharp. The glass cup and the pouring stream are just as large.",
+     9: "the flatbread is as big as the batter circle it was made from: it fills the pan from side to side, much wider than his face."}, every=KEEP)
 
     # ---------------- SCRIPT 3: GRANDMAS' MILK DESSERT ----------------
     DES, FLM, FLL, FLMP = {
@@ -117,8 +125,9 @@ if K in ("greek-grandma", "mexican-grandma", "japanese-grandma"):
     SQ = f"square piece of {CK}"
     RIMW = "the other hand holds the rim of the bowl"
     def INW(n, comp, food, look="Friendly, confident look straight into the lens."): return T(n, BEHIND(BW) + ". " + comp, "mixing bowl", "In the bowl: " + food + " One bowl.", look)
-    s = [(T(1, UP("a wide wooden board with the ingredients") + " with both hands, tilted toward it.", "board with milk, eggs and flour", "On the board, side by side and nothing else: one clear glass bottle of white milk without a label, exactly four brown eggs, and one small wooden bowl heaped with white flour.", "Warm, nostalgic, secret-sharing look straight into the lens."), "holds up milk, eggs and flour"),
-     (T(2, f"{LEAN}. One hand lifts one big square piece of the dessert out of the dish on a wide metal spatula right up at the lens; the other hand holds the near handle of the dish.", "square piece of the milk dessert on the spatula", f"On the spatula: exactly one {SQ}, trembling softly. Under it {TIN} with the rest of the {CK}, the free place where the piece was.", "Proud, loving smile straight into the lens."), f"lifts out a square of {DES}"),
+    # owner 2027-01-02: "Use this as the hook" on the lifted square, the board with the ingredients second
+    s = [(T(1, f"{LEAN}. One hand lifts one big square piece of the dessert out of the dish on a wide metal spatula right up at the lens; the other hand holds the near handle of the dish.", "square piece of the milk dessert on the spatula", f"On the spatula: exactly one {SQ}, trembling softly. Under it {TIN} with the rest of the {CK}, the free place where the piece was.", "Proud, loving smile straight into the lens."), f"lifts out a square of {DES}"),
+     (T(2, UP("a wide wooden board with the ingredients") + " with both hands, tilted toward it.", "board with milk, eggs and flour", "On the board, side by side and nothing else: one clear glass bottle of white milk without a label, exactly four brown eggs, and one small wooden bowl heaped with white flour.", "Warm, nostalgic, secret-sharing look straight into the lens."), "holds up milk, eggs and flour"),
      (T(3, BEHIND(PT) + f". One hand dips {FLM} into the milk right up at the lens, held firmly in the fingers and already touching the milk, nothing is in the air; the other hand holds the handle of the saucepan.", "saucepan of milk", f"In the saucepan: white milk, a little steam, {FLL} floating on it. Nothing else."), f"warms the milk with sugar and {FLM}"),
      (T(4, f"{LEAN}. One hand pours warm milk from a small steel saucepan through one fine metal sieve right up at the lens; the other hand holds the sieve by its handle over a clear glass jug.", "sieve and the glass jug", f"In the sieve: {FLL}. In the jug: only clean white milk. " + LIQ("white milk", "small saucepan")), "strains the milk"),
      (INW(5, f"One hand holds half a brown eggshell with one whole round orange yolk in it just above it right at the lens; the other hand holds the other, empty half shell beside it.", "only clear, see-through, runny raw egg white in a shallow pool. There is NO yolk in the bowl, nothing orange or yellow lies in it: the only yolk in the whole picture is the one in the eggshell."), "separates the eggs"),
@@ -129,8 +138,8 @@ if K in ("greek-grandma", "mexican-grandma", "japanese-grandma"):
      (noperson(10, OVENV + TIN[0].upper() + TIN[1:] + f", in it the {CK}{ONRACK}." + GLOW, OVENE), "the top turns golden in the oven"),
      (T(11, f"{LEAN} across the kitchen table, behind a wide wooden cutting board that lies flat on the table top. One hand cuts with one long knife right up at the lens; the other hand rests flat on the board beside it.", "wooden board with the dessert", f"On the board: one whole square {CK}, cut into exactly nine equal squares, three rows of three, the knife in the last cut. Cold, firm, no steam. One knife."), "cuts it into squares"),
      (T(12, UP("one square piece of the dessert") + " on the open palm of one hand; his other hand rests on his heart.", "square of the milk dessert", f"On the palm: exactly one {SQ}." + SCALE("square piece"), "Warm, touched, loving smile straight into the lens."), "a square in the palm, hand on the heart")]
-    lines = [("g1", 1, f"This is what the {WORD} grandmas made when they had only milk, eggs and flour.", HOOK("milk, eggs and flour", "she pushes the board a little closer to the lens with both hands while she speaks, the milk sways in the bottle"), "Both hands hold the board; no egg rolls. Exactly four eggs.", None),
-     ("g2", 2, f"It's {DES}, an old {WORD} countryside dessert made with simple ingredients.", ZT("square of the dessert"), f"The spatula holds the one piece still, it trembles softly; {NOEAT}. Exactly one piece on the spatula." + STILLV("dish"), None),
+    lines = [("g1", 1, f"This is what the {WORD} grandmas made when they had only milk, eggs and flour.", HOOK("square of the dessert", "the spatula lifts the big square piece up out of the dish and brings it right up to the lens, it trembles and wobbles softly, the creamy inside shines"), f"The piece stays whole and lies on the spatula; {NOEAT}. Exactly one piece on the spatula." + STILLV("dish"), None),
+     ("g2", 2, f"It's {DES}, an old {WORD} countryside dessert made with simple ingredients.", ZT("milk, eggs and flour"), "Both hands hold the board still; no egg rolls. Exactly four eggs.", None),
      ("g3", 3, f"Start by warming the milk with sugar and {FLM}.", ZT("milk in the saucepan"), "The fingers let go once and the hand is EMPTY from then on; the other hand stays on the handle." + STILLV("saucepan"), None),
      ("g4", 4, "Bring it gently to a simmer, then let it cool and strain it.", ZT("sieve"), "The milk pours slowly in one thin stream through the sieve into the jug; the sieve and the jug stay still.", None),
      ("g5", 5, "In the meantime, separate the eggs.", ZT("yolk in the eggshell"), "A thin clear strand of egg white runs from the shell with the yolk down into the bowl; the one yolk stays whole in its shell until the last frame. No yolk ever lies in the bowl." + STILLV("bowl"), None),
@@ -144,9 +153,11 @@ if K in ("greek-grandma", "mexican-grandma", "japanese-grandma"):
     cues = [("oven", W("g9", "slow"), S("g10", 0.0), 0.3, "jf")]
     pack("milkdessert", f"{DES[0].upper() + DES[1:]}, the old milk dessert", s, lines, cs, cues, f"{WORD},grandmas,only,milk,eggs,flour,{','.join(DES.split())},old,countryside,dessert,simple,sugar,{FLMP},simmer,cool,strain,separate,whisk,yolks,warm,whip,whites,fold,gently,bake,low,slow,golden,cold,firm,squares,special,home",
      ("plate of milk dessert squares", "a white plate", f"On the plate: exactly three pieces, each a {SQ}, covering almost the whole plate, nothing else.", "plate"),
-     ("baking dish of milk dessert", TIN, f"In the dish: the whole {CK}, cut into nine squares, nothing else.", "dish"))
+     ("baking dish of milk dessert", TIN, f"In the dish: the whole {CK}, cut into nine squares, nothing else.", "dish"),
+     {"g3": (f"{FLM} and the warm milk", f"the {FLM} drops into the steaming milk"), "g4": ("milk running through the sieve", "the milk pours through the sieve into the jug"), "g5": ("yolk in the eggshell", "a clear strand of egg white runs down out of the shell with the yolk"), "g6": ("whisk and the yolk cream", "the whisk circles through the yellow cream"),
+      "g7": ("stream of milk", "the milk pours into the yellow cream in one stream"), "g8": ("white foam being folded in", "the spatula folds the white foam into the cream"), "g10": ("knife and the cut squares", "the knife cuts straight down through the dessert")})
     _s = f"milkdessert-{K}"
-    near(_s, {1: ("wooden board with milk, eggs and flour", "wide"), 2: ("square piece of the milk dessert", "held"), 3: ("saucepan of milk", "stove: " + HOB), 4: ("sieve over the glass jug", "tall"), **{n: ("mixing bowl", "wide") for n in (5, 6, 7, 8)}, 9: ("baking dish", "wide"), 11: ("wooden board with the milk dessert", "table"), 12: ("square piece of the milk dessert", "small"), 13: ("white plate of milk dessert", "wide"), 14: ("baking dish of milk dessert", "wide")})
-    sure(_s, every=KEEP)
+    near(_s, {2: ("wooden board with milk, eggs and flour", "deep"), 1: ("square piece of the milk dessert", "held"), 3: ("saucepan of milk", "stove: " + HOB), 4: ("sieve over the glass jug", "tall"), **{n: ("mixing bowl", "wide natural") for n in (5, 6, 7, 8)}, 9: ("baking dish", "wide"), 11: ("wooden board with the milk dessert", "table"), 12: ("square piece of the milk dessert", "small"), 13: ("white plate of milk dessert", "wide"), 14: ("baking dish of milk dessert", "wide")})
+    sure(_s, {2: "the milk bottle, the four eggs and the bowl of flour are gigantic and right at the lens: the bottle is as tall as the face, each egg as large as an eye with its eyebrow or larger, side by side they fill the lower part from the left edge to the right edge; all of them completely visible, almost no empty wood in front of them."}, every=KEEP)
 
 for _p in out.values(): _p["edit"]["cam"] = "in"

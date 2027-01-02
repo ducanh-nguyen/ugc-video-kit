@@ -11,7 +11,7 @@ OUT = [r"DISTANCE \(owner 2026-12-25\):.*?Extreme close camera framing\. ", r"FR
        r" ?STAND LOCK \(.*?almost as wide as the picture\.", r" ?CLOSER \(owner 2026-12-30, most important.*?almost touching it\.", r" ?CLOSER \(owner 2026-12-30, overrides.*?the right and the bottom edge\.", r" ?SELFIE-TOO-CLOSE FRAMING \(user.*?above (?:his|her) head\.",
        r" ?HEADROOM LOCK[^:]*:.*?above (?:his|her) head\.", r"\n\nFINAL FRAMING CHECK.*?(?=\n\n|$)"]
 def apply(f, his, top, pet=False):
-    v, kind = f.pop("near"); t = f["prompt"]; He = "He" if his == "his" else "She"; him = "him" if his == "his" else "her"
+    v, kind = f.pop("near"); natural = kind == "wide natural"; kind = "wide" if natural else kind; t = f["prompt"]; He = "He" if his == "his" else "She"; him = "him" if his == "his" else "her"
     for r in OUT: t = re.sub(r, "", t, flags=re.S)
     who = f"{his} face and right beside it the dog's face, both completely visible" if pet else f"{his} face"
     chin = "their chins are" if pet else "the chin is"
@@ -23,6 +23,9 @@ def apply(f, his, top, pet=False):
              f"BOTTOM 60 PERCENT: only the {v}, gigantic through the short distance, much wider than the head and WIDER THAN THE PICTURE: its left side, its right side and its near side run out of the picture at the left, the right and the bottom. Its far edge is right under the chin and hides the neck, the chest and the clothes. The phone looks down at a slant, so the inside with its content fills this part and none of the outer front side shows. What lies in it is very large, every detail sharp. "
              f"What it stands on and any fire or burner are below the picture and not visible. ")
         z = f"if the chest, or the near side of the {v}, or anything below the {v} can be seen, or if the top of the head or anything above it can be seen, the picture is wrong: move the phone closer."
+        if natural:   # owner 2027-01-02 "the head proportion looks wrong": a forehead at the lens gave a swollen head on small shoulders; only the object is close, the head keeps its real size
+            a = a.replace(f"and {his} face leans in directly behind it.", f"{his} face is an arm's length behind it.").replace(f", very large too, because {his} forehead almost touches the phone: the picture", f", in its real proportions as seen by a normal portrait lens: an ordinary, small human head with a normal forehead, clearly NARROWER than the shoulders, about 45 percent of the picture width, both shoulders visible beside it, no wide-angle stretch on the head. The picture")
+            z += f" If the head looks swollen, stretched, too long or too big for the shoulders and the hands, the picture is wrong: {his} head has the normal size of a real person."
     elif kind.startswith("stove"):   # owner flags 2027-01-01 "the pan is floating": "wide" cuts the stove away, so a pan looked held up in the air
         hob = kind.split(":", 1)[1].strip()
         a = (f"FRAMING FIRST (owner 2026-12-31, most important): an extreme wide-angle phone selfie with the {v} right in the lens, {his} face leans in directly behind it. The picture has two parts and nothing else. "

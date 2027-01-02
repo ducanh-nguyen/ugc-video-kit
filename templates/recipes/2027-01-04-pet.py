@@ -33,7 +33,7 @@ s = [(V(1, f"One hand rubs one big red apple down a flat metal grater right up a
  (V(10, f"He holds one big white ceramic plate right up at the lens with both hands, tilted toward it. {CHR}, looking into the lens.{CUT}", f"FINISHED TREATS: on the plate one big heap, every piece a {TRT}. No book, no phone, no tablet.", "Warm, trustworthy smile straight into the lens, speaking."), "holds the plate of treats up"),
  (V(11, f"{CHS}, the dog looks straight into the lens. His free hand is held open, palm up, right up at the lens.{CUT}", f"FINISHED TREATS: in the open palm exactly five treats, each a {TRT}. No book, no phone, no tablet.", "Big friendly smile straight into the lens, speaking."), "offers a handful of treats, dog in the arm")]
 for i, f in ((0, s[-2][0]), (1, s[-1][0])): f["cta_dish"] = i
-def ZP(obj): return lambda L: f"[0-{min(L, 3)}s: one clear, steady push-in toward the {obj}, the phone travels closer until it is about one and a half times as big as at the start, both faces stay in the picture]" + (f" [3-{L}s: the phone keeps creeping closer, slowly]" if L > 3 else "") + ". It never pulls back and never stands still. One unbroken shot, natural handheld micro-shake."
+def ZP(obj): return ZT(obj, keep=", both faces stay in the picture")
 DS = f" The {BR} stays where it is and only blinks, moves its ears and sniffs a little."
 def L_(k, n, t, obj, act): return (k, n, t, ZP(obj), act + (f" The {BR} stays in its place." if BR in act else DS), None)
 C4 = list(ch["cta"])
@@ -48,10 +48,14 @@ lines = [("p1", 1, "How old was your dog when you found out that if you grate on
  L_("p9", 9, "and costs almost nothing.", "jar", "Both hands hold the jar still."),
  L_("cta1", 10, C4[0], "plate of treats", "Both hands hold the plate still."), L_("cta2", 11, C4[1], "handful of treats", "The open palm stays still, no treat falls."),
  L_("cta3", 10, C4[2], "plate of treats", "Both hands hold the plate still."), L_("cta4", 11, C4[3], "handful of treats", "The open palm stays still, no treat falls.")]
+lines = ZOOMS(lines, {"p2": ("falling pumpkin", "the spoon tips and the bright orange pumpkin drops onto the apple"), "p3": ("egg and its orange yolk", "the egg slides down into the mix and the yolk wobbles"), "p4": ("falling oats", "the oats fall from the hand onto the mix"),
+ "p5": ("small ball between the fingertips", "the fingertips roll the small ball"), "p6": ("sheet with the raw balls", "the gloved hands slide the sheet in toward the lens")}, keep="both faces stay in the picture"); act_ = list(ZACT)
 talk = {}
 for l in lines: talk.setdefault(l[1], []).append(l[2])
 rows = [(f["n"], "talking", " / ".join(talk[f["n"]]), G(a), "as in the photo", "as in the photo", "as in the photo", "as in the action") for f, a in s]
 _b = f"appletreats-{K}"
 assemble(_b, "Apple and pumpkin breath treats", [f for f, _ in s], lines, [], [], "old,dog,grate,one,apple,spoonful,plain,pumpkin,egg,handful,oats,roll,small,balls,bake,350,20,minutes,treat,freshens,breath,supports,gut,costs,nothing" + CTASERIF, {"shotplan": [dict(zip(PK, r)) for r in rows]})
-near(_b, {1: ("big red apple on the metal grater", "held"), 2: ("mixing bowl of grated apple", "wide"), 3: ("mixing bowl with the one egg", "wide"), 4: ("mixing bowl with the oats", "wide"), 5: ("small raw ball", "small"), 6: ("baking sheet", "oven"), 7: ("treat", "small"), 8: ("treat broken in half", "small"), 9: ("glass jar of treats", "tall"), 10: ("white plate of treats", "wide"), 11: ("open palm with the five treats", "small")})
-sure(_b, {}, {5: "The one small ball stays right at the lens, the same size as in the first frame until the last frame; her fingertips turn it slowly in place and stay on it; it never moves back, never shrinks and never leaves her hands.", **{n: "Calm, normal speaking voice, the same pitch and the same person as in every other scene." for n in (3, 4, 8, 9)}}, KEEP)
+near(_b, {1: ("big red apple on the metal grater", "held"), 2: ("mixing bowl of grated apple", "wide"), 3: ("mixing bowl with the one egg", "deep"), 4: ("mixing bowl with the oats", "wide"), 5: ("small raw ball", "small"), 6: ("baking sheet", "oven"), 7: ("treat", "small"), 8: ("treat broken in half", "small"), 9: ("glass jar of treats", "tall"), 10: ("white plate of treats", "wide"), 11: ("open palm with the five treats", "small")})
+out[_b]["edit"]["cam_act"] = act_
+sure(_b, {3: "the one raw egg with its round orange yolk is gigantic and right at the lens, the yolk alone as large as an eye with its eyebrow or larger; the two empty shell halves in the hand are just as large."}, {5: "The one small ball stays right at the lens and only gets bigger in the picture because the phone comes closer; her fingertips turn it slowly in place and stay on it; it never moves back, never shrinks and never leaves her hands.", **{n: "Calm, normal speaking voice, the same pitch and the same person as in every other scene." for n in (3, 4, 8, 9)}}, KEEP)
+out[_b]["edit"]["cam"] = "in"

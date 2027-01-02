@@ -4,12 +4,13 @@ CTA22[2] = "You can find it by clicking the blue link on my profile page with a 
 LEAN = "He leans in very close to the camera"
 def UP(what): return f"{LEAN} and holds {what} right up at the lens"
 def BEHIND(what): return f"{LEAN} behind {what} at the bottom of the frame right against the lens"
-def pack(slug, title, shots, lines, cs, cues, serif, dA, dB):
-    talk = {}
+def pack(slug, title, shots, lines, cs, cues, serif, dA, dB, acts):
+    lines = ZOOMS(lines, acts); act_ = list(ZACT); talk = {}
     for l in lines: talk.setdefault(l[1], []).append(l[2])
     rows = [(f["n"], "talking" if f["n"] in talk else "overlay", " / ".join(talk.get(f["n"], [])) or next(c[0] for c in cs if c[1] == f["n"]),
              G(act), "as in the photo", "as in the photo", "as in the photo", "as in the action") for f, act in shots]
     finish(f"{slug}-{K}", title, [f for f, _ in shots], lines, cs, cues, serif, rows, dA, dB)
+    out[f"{slug}-{K}"]["edit"]["cam_act"] = act_
 def HOOK(obj, act): return lambda L: f"[0-{L}s: {act}] [0-2.5s: one clear, steady push-in: the phone pushes in toward the {obj} until the {obj} is almost twice as big as at the start] [2.5-{L}s: the phone keeps creeping closer, slowly]. He speaks from the very first frame. It never pulls back and never stands still. One unbroken shot, no cut."
 ND = "he does not drink"
 CT = ch["counter"]
@@ -41,10 +42,11 @@ lines = [("h1", 1, f"If you feel like you're getting old and tired, this {WORD} 
  ("h8", 8, "and hibiscus helps your body let go of extra water.", ZT("hibiscus flowers"), "The palm stays still; the other hand stays open and empty.", None)]
 pack("hibiscuscalm", "Hibiscus and chamomile tea", s, lines, [], [], f"old,tired,{WORD},remedy,fresh,fast,chamomile,flowers,bay,leaves,cinnamon,boil,five,minutes,heat,hibiscus,steep,belly,bloat,stomach,gas,sleep,better,why,gut,digestion,extra,water",
  ("cup of red tea", CUP, f"In the cup: {RED}, nothing else.", "cup"),
- ("tray with the red tea", "a small wooden tray", f"On the tray: one small clear glass cup of {RED}, a small pile of dried hibiscus flowers and a small pile of chamomile flowers, nothing else.", "tray"))
+ ("tray with the red tea", "a small wooden tray", f"On the tray: one small clear glass cup of {RED}, a small pile of dried hibiscus flowers and a small pile of chamomile flowers, nothing else.", "tray"),
+ {"h2": ("falling chamomile flowers", "the flowers drop from the hand into the steaming water"), "h3": ("boiling herbs", "the water boils wildly and the herbs dance in the bubbles"), "h4": ("hibiscus flowers and the spreading red", "the hibiscus flowers drop in and the ruby-red colour spreads through the tea")})
 _s = f"hibiscuscalm-{K}"
-near(_s, {1: ("glass cup filling with red tea", "tall"), 2: ("dark metal pot", "stove: " + HOBR), 3: ("dark metal pot", "stove: " + HOBR), 4: ("dark metal pot", "wide"), 5: ("glass cup of red tea", "tall"), 6: ("wooden bowl of chamomile flowers", "wide"), 7: ("bay leaf and the cinnamon stick", "small"), 8: ("palm of dried hibiscus flowers", "small"), 9: ("glass cup of red tea", "tall"), 10: ("wooden tray with the cup of red tea", "wide")})
-sure(_s, every=DUO + KEEP)
+near(_s, {1: ("glass cup filling with red tea", "tall"), 2: ("dark metal pot with the flowers and herbs", "deep"), 3: ("dark metal pot", "stove: " + HOBR), 4: ("dark metal pot", "wide"), 5: ("glass cup of red tea", "tall"), 6: ("wooden bowl of chamomile flowers", "wide"), 7: ("bay leaf and the cinnamon stick", "small"), 8: ("palm of dried hibiscus flowers", "small"), 9: ("glass cup of red tea", "tall"), 10: ("wooden tray with the cup of red tea", "wide")})
+sure(_s, {2: "the bunch of chamomile flowers in the fingers is gigantic and right at the lens, almost as large as the face, every petal sharp; the flowers, leaves and the cinnamon stick in the water are just as close and large."}, every=DUO + KEEP)
 
 # ---------------- SCRIPT 2: ROSEMARY, CINNAMON AND TURMERIC ----------------
 GOLD = "clear, warm golden rosemary tea"
@@ -67,7 +69,8 @@ lines = [("r1", 1, "If you have a bad memory and want to remember even the best 
  ("r7", 7, "You might even remember your very first crush back in kindergarten.", ZT("cup of golden tea"), f"The hand stays on the cheek; the cup stays still; {ND}.", None)]
 pack("rosemarymemory", "Rosemary memory tea", s, lines, [], [], "bad,memory,remember,best,moments,childhood,Boil,sprig,rosemary,cinnamon,turmeric,why,compound,cineole,sharper,inflammation,blood,sugar,steady,brain,crash,empty,stomach,mind,first,crush,kindergarten",
  ("cup of golden tea", CUP, f"In the cup: {GOLD}, one tiny rosemary sprig, nothing else.", "cup"),
- ("tray with the golden tea", "a small wooden tray", f"On the tray: one small clear glass cup of {GOLD}, one rosemary sprig, one cinnamon stick and one turmeric root, nothing else.", "tray"))
+ ("tray with the golden tea", "a small wooden tray", f"On the tray: one small clear glass cup of {GOLD}, one rosemary sprig, one cinnamon stick and one turmeric root, nothing else.", "tray"),
+ {"r2": ("rosemary sprig and the steaming water", "the rosemary sprig drops into the bubbling water")})
 _s = f"rosemarymemory-{K}"
 addphoto(_s, T(10, f"END PICTURE OF THE OPENING SHOT, a few seconds after photo 1: the same place, the same pose, the same hands, the same stand, the same brain in the same spot. {LEAN} behind {BRAIN}. One hand holds the now EMPTY {CUP} just above the brain; the other hand steadies the stand.", "clean healthy brain model", f"On the stand: {WELL}. No mold, no dirt, no brown spot left. Exactly one brain. The cup is empty.", "Amazed, happy look straight into the lens."), "the brain is clean, pink and healthy", "end picture of the opening")
 out[_s]["clips"][0]["end_image"] = 10
@@ -98,11 +101,12 @@ lines = [("l1", 1, "I threw out every bloating remedy I owned after I tried this
  ("l8", 8, "and cloves calm your stomach.", ZT("cloves"), "The palm stays still, no clove falls; the other hand rests on the stomach.", None)]
 pack("lemongrassmilk", "Lemongrass and star anise milk", s, lines, [], [], "threw,every,bloating,remedy,tried,warm,milk,lemongrass,leaves,two,star,anise,cloves,stubborn,bloated,belly,push,trapped,gas,stomach,why,relaxes,gut,compound,anethole,release,calm",
  ("cup of spiced milk", CUP, f"In the cup: {MILK}, one star anise floating on top, nothing else.", "cup"),
- ("tray with the spiced milk", "a small wooden tray", f"On the tray: one small clear glass cup of {MILK}, a few lemongrass leaves, two star anise and a small pile of cloves, nothing else.", "tray"))
+ ("tray with the spiced milk", "a small wooden tray", f"On the tray: one small clear glass cup of {MILK}, a few lemongrass leaves, two star anise and a small pile of cloves, nothing else.", "tray"),
+ {"l2": ("lemongrass leaves and the milk", "the lemongrass leaves drop into the warm milk"), "l3": ("falling star anise and cloves", "the palm tips and the star anise and the cloves fall into the milk")})
 _s = f"lemongrassmilk-{K}"
 addphoto(_s, T(11, f"END PICTURE OF THE OPENING SHOT, a few seconds after photo 1: the same place, the same pose, the same hands, the same mannequin in the same spot, his head in the same place and the same size as in photo 1, the same cup with the same handle and the same rim, and everything in the background exactly as in photo 1: every decoration, bench, hill and tree stays visible at the same spot. Only the belly has changed: it has sunk down low and flat. {LEAN} behind {BELLY}. One hand holds the now EMPTY {CUP} at the side; the other hand rests on the side of the mannequin.", "flat mannequin belly", f"On the {ch['counter']}: {FLAT}, a little white milk running down its side. Exactly one mannequin belly. The cup is empty.", "Amazed, relieved look straight into the lens."), "the belly is flat, the gas is out", "end picture of the opening")
 out[_s]["clips"][0]["end_image"] = 11
-near(_s, {1: ("bloated mannequin belly", "wide"), 11: ("flat mannequin belly", "wide"), 2: ("dark metal pot", "stove: " + HOBR), 3: ("dark metal pot", "stove: " + HOBR), 4: ("glass cup of spiced milk", "tall"), 5: ("glass cup of spiced milk", "tall"), 6: ("bundle of lemongrass", "small"), 7: ("star anise", "small"), 8: ("palm of cloves", "small"), 9: ("glass cup of spiced milk", "tall"), 10: ("wooden tray with the cup of spiced milk", "wide")})
-sure(_s, {n: "the belly rises like a round hill in the bottom part, its navel clearly visible and facing the lens; it is a smooth beige display model, no real person, no hips or groin in the picture." if n == 1 else "the belly is clearly FLAT now, its navel visible and facing the lens; it is a smooth beige display model, no real person, no hips or groin in the picture." for n in (1, 11)}, every=DUO + KEEP)
+near(_s, {1: ("bloated mannequin belly", "wide"), 11: ("flat mannequin belly", "wide"), 2: ("dark metal pot", "stove: " + HOBR), 3: ("dark metal pot of milk", "deep"), 4: ("glass cup of spiced milk", "tall"), 5: ("glass cup of spiced milk", "tall"), 6: ("bundle of lemongrass", "small"), 7: ("star anise", "small"), 8: ("palm of cloves", "small"), 9: ("glass cup of spiced milk", "tall"), 10: ("wooden tray with the cup of spiced milk", "deep")})
+sure(_s, {n: "the belly rises like a round hill in the bottom part, its navel clearly visible and facing the lens; it is a smooth beige display model, no real person, no hips or groin in the picture." if n == 1 else "the belly is clearly FLAT now, its navel visible and facing the lens; it is a smooth beige display model, no real person, no hips or groin in the picture." for n in (1, 11)} | {3: "the open palm with the two star anise and the cloves is gigantic and right at the lens, wider than the face; each star anise is as large as an eye with its eyebrow or larger, every point sharp.", 10: "the glass cup of milk is gigantic and right at the lens, in the middle of the lower part, as tall as the face, completely visible; the two star anise and the cloves right beside it are just as close and large; almost no empty wood in front of them."}, every=DUO + KEEP)
 
 for _p in out.values(): _p["edit"]["cam"] = "in"

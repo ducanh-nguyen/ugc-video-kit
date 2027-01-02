@@ -12,6 +12,7 @@ import json, os, subprocess, sys
 import numpy as np
 MIN = 1.12       # the picture grows (or shrinks) by 12 percent, or slides by 8 percent of its size: less than that reads as a still shot
 SLIDE = 0.08
+ACT = 1.25       # a shot with an action (pack edit.cam_act, written by ZOOMS() in the recipe): the zoom into the action, 25 percent or more
 ORDER = ("food", "face", "side", "out")
 SKIN = ("claire", "naomi", "joon")
 
@@ -61,8 +62,10 @@ def plan(use, pack, out):
     for n in use:
         h = hand.get(str(int(n[1:])))
         if inn and got[n][1][2] < .95: todo[n] = last = "back"; continue      # the clip itself moves out: turned into a push
-        if h == "off" or (not h and moves(got[n][1])): last = None; continue
+        act = not h and inn and int(n[1:]) in pack["edit"].get("cam_act", [])      # owner 2027-01-02: these shots zoom INTO the action, so a small move is not enough
+        if h == "off" or (not h and (got[n][1][2] >= ACT if act else moves(got[n][1]))): last = None; continue
         if h: m = h
+        elif act: m = "act"
         elif int(n[1:]) in low: m = "chin"          # cards under the mouth: the face grows upward, so the mouth never slides behind them
         elif use[n][3] == "cut": m = "in"          # hands-only and oven shots: straight in, nothing leaves the picture
         else:
@@ -80,6 +83,7 @@ def path(move, u, dur):
     if move == "side": return 1 + g * .5 + g * .5 * e, .5 + .5 * (2 * e - 1), .30     # slides from left to right while coming closer
     if move == "out": return 1 + g * (1 - e), .5, .66      # starts close on the food, opens up to the face
     if move == "zoom": return 1 + .4 * e, .5, .74          # by hand only (edit.cam): the big push into the food for a hook whose clip did not zoom
+    if move == "act": return 1 + .40 * e, .5, .66     # into the action in the lower half of the picture
     if move == "in": return 1 + g * e, .5, .5
     return 1 + g * e, .5, .70                             # food
 

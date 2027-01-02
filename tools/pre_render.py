@@ -86,7 +86,7 @@ def before_clip(job, p, c):
     if os.path.basename(os.path.abspath(job))[:10] > "2026-12-29" and cam.wanted(p, slug) and c in talk and "CAMERA" not in okd:
         t = c.get("prompt", "")
         if re.search(r"camera (stays close|holds still|is locked|stays still)|phone stays still", t, re.I) and "fast, continuous zoom" not in t or not re.search(r"\b(push(es|ing)?[- ]in|zoom|clos(er|e in)|glides?|arc|tilts?|rises)\b", t, re.I):
-            return "this talking shot has no clear camera move (or tells the camera to stay still): write a push-in, side glide or tilt in the Motion, see ZMOVES in mkpacks.py"
+            return "this talking shot has no clear camera move (or tells the camera to stay still): write a zoom in the Motion, see ZOOMS and ZT in mkpacks.py"
 
 MOVE = re.compile(r"\b(pour|squeez|drop|fall|slid|slip|scoop|sprinkl|tip|drizzl|crack|break|tear|pull|lift|stir|mix|chop|slic|grat|peel|spread|fold|flip|spoon|scatter|dust|whisk|toss|shak|add|throw|dunk)(p|t)?(s|es|e|ed|ing)\b", re.I)
 def moving(p):

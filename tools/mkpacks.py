@@ -278,15 +278,26 @@ def build(key, ch):
     CTASERIF = ch.get("cta_words") or f",{WORD},life,expectancy,simple,real,food,cookbook,99,recipes,link,New,Year,discount,yes,follow"
     _len0 = length_for
     def length_for(line, minimum=4): return _len0(line, 6 if len(line.split()) >= 7 else minimum)   # 2026-12-19: 7 words or more never in 4 s
-    # owner 2026-12-29 ("we're missing the camera zooms, push-in, and camera motions"): one weak line for every shot gave still clips. Four strong moves in turn.
-    ZMOVES = ("[0-3s: one clear, steady push-in toward the {o}, the phone travels closer until the {o} is almost twice as big as at the start] [3-{L}s: the phone keeps creeping closer, slowly]",
-              "[0-3s: one clear, steady push-in toward his face, the phone travels closer until his face is almost one and a half times as big as at the start, the {o} stays in the picture] [3-{L}s: the phone keeps creeping closer, slowly]",
-              "[0-3s: the phone glides sideways in a small arc around him and the {o} while it comes closer, so the room behind him clearly shifts] [3-{L}s: the phone keeps creeping closer, slowly]",
-              "[0-3s: the phone rises a little, tilts down over the {o} and pushes in, his face stays in the picture] [3-{L}s: the phone keeps creeping closer to the {o}, slowly]")
+    # owner 2027-01-02 ("every scene needs to have zoom motions"): an action = the camera zooms INTO the action while it happens; no action = a subtle zoom into the face or the dish, in turn.
+    # Replaces the four moves of 2026-12-29 (the side arc and the tilt were no zoom). The seconds follow the spoken line: the edit only shows those.
     _zk = [0]
-    def ZT(obj):
-        m = ZMOVES[_zk[0] % 4]; _zk[0] += 1
-        return lambda L: m.format(o=obj, L=L) + ". It never pulls back and never stands still. One unbroken shot; he stays where he is, the room and every object stay the same."
+    ZEND = ". It never pulls back and never stands still. One unbroken shot; he stays where he is, the room and every object stay the same."
+    def ZT(obj, keep=""):
+        face = _zk[0] % 2 == 0; _zk[0] += 1
+        who = f"his face, the {obj} stays in the picture" if face else f"the {obj}, his face stays in the picture"
+        def m(L):
+            p = min(3, L / 2); p = int(p) if p == int(p) else p
+            return f"[0-{p}s: one smooth, gentle zoom straight in toward {who}{keep}; it starts on the very first frame, and after {p} seconds everything is about a third bigger than at the start] [{p}-{L}s: the zoom goes on slowly, without a stop]" + ZEND
+        m.obj = obj; return m
+    def ZA(target, event, line, keep="his eyes may leave the picture at the top, his voice carries on"):   # the zoom into the action
+        p = max(1.5, min(3, round(len(line.split()) / 2.6, 1)))
+        return lambda L: (f"[0-{p}s: from the very first moment {event}, and at the same time the phone zooms straight into it, one clear, steady push-in: the {target} comes to the middle of the picture and is twice as big as at the start after {p} seconds; {keep}] "
+                          f"[{p}-{L}s: the phone keeps creeping closer to the {target}, slowly]") + ZEND
+    ZACT = []      # clip numbers with a zoom into the action, for the edit (tools/cam.py)
+    def ZOOMS(lines, acts, **kw):   # acts {line key: (what the camera zooms into, what happens)}; the other lines keep their subtle zoom
+        assert set(acts) <= {l[0] for l in lines}, "ZOOMS() names a line that does not exist"
+        ZACT[:] = [1] + [i + 1 for i, l in enumerate(lines) if l[0] in acts]
+        return [(l[0], l[1], l[2], ZA(*acts[l[0]], l[2], **kw), *l[4:]) if l[0] in acts else l for l in lines]
     def SUPER(food, vessel, act, a, b):
         return lambda L: (f"[0-{a}s: the camera holds on his face and the {food} while he starts speaking] [{a}-{b}s: one fast, continuous zoom past his face and into the {vessel}, while {act}] "
                           f"[{b}-{L}s: the food fills the whole frame and the camera holds]. The voice carries on when the face has left the picture. One unbroken shot, no cut.")
